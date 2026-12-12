@@ -488,13 +488,13 @@ function planDive(o){
 }
 
 /* ---------- planificateur ---------- */
-const PKEY='plongee-deco-v2'; // v2 : nouveaux réglages par défaut (air, sans gaz de déco)
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5',
+const PKEY='plongee-deco-v3'; // v3 : nouveaux réglages par défaut (air, sans gaz de déco, blocs à 200 bar, facteur MG 1,5)
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5',
  dg:[{on:false,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 ps.open=ps.open||{plongee:true};
 ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
 const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf','strat','safe','mgf'];
-for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5'}[k];
+for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5'}[k];
 const dgBox=$('decogases');
 dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
