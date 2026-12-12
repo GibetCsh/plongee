@@ -150,6 +150,7 @@ details[open].card summary::after{content:"–"}
 .kpi small{display:block;font-size:13px;color:var(--mute)}
 .kpi b{font:700 30px/1.1 'Barlow Condensed',Barlow,sans-serif}
 .kpi b i{font-style:normal;font-size:17px;color:var(--mute);margin-left:2px}
+.kpi b.tp{white-space:nowrap;letter-spacing:-.3px}.kpi b i.tt{font-size:22px;color:var(--ink);margin-left:5px}
 .kpi b i.raw{font:500 13px Barlow,sans-serif;margin-left:6px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
 th,td{padding:10px 12px;text-align:left;font-variant-numeric:tabular-nums}
@@ -352,7 +353,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.0.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.0.2'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -841,9 +842,16 @@ Remontée de ${fr(v.depth)} m à ${swD?`${swD} m (changement pour ${gasName(deco
 <p>MG = 2 × ${fr(v.sacb)} × ${fr(mgf,1)} × [ 1 × ${fr(P(v.depth),2)} + ${fr(tA,2)} × ${fr(pm,2)} ] = ${fr(Math.ceil(mg))} L<br>
 ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = ${mgRaw} bar → arrondi aux 10 bar supérieurs${mgRaw<40?', plancher de 40 bar':''} : <b>${mgBar} bar</b></p>`;
  const k=[`<div class="kpi"><small>Minimum gas</small><b>${mgBar}<i>bar</i>${mgRaw<40?`<i class="raw">(${mgRaw} bar)</i>`:''}</b></div>`];
- if(frac<1)k.push(`<div class="kpi"><small>Turn pressure</small><b>${turn}<i>bar</i></b></div>`);
+ // moment où la turn pressure est atteinte : conso fond cumulée depuis le début de la plongée (descente comprise)
+ let tTurn=null;
+ if(frac<1){const need=(bottom.pres-turn)*bottom.vol;let acc=0,t=0;
+  for(const s of r.segs){if(s.ph!=='fond')break;const rate=v.sacb*v.wf*(P(s.d0)+P(s.d1))/2;
+   if(acc+rate*s.t>=need){tTurn=t+(need-acc)/rate;break}acc+=rate*s.t;t+=s.t}
+  if(tTurn===null)tTurn=t+(need-acc)/(v.sacb*v.wf*P(v.depth));
+  tTurn=Math.floor(tTurn);
+  k.push(`<div class="kpi"><small>Turn pressure</small><b class="tp">${turn}<i>bar</i><i class="tt">/ ${tTurn}'</i></b></div>`);}
  k.push(`<div class="kpi"><small>En quittant le fond</small><b class="${atTurn<mgBar?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
- const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : pression de demi-tour, faire demi-tour au plus tard à ${turn} bar. Ce n'est pas un seuil de fin de plongée : la pression en quittant le fond n'est comparée qu'au minimum gas. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour l'aller.</p>`:'';
+ const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : pression de demi-tour, faire demi-tour au plus tard à ${turn} bar, atteinte vers ${tTurn} min après le début de la plongée avec ta conso fond (descente comprise, arrondi à la minute inférieure). Ce n'est pas un seuil de fin de plongée : la pression en quittant le fond n'est comparée qu'au minimum gas. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour l'aller.</p>`:'';
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="kpis" style="margin-top:8px;grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
 }
