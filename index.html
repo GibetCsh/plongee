@@ -595,9 +595,38 @@ function plan(){
   h+=`<table><thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th><th>Gaz</th></tr></thead><tbody>${preRows}${rows}</tbody></table>`;
   infos.push(`${r.stops.length} paliers, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
  }
+ h+=toxKpis(r,v,warns);
  h+=gasTable(r,v,bottom,deco,warns);
  h+=`<ul class="msgs">${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
  out.innerHTML=h;
+}
+// Toxicité de l'oxygène : CNS (limites NOAA d'exposition unique) et OTU (Lambertsen), intégrées pas à pas
+const NOAA=[[0.6,720],[0.7,570],[0.8,450],[0.9,360],[1.0,300],[1.1,240],[1.2,210],[1.3,180],[1.4,150],[1.5,120],[1.6,45]];
+function cnsLimit(p){
+ if(p<=0.5)return Infinity;
+ if(p<=0.6)return 720;
+ for(let i=1;i<NOAA.length;i++){const[a,la]=NOAA[i-1],[b,lb]=NOAA[i];if(p<=b)return la+(lb-la)*(p-a)/(b-a)}
+ return Math.max(1,45-750*(p-1.6)); // au-delà de 1,6 bar : prolongement de la pente 1,5-1,6 (prudent)
+}
+function oxTox(segs,surf){
+ let cns=0,otu=0,over=false;
+ for(const s of segs){
+  const n=Math.max(1,Math.ceil(s.t/0.05)),dt=s.t/n;
+  for(let k=0;k<n;k++){
+   const d=s.d0+(s.d1-s.d0)*(k+0.5)/n,p=s.g.o2*(surf+d/10);
+   if(p>1.6)over=true;
+   if(p>0.5){cns+=dt/cnsLimit(p);otu+=dt*Math.pow((p-0.5)/0.5,0.83)}
+  }
+ }
+ return {cns:cns*100,otu,over};
+}
+function toxKpis(r,v,warns){
+ const x=oxTox(r.segs,v.surf);
+ if(x.cns>=100)warns.unshift(`CNS de ${Math.round(x.cns)} % : au-delà de 100 %, risque d'hyperoxie neurologique.`);
+ else if(x.cns>=80)warns.push(`CNS de ${Math.round(x.cns)} % : au-delà de 80 %, marge faible.`);
+ if(x.otu>300)warns.push(`${Math.round(x.otu)} OTU : au-delà de 300 OTU par jour, à surveiller sur plusieurs jours de plongée (limite REPEX de 850 OTU pour une seule journée).`);
+ if(x.over)warns.push('Une partie du profil dépasse 1,6 bar de PPO2 : la table NOAA ne couvre pas cette zone, le CNS est extrapolé de façon prudente.');
+ return `<div class="kpis" style="margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
 }
 function gasTable(r,v,bottom,deco,warns){
  const P=d=>v.surf+d/10;
@@ -638,7 +667,7 @@ function renderHyp(v){
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur / 10), sauf profondeur saisie. Le changement est instantané.`,
   `Pression de surface ${fr(v.surf||0,3)} bar, eau de mer à 1 bar pour 10 m, vapeur d'eau alvéolaire 0,0627 bar, tissus saturés à l'air au départ (pas de plongée successive).`,
-  'Pas de calcul de toxicité de l\'oxygène (CNS, OTU), ni de gaz de transit ou de plongée successive.'
+  'Toxicité de l\'oxygène : CNS selon les limites NOAA d\'exposition unique (interpolées entre les valeurs de la table, prolongées de façon prudente au-delà de 1,6 bar), OTU = durée × ((PPO2 − 0,5) / 0,5)^0,83, calculés pas à pas sur tout le profil, descente et remontée comprises. Pas de gaz de transit ni de plongée successive.'
  ];
  $('p-hyp').innerHTML=H.map(x=>`<li>${x}</li>`).join('');
 }
