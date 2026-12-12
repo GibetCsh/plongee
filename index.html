@@ -153,6 +153,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 .big.e b{color:var(--bad)}
 .formula{text-align:center;color:var(--mute);font-size:15px;margin:10px 0 0}
 @media(max-width:380px){.kpi b{font-size:26px}h1{font-size:36px}}
+.ver{margin:40px 0 0;text-align:center;color:#557380;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -307,10 +308,13 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <div class="foot"><button class="btn" id="sa-use">Utiliser comme conso fond du planificateur</button></div>
 <p class="note" id="sa-note">SAC = (pression de départ − pression de fin) × volume ÷ (temps × pression absolue moyenne), avec Pabs = 1 bar + profondeur moyenne / 10. Gaz parfait.</p>
 </section>
+<footer class="ver">Version <span id="ver"></span></footer>
 </div></main>
 <script>
 {
 const $=id=>document.getElementById(id);
+const VERSION='1.6.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+$('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const load=(k,def)=>{try{const s=JSON.parse(localStorage.getItem(k));if(s&&typeof s==='object')return Object.assign(def,s)}catch(e){}return def};
