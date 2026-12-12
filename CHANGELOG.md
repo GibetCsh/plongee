@@ -7,6 +7,7 @@ Règle de numérotation (depuis la 2.0.0) :
 - **X.0.0 (majeure)** : refonte qui change la façon d'utiliser l'appli ou ses données enregistrées.
 Pas un numéro par PR : on change `VERSION` et on ajoute une ligne ici seulement quand une de ces règles s'applique.
 
+- **2.0.1** (12/12/2026) : la turn pressure est une pression de demi-tour : plus d'alerte quand la pression en quittant le fond est sous la turn pressure (seul le minimum gas déclenche l'alerte).
 - **2.0.0** (12/12/2026) : check lists multiples et modifiables. Plusieurs listes (Journée et Voyage reprennent l'ancienne liste et les cases déjà cochées), passage de l'une à l'autre en haut de l'écran ; groupes et éléments à renommer, ajouter, dupliquer, supprimer (avec annulation) et réordonner, y compris d'un groupe à l'autre ; listes à dupliquer, créer ou supprimer. Tout reste sur le téléphone.
 
 - **1.9.0** (12/12/2026) : vraie icône iPhone (PNG, roussette vue de dessus) et favicon.
