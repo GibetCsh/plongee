@@ -1,7 +1,13 @@
 # Historique des versions
 
 Le numéro est affiché tout en bas de l'appli (constante `VERSION` dans `index.html`).
-À chaque livraison : incrémenter `VERSION` et ajouter une ligne ici.
+Règle de numérotation (depuis la 2.0.0) :
+- **x.Y.0 (mineure)** : un nouvel outil ou une grosse fonctionnalité.
+- **x.y.Z (correctif)** : retouches, réglages, valeurs par défaut, corrections. Plusieurs retouches peuvent partager le même numéro.
+- **X.0.0 (majeure)** : refonte qui change la façon d'utiliser l'appli ou ses données enregistrées.
+Pas un numéro par PR : on change `VERSION` et on ajoute une ligne ici seulement quand une de ces règles s'applique.
+
+- **2.0.0** (12/12/2026) : check lists multiples et modifiables. Plusieurs listes (Journée et Voyage reprennent l'ancienne liste et les cases déjà cochées), passage de l'une à l'autre en haut de l'écran ; groupes et éléments à renommer, ajouter, dupliquer, supprimer (avec annulation) et réordonner, y compris d'un groupe à l'autre ; listes à dupliquer, créer ou supprimer. Tout reste sur le téléphone.
 
 - **1.9.0** (12/12/2026) : vraie icône iPhone (PNG, roussette vue de dessus) et favicon.
 - **1.8.0** (12/12/2026) : l'appli s'appelle Scylio (en-tête, titre de page, nom sur l'écran d'accueil iPhone).
