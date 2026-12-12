@@ -94,6 +94,8 @@ label.ck:active{background:var(--card2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif}
 .chips button:active{background:var(--card2)}
+.chips.pick button{min-height:44px;min-width:64px;font-size:17px}
+.chips.pick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
 details.card summary{cursor:pointer;font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;min-height:28px;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.card summary::-webkit-details-marker{display:none}
 details.card summary::after{content:"+";color:var(--acc);font-size:24px}
@@ -205,7 +207,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <div class="card"><div class="grid">
 <div class="f"><label for="p-gfl">GF bas</label><div class="unit"><input id="p-gfl" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="p-gfh">GF haut</label><div class="unit"><input id="p-gfh" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
-</div><div class="chips" data-for="gf"><button data-g="30/70">30/70</button><button data-g="30/85">30/85</button><button data-g="40/80">40/80</button><button data-g="50/80">50/80</button></div></div>
+</div><div class="chips" data-for="gf"><button data-g="60/80">60/80</button><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button></div></div>
 
 <h2>Réglages</h2>
 <details class="card" id="p-adv"><summary>Hypothèses de calcul</summary>
@@ -238,20 +240,18 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 
 <div id="ds-mod">
 <h2>MOD d'un mélange</h2>
-<div class="card"><div class="grid">
-<div class="f"><label for="d-fo2">Oxygène du mélange</label><div class="unit"><input id="d-fo2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
-<div class="f"><label for="d-ppo2">PPO2 max</label><div class="unit"><input id="d-ppo2" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
-</div><div class="chips" data-set="d-ppo2"><button>1,2</button><button>1,4</button><button>1,6</button></div></div>
+<div class="card"><div class="f"><label for="d-fo2">Oxygène du mélange</label><div class="unit"><input id="d-fo2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+<div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2"><div class="chips pick" data-set="d-ppo2"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div></div>
 <div class="big" id="d-mod-out"></div>
 </div>
 
 <div id="ds-mix" hidden>
 <h2>Best mix pour une profondeur</h2>
-<div class="card"><div class="grid g3">
+<div class="card"><div class="grid">
 <div class="f"><label for="d-depth">Profondeur</label><div class="unit"><input id="d-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
-<div class="f"><label for="d-ppo2b">PPO2 max</label><div class="unit"><input id="d-ppo2b" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
 <div class="f"><label for="d-end">END max</label><div class="unit"><input id="d-end" inputmode="decimal" autocomplete="off" placeholder="—"><em>m</em></div></div>
-</div><div class="chips" data-set="d-ppo2b"><button>1,2</button><button>1,4</button><button>1,6</button></div>
+</div>
+<div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2b"><div class="chips pick" data-set="d-ppo2b"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div>
 <p class="hint">END max (profondeur équivalente narcotique, O2 compté narcotique) : laisser vide pour un nitrox, la remplir pour obtenir le trimix.</p></div>
 <div class="big" id="d-mix-out"></div>
 </div>
@@ -427,7 +427,7 @@ function planDive(o){
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v1';
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'30',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',surf:'1.013',
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',surf:'1.013',
  dg:[{on:true,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','surf'];
 const dgBox=$('decogases');
@@ -560,6 +560,7 @@ const big=(el,lab,val,sub,cls='')=>{el.className='big '+cls;el.innerHTML=`<small
 const ppCls=p=>p>1.6?'e':p>1.4||p<0.18?'w':'';
 function dalton(){
  for(const k of DF)ds[k]=$(k).value;store(DKEY,ds);
+ document.querySelectorAll('#v-dalton .chips.pick').forEach(c=>{const v=num($(c.dataset.set).value);c.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',num(b.textContent)===v))});
  document.querySelectorAll('#hd-dalton button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===ds.q));
  $('ds-mod').hidden=ds.q!=='mod';$('ds-mix').hidden=ds.q!=='mix';$('ds-ppo2').hidden=ds.q!=='ppo2';
  const on={mod:'t-pabs',mix:'t-fo2',ppo2:'t-ppo2'}[ds.q];
