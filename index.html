@@ -352,7 +352,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.0.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.0.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -822,7 +822,8 @@ function gasTable(r,v,bottom,deco,warns,opts){
  const atTurn=bottom.pres-fond/bottom.vol;
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
- if(atTurn<turn)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous ${frac<1?`la turn pressure de ${turn} bar (règle : ${stratL})`:`le minimum gas de ${mgBar} bar`}. Réduisez le temps fond ou prenez un plus gros bloc.`);
+ // la turn pressure est un repère de demi-tour, pas un seuil de fin de plongée : seule l'alerte minimum gas s'applique
+ if(atTurn<mgBar)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous le minimum gas de ${mgBar} bar. Réduisez le temps fond ou prenez un plus gros bloc.`);
  // temps fond max : plus long temps fond pour lequel, avec la déco et les gaz du plan,
  // le gaz fond reste au-dessus du minimum gas en quittant le fond et suffit à toute la plongée, et chaque gaz de déco suffit à sa part
  {const ok=t=>{const x=planDive({...opts,time:t});if(x.error)return false;const g=gasUse(x,v,bottom);
@@ -841,8 +842,8 @@ Remontée de ${fr(v.depth)} m à ${swD?`${swD} m (changement pour ${gasName(deco
 ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = ${mgRaw} bar → arrondi aux 10 bar supérieurs${mgRaw<40?', plancher de 40 bar':''} : <b>${mgBar} bar</b></p>`;
  const k=[`<div class="kpi"><small>Minimum gas</small><b>${mgBar}<i>bar</i>${mgRaw<40?`<i class="raw">(${mgRaw} bar)</i>`:''}</b></div>`];
  if(frac<1)k.push(`<div class="kpi"><small>Turn pressure</small><b>${turn}<i>bar</i></b></div>`);
- k.push(`<div class="kpi"><small>En quittant le fond</small><b class="${atTurn<turn?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
- const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : quitter le fond au plus tard à ${turn} bar. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour le fond.</p>`:'';
+ k.push(`<div class="kpi"><small>En quittant le fond</small><b class="${atTurn<mgBar?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
+ const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : pression de demi-tour, faire demi-tour au plus tard à ${turn} bar. Ce n'est pas un seuil de fin de plongée : la pression en quittant le fond n'est comparée qu'au minimum gas. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour l'aller.</p>`:'';
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="kpis" style="margin-top:8px;grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
 }
