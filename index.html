@@ -137,7 +137,10 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 .msgs li.e{border-left-color:var(--bad)}
 .ok{margin-top:10px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .ok b{display:block;font:700 24px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc)}
-.hyp{font-size:14px;color:var(--mute);margin:0;padding:12px 16px 12px 32px;list-style:disc}
+.hyp{font-size:14px;color:var(--mute);margin:12px 0 0;padding:0 0 0 18px;list-style:disc;background:none;border:0;border-radius:0}
+.tmax{margin:10px 0 0;font-size:15px}.tmax b{color:var(--acc)}.tmax span{color:var(--mute);font-size:13px}.tmax.over b{color:var(--bad)}
+.mgf{font-size:14px;color:var(--ink);background:#071116;border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+.mgf p{margin:8px 0}
 .hyp li{margin:3px 0}
 /* Dalton */
 .tri{display:block;width:100%;max-width:300px;margin:6px auto 0}
@@ -211,7 +214,8 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 <div class="f"><label for="p-time">Temps fond</label><div class="unit"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
-</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div></details>
+</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p>
+<p class="tmax" id="p-tmax"></p></div></details>
 
 <details class="card fold" data-k="fond"><summary><b>Mélange fond</b><span class="sum" id="s-fond"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-o2">Oxygène</label><div class="unit"><input id="p-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
@@ -234,7 +238,8 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <div class="f"><label for="p-sacd">Déco</label><div class="unit"><input id="p-sacd" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
 <div class="f"><label for="p-wf">Effort</label><select id="p-wf"><option value="1">× 1</option><option value="1.2">× 1,2</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
 </div>
-<div class="f" style="margin-top:12px"><label for="p-strat">Turn pressure</label><select id="p-strat"><option value="tout">Tout le gaz utilisable</option><option value="moitie">Moitié du gaz utilisable</option><option value="tiers">Tiers du gaz utilisable</option></select></div><p class="hint">Consommation en surface (SAC). Le facteur d'effort multiplie la conso fond : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice.</p></div></details>
+<div class="grid" style="margin-top:12px"><div class="f"><label for="p-mgf">Facteur minimum gas</label><select id="p-mgf"><option value="1">× 1</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
+<div class="f"><label for="p-strat">Turn pressure</label><select id="p-strat"><option value="tout">Tout le gaz utilisable</option><option value="moitie">Moitié du gaz utilisable</option><option value="tiers">Tiers du gaz utilisable</option></select></div></div><p class="hint">Consommation en surface (SAC). Le facteur d'effort multiplie la conso fond : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice.</p></div></details>
 
 <details class="card fold" data-k="reglages" id="p-adv"><summary><b>Réglages</b><span class="sum" id="s-reglages"></span></summary><div class="fb">
 <div class="grid">
@@ -252,8 +257,9 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 
 <h2>Paliers obligatoires</h2>
 <div id="p-out"></div>
-<h2>Hypothèses</h2>
-<ul class="hyp card" id="p-hyp"></ul>
+<details class="card fold" data-k="hyp" style="margin-top:26px"><summary><b>Hypothèses et formules</b><span class="sum">modèle, gaz, minimum gas</span></summary><div class="fb">
+<div id="p-mgf-d" class="mgf"></div>
+<ul class="hyp" id="p-hyp"></ul></div></details>
 </section>
 
 <section id="v-dalton" hidden>
@@ -313,7 +319,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='1.6.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='1.7.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -482,13 +488,13 @@ function planDive(o){
 }
 
 /* ---------- planificateur ---------- */
-const PKEY='plongee-deco-v2'; // v2 : nouveaux réglages par défaut (air, sans gaz de déco)
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',
+const PKEY='plongee-deco-v3'; // v3 : nouveaux réglages par défaut (air, sans gaz de déco, blocs à 200 bar, facteur MG 1,5)
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5',
  dg:[{on:false,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 ps.open=ps.open||{plongee:true};
 ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
-const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf','strat','safe'];
-for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0'}[k];
+const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf','strat','safe','mgf'];
+for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5'}[k];
 const dgBox=$('decogases');
 dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
@@ -569,7 +575,7 @@ function plan(){
  if(new Set(sws).size<sws.length)errs.push('Les deux gaz de déco ont la même profondeur de changement.');
  const out=$('p-out');
  renderHyp(v);sums(v,deco);
- if(errs.length){out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
+ if(errs.length){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
  // contrôles du mélange fond
  const pb=bottom.o2*(v.surf+v.depth/10);
  if(pb>1.6)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de 1,6 bar, risque d'hyperoxie.`);
@@ -608,7 +614,7 @@ function plan(){
   infos.push(`${r.stops.length} paliers, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
  }
  h+=toxKpis(r,v,warns);
- h+=gasTable(r,v,bottom,deco,warns);
+ h+=gasTable(r,v,bottom,deco,warns,opts);
  h+=`<ul class="msgs">${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
  out.innerHTML=h;
 }
@@ -640,7 +646,17 @@ function toxKpis(r,v,warns){
  if(x.over)warns.push('Une partie du profil dépasse 1,6 bar de PPO2 : la table NOAA ne couvre pas cette zone, le CNS est extrapolé de façon prudente.');
  return `<div class="kpis" style="margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
 }
-function gasTable(r,v,bottom,deco,warns){
+// consommation par gaz sur tout le profil + part du gaz fond consommée avant de quitter le fond
+function gasUse(r,v,bottom){
+ const P=d=>v.surf+d/10,use=new Map();let fond=0;
+ for(const s of r.segs){
+  const l=(s.ph==='fond'?v.sacb*v.wf:v.sacd)*(P(s.d0)+P(s.d1))/2*s.t;
+  use.set(s.g,(use.get(s.g)||0)+l);
+  if(s.g===bottom&&s.ph==='fond')fond+=l;
+ }
+ return {use,fond};
+}
+function gasTable(r,v,bottom,deco,warns,opts){
  const P=d=>v.surf+d/10;
  const use=new Map();let fond=0;
  for(const s of r.segs){
@@ -663,11 +679,27 @@ function gasTable(r,v,bottom,deco,warns){
  // minimum gas : remontée sans paliers, de la profondeur max au 1er changement de gaz (ou à la surface), indépendante du temps fond
  const swD=Math.max(0,...deco.map(g=>g.sw).filter(x=>x<v.depth));
  const ascB=(v.depth-swD)/v.asc*(P(v.depth)+P(swD))/2;
- const mg=2*v.sacb*v.wf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
+ const mgf=v.mgf||1.5,mg=2*v.sacb*mgf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
  const atTurn=bottom.pres-fond/bottom.vol;
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
  if(atTurn<turn)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous ${frac<1?`la turn pressure de ${turn} bar (règle : ${stratL})`:`le minimum gas de ${mgBar} bar`}. Réduisez le temps fond ou prenez un plus gros bloc.`);
+ // temps fond max : plus long temps fond pour lequel, avec la déco et les gaz du plan,
+ // le gaz fond reste au-dessus du minimum gas en quittant le fond et suffit à toute la plongée, et chaque gaz de déco suffit à sa part
+ {const ok=t=>{const x=planDive({...opts,time:t});if(x.error)return false;const g=gasUse(x,v,bottom);
+   if(bottom.pres-g.fond/bottom.vol<mgBar)return false;
+   for(const gs of [bottom,...deco])if((g.use.get(gs)||0)>gs.vol*gs.pres)return false;return true};
+  const td=v.depth/v.desc;let lo=Math.floor(td)+1,hi=300,tm=0;
+  if(ok(lo)){tm=lo;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(ok(m)){lo=m;tm=m}else hi=m-1}}
+  $('p-tmax').innerHTML=tm<=0?`Gaz insuffisant pour cette profondeur avec ces blocs.`:`Temps fond max selon le gaz : <b>${tm>=300?'300+':tm} min</b> <span>(déco et gaz du plan compris : gaz fond au-dessus du minimum gas de ${mgBar} bar en quittant le fond, chaque bloc suffit jusqu'à la surface)</span>`;
+  $('p-tmax').classList.toggle('over',v.time>tm);}
+ const tA=(v.depth-swD)/v.asc,pm=(P(v.depth)+P(swD))/2;
+ $('p-mgf-d').innerHTML=`<p><b>Minimum gas de ce plan</b></p>
+<p>MG = 2 plongeurs × SAC fond × facteur × [ 1 min × P(fond) + temps de remontée × P moyenne ]</p>
+<p>P(fond) = ${fr(v.surf,3)} + ${fr(v.depth)} / 10 = ${fr(P(v.depth),2)} bar<br>
+Remontée de ${fr(v.depth)} m à ${swD?`${swD} m (changement pour ${gasName(deco.find(g=>g.sw===swD))})`:'la surface (pas de gaz de déco)'}, sans paliers, à ${fr(v.asc)} m/min : ${fr(tA,2)} min, P moyenne = (${fr(P(v.depth),2)} + ${fr(P(swD),2)}) / 2 = ${fr(pm,2)} bar</p>
+<p>MG = 2 × ${fr(v.sacb)} × ${fr(mgf,1)} × [ 1 × ${fr(P(v.depth),2)} + ${fr(tA,2)} × ${fr(pm,2)} ] = ${fr(Math.ceil(mg))} L<br>
+${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = ${mgRaw} bar → arrondi aux 10 bar supérieurs${mgRaw<40?', plancher de 40 bar':''} : <b>${mgBar} bar</b></p>`;
  const k=[`<div class="kpi"><small>Minimum gas</small><b>${mgBar}<i>bar</i>${mgRaw<40?`<i class="raw">(${mgRaw} bar)</i>`:''}</b></div>`];
  if(frac<1)k.push(`<div class="kpi"><small>Turn pressure</small><b>${turn}<i>bar</i></b></div>`);
  k.push(`<div class="kpi"><small>En quittant le fond</small><b class="${atTurn<turn?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
@@ -680,7 +712,7 @@ function renderHyp(v){
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × facteur d'effort pendant la descente et le fond, SAC déco pendant la remontée.`,
-  `Minimum gas (pression à garder pour quitter le fond) : deux plongeurs au SAC fond × facteur d'effort respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco), à ${fr(v.asc||0)} m/min. Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, avec un plancher de 40 bar (valeur calculée entre parenthèses si elle est plus basse).`,
+  `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||1.5,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur / 10), sauf profondeur saisie. Le changement est instantané.`,
