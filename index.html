@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Check list plongée</title>
-<meta name="claude:search" content="Application de check list pour préparer son matériel de plongée sous-marine, pensée pour iPhone. On coche chaque élément (scaphandre, combinaison étanche, sécurité, boîte spare), on bascule entre un mode journée et un mode voyage, et on remet tout à zéro. Ambiance plongée technique : fond sombre bleu abyssal, rayons de lumière, titres condensés en capitales, cases rondes turquoise.">
+<meta name="claude:search" content="Boîte à outils de plongée sous-marine pour iPhone, en trois outils : une check list du matériel (mode journée ou voyage), un planificateur de décompression Bühlmann ZH-L16C avec gradient factors, nitrox, trimix et gaz de déco, et un calculateur de Dalton pour la MOD, le best mix et la PPO2. Ambiance plongée technique : fond bleu abyssal, titres condensés en capitales, accents turquoise.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#071116;--card:#0d1c23;--card2:#10232c;--ink:#e9f1f4;--mute:#8aa3ad;--line:#1b333d;--acc:#2ec4d6;--acc2:#e8f7fa;--done:#4d6670}
+:root{color-scheme:dark;--bg:#071116;--card:#0d1c23;--card2:#10232c;--ink:#e9f1f4;--mute:#8aa3ad;--line:#1b333d;--acc:#2ec4d6;--acc2:#e8f7fa;--done:#4d6670;--warn:#f0b54a;--bad:#ef6b5e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
 header{position:sticky;top:0;z-index:5;color:#fff;padding:calc(env(safe-area-inset-top) + 22px) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:
@@ -24,28 +24,34 @@ linear-gradient(115deg,transparent 40%,rgba(255,255,255,.06) 48%,transparent 56%
 linear-gradient(80deg,transparent 55%,rgba(255,255,255,.05) 60%,transparent 66%),
 linear-gradient(180deg,#0f3a47 0%,#0a2530 55%,#071116 100%);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .wrap{max-width:640px;margin:0 auto}
-.kick{font:600 13px Barlow,sans-serif;color:var(--acc);margin:0 0 2px}
+.top{display:flex;align-items:center;gap:10px;min-height:28px;margin:0 0 2px}
+.back{display:none;align-items:center;gap:4px;min-height:44px;margin:-10px 0 -10px -6px;padding:0 10px 0 6px;border:0;background:none;color:var(--acc);font:600 15px Barlow,sans-serif}
+.back svg{width:18px;height:18px}
+body:not(.home) .back{display:flex}
+.kick{font:600 13px Barlow,sans-serif;color:var(--acc);margin:0}
 h1{font:700 40px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 6px;text-transform:uppercase}
 #count{color:#b7ccd4;font-size:15px;margin:0 0 12px}
+.sub{color:#b7ccd4;font-size:15px;margin:0}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d9fb3,var(--acc));transition:width .25s}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:16px}
 .seg button{min-height:46px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(7,17,22,.35);color:#fff;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
 .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
 main{padding:6px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 36px) max(18px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
 h2{font:700 19px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc2);margin:26px 2px 10px;display:flex;align-items:baseline;gap:8px}
-h2::before{content:"";width:18px;height:2px;background:var(--acc);align-self:center}
+h2::before{content:"";width:18px;height:2px;background:var(--acc);align-self:center;flex:none}
 h2 small{font:500 14px Barlow,sans-serif;text-transform:none;color:var(--mute)}
 h2.trip{color:var(--acc)}
 ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 li+li{border-top:1px solid var(--line)}
-label{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;cursor:pointer;user-select:none}
-label:active{background:var(--card2)}
-input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #4f6f7b;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
-input:checked{background:var(--acc);border-color:var(--acc)}
-input:checked::after{content:"";width:7px;height:13px;border:solid #04161b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-input:checked+span{color:var(--done);text-decoration:line-through}
+label.ck{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;cursor:pointer;user-select:none}
+label.ck:active{background:var(--card2)}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #4f6f7b;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ck input:checked{background:var(--acc);border-color:var(--acc)}
+.ck input:checked::after{content:"";width:7px;height:13px;border:solid #04161b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.ck input:checked+span{color:var(--done);text-decoration:line-through}
 .foot{display:grid;gap:10px;margin-top:30px}
 .btn{min-height:52px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
 .btn.go{background:#d2453a;border-color:#d2453a;color:#fff}
@@ -54,31 +60,244 @@ input:checked+span{color:var(--done);text-decoration:line-through}
 #ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
 #ready{display:none;margin:20px 0 0;padding:16px;border-radius:14px;background:var(--acc);color:#04161b;font:700 22px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;text-align:center}
 #ready.on{display:block}
-#sync{font-size:13px;color:var(--mute);text-align:center;margin:14px 0 0}
+/* accueil */
+.tiles{display:grid;gap:12px;margin-top:22px}
+.tile{display:grid;grid-template-columns:56px minmax(0,1fr) 16px;align-items:center;gap:16px;padding:18px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tile:active{background:var(--card2)}
+.tile svg.ic{width:56px;height:56px;border-radius:14px;background:#0f3a47;padding:12px;color:var(--acc)}
+.tile b{display:block;font:700 23px/1.1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.tile span{display:block;color:var(--mute);font-size:15px;margin-top:3px}
+.tile .chev{width:16px;height:16px;color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:22px 2px 0}
+/* formulaires */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}
+.f input,.f select{width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#071116;color:var(--ink);font:600 19px Barlow,sans-serif}
+.f input:focus,.f select:focus{outline:none;border-color:var(--acc)}
+.f input::placeholder{color:#557380}
+.f input.err{border-color:var(--bad)}
+.unit{position:relative}
+.unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:15px;pointer-events:none}
+.unit input{padding-right:44px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}
+.sw b{font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:#2a4550;position:relative;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--acc)}
+.sw input:checked::after{transform:translateX(20px)}
+.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.gasbox+.gasbox{margin-top:10px}
+.gasbox .grid{margin-top:10px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif}
+.chips button:active{background:var(--card2)}
+details.card summary{cursor:pointer;font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;min-height:28px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";color:var(--acc);font-size:24px}
+details[open].card summary::after{content:"–"}
+details.card .grid{margin-top:12px}
+.warnbox{border:1.5px solid var(--warn);background:rgba(240,181,74,.08);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:16px}
+.warnbox b{color:var(--warn)}
+/* résultats */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+.kpi b{font:700 30px/1.1 'Barlow Condensed',Barlow,sans-serif}
+.kpi b i{font-style:normal;font-size:17px;color:var(--mute);margin-left:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+th,td{padding:10px 12px;text-align:left;font-variant-numeric:tabular-nums}
+th{font:600 13px Barlow,sans-serif;color:var(--mute);border-bottom:1px solid var(--line)}
+td{border-top:1px solid var(--line)}
+tr:first-child td{border-top:0}
+td.d{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc2)}
+td.t{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}
+td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
+.gas{display:inline-block;padding:1px 8px;border-radius:999px;background:#0f3a47;color:var(--acc2);font-size:14px;font-weight:600;white-space:nowrap}
+.gas.o2{background:#e8f7fa;color:#04161b}
+.msgs{margin:12px 0 0;padding:0;list-style:none;background:none;border:0;border-radius:0}
+.msgs li{border:0;padding:8px 12px;border-radius:10px;font-size:15px;margin-top:6px;background:var(--card);border-left:4px solid var(--mute)}
+.msgs li.w{border-left-color:var(--warn)}
+.msgs li.e{border-left-color:var(--bad)}
+.ok{margin-top:10px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.ok b{display:block;font:700 24px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc)}
+.hyp{font-size:14px;color:var(--mute);margin:0;padding:12px 16px 12px 32px;list-style:disc}
+.hyp li{margin:3px 0}
+/* Dalton */
+.tri{display:block;width:100%;max-width:300px;margin:6px auto 0}
+.tri text{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;fill:var(--acc2)}
+.tri .lab{font-family:Barlow,sans-serif;font-weight:500;fill:var(--mute)}
+.tri .on circle{fill:var(--acc)}
+.tri .on text.k{fill:#04161b}
+.big{margin-top:12px;padding:18px 16px;border-radius:14px;background:linear-gradient(180deg,#0f3a47,#0a2530);border:1px solid #1d5363;text-align:center}
+.big small{display:block;color:#b7ccd4;font-size:14px}
+.big b{display:block;font:700 54px/1.05 'Barlow Condensed',Barlow,sans-serif;color:#fff}
+.big span{display:block;color:#b7ccd4;font-size:15px}
+.big.w b{color:var(--warn)}
+.big.e b{color:var(--bad)}
+.formula{text-align:center;color:var(--mute);font-size:15px;margin:10px 0 0}
+@media(max-width:380px){.kpi b{font-size:26px}h1{font-size:36px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body class="home">
 <header><div class="wrap">
-<p class="kick">Préparation du matériel</p>
-<h1>Check list plongée</h1>
+<div class="top"><button class="back" id="back" aria-label="Retour aux outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Outils</button><p class="kick" id="kick">Boîte à outils</p></div>
+<h1 id="title">Plongée</h1>
+<p class="sub" id="hsub">Préparer, planifier, calculer.</p>
+<div id="hd-check" hidden>
 <p id="count">0 sur 0 pris</p>
 <div class="bar"><i id="fill"></i></div>
 <div class="seg" role="group" aria-label="Type de sortie">
 <button id="m-jour" aria-pressed="true">Journée</button>
 <button id="m-voyage" aria-pressed="false">Voyage</button>
 </div>
+</div>
+<div id="hd-dalton" hidden>
+<div class="seg" role="group" aria-label="Je cherche">
+<button data-q="mod" aria-pressed="true">MOD</button>
+<button data-q="mix" aria-pressed="false">Best mix</button>
+<button data-q="ppo2" aria-pressed="false">PPO2</button>
+</div>
+</div>
 </div></header>
 <main><div class="wrap">
+
+<section id="v-home">
+<nav class="tiles">
+<a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Le matériel à emporter, journée ou voyage</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="tile" href="#planificateur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l3 12h3v-3h3v-3h3v-3h5"/><path d="M2 20h20" opacity=".5"/></svg><div><b>Planificateur déco</b><span>Paliers Bühlmann ZH-L16C avec GF, nitrox, trimix, gaz de déco</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="tile" href="#dalton"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><div><b>Triangle de Dalton</b><span>MOD, best mix et PPO2 d'un mélange</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+</nav>
+<p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
+</section>
+
+<section id="v-checklist" hidden>
 <div id="list"></div>
 <div id="ready">Tout est prêt. Bonne plongée !</div>
 <div class="foot">
 <button class="btn" id="reset">Tout remettre à zéro</button>
 <div id="ask"><p>Décocher toutes les cases ?</p><button class="btn" id="no">Annuler</button><button class="btn go" id="yes">Oui, remettre à zéro</button></div>
 </div>
+</section>
+
+<section id="v-planificateur" hidden>
+<div class="warnbox"><b>Outil d'aide à la planification uniquement.</b> Il ne remplace ni un ordinateur de plongée, ni une formation à la plongée en décompression, ni une table validée. Vérifiez chaque plan avec un autre outil et plongez dans les limites de votre formation.</div>
+
+<h2>Plongée</h2>
+<div class="card"><div class="grid">
+<div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
+<div class="f"><label for="p-time">Temps fond</label><div class="unit"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
+</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div>
+
+<h2>Mélange fond</h2>
+<div class="card"><div class="grid">
+<div class="f"><label for="p-o2">Oxygène</label><div class="unit"><input id="p-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+<div class="f"><label for="p-he">Hélium</label><div class="unit"><input id="p-he" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+</div><div class="chips" data-for="b"><button data-m="21/0">Air</button><button data-m="32/0">EAN32</button><button data-m="21/35">Tx 21/35</button><button data-m="18/45">Tx 18/45</button><button data-m="15/55">Tx 15/55</button></div></div>
+
+<h2>Gaz de déco</h2>
+<div id="decogases"></div>
+
+<h2>Gradient factors</h2>
+<div class="card"><div class="grid">
+<div class="f"><label for="p-gfl">GF bas</label><div class="unit"><input id="p-gfl" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
+<div class="f"><label for="p-gfh">GF haut</label><div class="unit"><input id="p-gfh" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
+</div><div class="chips" data-for="gf"><button data-g="30/70">30/70</button><button data-g="30/85">30/85</button><button data-g="40/80">40/80</button><button data-g="50/80">50/80</button></div></div>
+
+<h2>Réglages</h2>
+<details class="card" id="p-adv"><summary>Hypothèses de calcul</summary>
+<div class="grid">
+<div class="f"><label for="p-last">Dernier palier</label><select id="p-last"><option value="3">3 m</option><option value="6">6 m</option></select></div>
+<div class="f"><label for="p-ppo2d">PPO2 max déco</label><div class="unit"><input id="p-ppo2d" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+<div class="f"><label for="p-desc">Vitesse descente</label><div class="unit"><input id="p-desc" inputmode="decimal" autocomplete="off"><em>m/min</em></div></div>
+<div class="f"><label for="p-asc">Vitesse remontée</label><div class="unit"><input id="p-asc" inputmode="decimal" autocomplete="off"><em>m/min</em></div></div>
+<div class="f"><label for="p-surf">Pression surface</label><div class="unit"><input id="p-surf" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+<div class="f"><label for="p-ppo2b">Alerte PPO2 fond</label><div class="unit"><input id="p-ppo2b" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+</div>
+<p class="hint">Pression surface : 1,013 bar au niveau de la mer, environ 0,9 bar à 1 000 m d'altitude.</p>
+</details>
+
+<h2>Paliers obligatoires</h2>
+<div id="p-out"></div>
+<h2>Hypothèses</h2>
+<ul class="hyp card" id="p-hyp"></ul>
+</section>
+
+<section id="v-dalton" hidden>
+<svg class="tri" viewBox="0 0 300 200" aria-hidden="true">
+<path d="M150 22L272 178H28z" fill="#0d1c23" stroke="#1d5363" stroke-width="2"/>
+<path d="M66 128H234M150 128V178" stroke="#1d5363" stroke-width="2"/>
+<g id="t-ppo2"><circle cx="150" cy="86" r="24" fill="#10232c"/><text class="k" x="150" y="94" text-anchor="middle" font-size="22">PPO2</text></g>
+<g id="t-pabs"><circle cx="100" cy="153" r="22" fill="#10232c"/><text class="k" x="100" y="161" text-anchor="middle" font-size="22">Pabs</text></g>
+<g id="t-fo2"><circle cx="200" cy="153" r="22" fill="#10232c"/><text class="k" x="200" y="161" text-anchor="middle" font-size="22">FO2</text></g>
+<text class="lab" x="150" y="197" text-anchor="middle" font-size="13">PPO2 = Pabs × FO2</text>
+</svg>
+
+<div id="ds-mod">
+<h2>MOD d'un mélange</h2>
+<div class="card"><div class="grid">
+<div class="f"><label for="d-fo2">Oxygène du mélange</label><div class="unit"><input id="d-fo2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+<div class="f"><label for="d-ppo2">PPO2 max</label><div class="unit"><input id="d-ppo2" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+</div><div class="chips" data-set="d-ppo2"><button>1,2</button><button>1,4</button><button>1,6</button></div></div>
+<div class="big" id="d-mod-out"></div>
+</div>
+
+<div id="ds-mix" hidden>
+<h2>Best mix pour une profondeur</h2>
+<div class="card"><div class="grid g3">
+<div class="f"><label for="d-depth">Profondeur</label><div class="unit"><input id="d-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
+<div class="f"><label for="d-ppo2b">PPO2 max</label><div class="unit"><input id="d-ppo2b" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+<div class="f"><label for="d-end">END max</label><div class="unit"><input id="d-end" inputmode="decimal" autocomplete="off" placeholder="—"><em>m</em></div></div>
+</div><div class="chips" data-set="d-ppo2b"><button>1,2</button><button>1,4</button><button>1,6</button></div>
+<p class="hint">END max (profondeur équivalente narcotique, O2 compté narcotique) : laisser vide pour un nitrox, la remplir pour obtenir le trimix.</p></div>
+<div class="big" id="d-mix-out"></div>
+</div>
+
+<div id="ds-ppo2" hidden>
+<h2>PPO2 à une profondeur</h2>
+<div class="card"><div class="grid">
+<div class="f"><label for="d-fo2c">Oxygène du mélange</label><div class="unit"><input id="d-fo2c" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+<div class="f"><label for="d-depthc">Profondeur</label><div class="unit"><input id="d-depthc" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
+</div></div>
+<div class="big" id="d-ppo2-out"></div>
+</div>
+<p class="note">Calcul classique : Pabs = 1 bar + profondeur / 10, eau de mer. MOD arrondie au mètre inférieur, FO2 du best mix arrondie au pour cent inférieur, hélium au pour cent supérieur.</p>
+</section>
+
 </div></main>
 <script>
 {
+const $=id=>document.getElementById(id);
+const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
+const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const load=(k,def)=>{try{const s=JSON.parse(localStorage.getItem(k));if(s&&typeof s==='object')return Object.assign(def,s)}catch(e){}return def};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- navigation ---------- */
+const VIEWS={
+ '':{kick:'Boîte à outils',title:'Plongée',sub:'Préparer, planifier, calculer.'},
+ checklist:{kick:'Préparation du matériel',title:'Check list plongée'},
+ planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
+ dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'}
+};
+function route(){
+ let v=location.hash.slice(1);if(!(v in VIEWS))v='';
+ const c=VIEWS[v];
+ document.body.classList.toggle('home',!v);
+ $('kick').textContent=c.kick;$('title').textContent=c.title;
+ $('hsub').textContent=c.sub||'';$('hsub').hidden=!c.sub;
+ $('hd-check').hidden=v!=='checklist';$('hd-dalton').hidden=v!=='dalton';
+ for(const k in VIEWS)$('v-'+(k||'home')).hidden=k!==v;
+ document.title=v?c.title:'Plongée';
+ scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
+
+/* ---------- check list ---------- */
 const G=[
  {t:'Scaphandre',i:[['wing','Wing + plaque'],['deten','Détendeurs + déco'],['bloc','Bloc déco'],['ordi','Ordi (piles OK)']]},
  {t:'Combinaison',i:[['combi','Combi étanche'],['gants','Gants'],['bott','Bottines'],['palmes','Palmes']]},
@@ -91,11 +310,9 @@ const G=[
 const KEY='plongee-checklist-v1';
 let st={mode:'jour',c:{},at:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.c)st=s}catch(e){}
-const $=id=>document.getElementById(id);
 const list=$('list');
-list.innerHTML=G.map((g,n)=>`<section data-trip="${g.trip?1:0}"><h2${g.trip?' class="trip"':''}>${g.t}${g.s?` <small>(${g.s})</small>`:''}</h2><ul>${g.i.map(([id,l])=>`<li><label><input type="checkbox" id="c-${id}" data-id="${id}"><span>${l}</span></label></li>`).join('')}</ul></section>`).join('');
-const boxes=[...list.querySelectorAll('input')];
-function render(){
+list.innerHTML=G.map(g=>`<section data-trip="${g.trip?1:0}"><h2${g.trip?' class="trip"':''}>${g.t}${g.s?` <small>(${g.s})</small>`:''}</h2><ul>${g.i.map(([id,l])=>`<li><label class="ck"><input type="checkbox" id="c-${id}" data-id="${id}"><span>${l}</span></label></li>`).join('')}</ul></section>`).join('');
+function renderCheck(){
  const trip=st.mode==='voyage';
  $('m-jour').setAttribute('aria-pressed',!trip);$('m-voyage').setAttribute('aria-pressed',trip);
  let tot=0,ok=0;
@@ -105,22 +322,277 @@ function render(){
  $('fill').style.width=(tot?ok/tot*100:0)+'%';
  $('ready').classList.toggle('on',tot>0&&ok===tot);
 }
-let db=null,ref=null,timer=null;
-function save(){
- st.at=Date.now();
- try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
- render();
- if(ref){clearTimeout(timer);timer=setTimeout(()=>ref.set({mode:st.mode,c:st.c,at:st.at}).then(()=>{$('sync').textContent='Synchronisé'}).catch(()=>{$('sync').textContent='Enregistré sur cet appareil'}),400)}
-}
-list.addEventListener('change',e=>{const b=e.target;if(b.dataset.id){if(b.checked)st.c[b.dataset.id]=1;else delete st.c[b.dataset.id];save()}});
-$('m-jour').onclick=()=>{st.mode='jour';save()};
-$('m-voyage').onclick=()=>{st.mode='voyage';save()};
+function saveCheck(){st.at=Date.now();store(KEY,st);renderCheck()}
+list.addEventListener('change',e=>{const b=e.target;if(b.dataset.id){if(b.checked)st.c[b.dataset.id]=1;else delete st.c[b.dataset.id];saveCheck()}});
+$('m-jour').onclick=()=>{st.mode='jour';saveCheck()};
+$('m-voyage').onclick=()=>{st.mode='voyage';saveCheck()};
 $('reset').onclick=()=>{$('reset').hidden=true;$('ask').classList.add('on')};
-const close=()=>{$('reset').hidden=false;$('ask').classList.remove('on')};
-$('no').onclick=close;
-$('yes').onclick=()=>{st.c={};close();save();scrollTo({top:0,behavior:'smooth'})};
-render();
+const closeAsk=()=>{$('reset').hidden=false;$('ask').classList.remove('on')};
+$('no').onclick=closeAsk;
+$('yes').onclick=()=>{st.c={};closeAsk();saveCheck();scrollTo({top:0,behavior:'smooth'})};
+renderCheck();
 
+/* ---------- moteur de décompression ---------- */
+// Moteur Bühlmann ZH-L16C (compartiment 1b) + gradient factors (Baker)
+const ZHL16C={
+ n2t:[5.0,8.0,12.5,18.5,27.0,38.3,54.3,77.0,109.0,146.0,187.0,239.0,305.0,390.0,498.0,635.0],
+ n2a:[1.1696,1.0,0.8618,0.7562,0.62,0.5043,0.441,0.4,0.375,0.35,0.3295,0.3065,0.2835,0.261,0.248,0.2327],
+ n2b:[0.5578,0.6514,0.7222,0.7825,0.8126,0.8434,0.8693,0.891,0.9092,0.9222,0.9319,0.9403,0.9477,0.9544,0.9602,0.9653],
+ het:[1.88,3.02,4.72,6.99,10.21,14.48,20.53,29.11,41.2,55.19,70.69,90.34,115.29,147.42,188.24,240.03],
+ hea:[1.6189,1.383,1.1919,1.0458,0.922,0.8205,0.7305,0.6502,0.595,0.5545,0.5333,0.5189,0.5181,0.5176,0.5172,0.5119],
+ heb:[0.477,0.5747,0.6527,0.7223,0.7582,0.7957,0.8279,0.8553,0.8757,0.8903,0.8997,0.9073,0.9122,0.9171,0.9217,0.9267]
+};
+function planDive(o){
+ const M=o.model||ZHL16C,PWV=0.0627,EPS=1e-9;
+ const kN=M.n2t.map(t=>Math.LN2/t),kH=M.het.map(t=>Math.LN2/t);
+ const P=d=>o.surf+d*o.barPerM;
+ const asc=d=>(o.ascLast6&&d<=6)?o.ascLast6:o.asc; // vitesse de remontée à la profondeur d
+ // tissus : [pN2[], pHe[]]
+ let n2=Array(16).fill(0.7902*(o.surf-PWV)),he=Array(16).fill(0);
+ // Schreiner : profondeur d0 -> d1 en t minutes (t>0), gaz g
+ function load(T,d0,d1,t,g){
+  const fN=1-g.o2-g.he,fH=g.he,p0=P(d0)-PWV,rate=(P(d1)-P(d0))/t;
+  const nn=T[0].slice(),hh=T[1].slice();
+  for(let i=0;i<16;i++){
+   nn[i]=sch(nn[i],fN*p0,fN*rate,kN[i],t);
+   hh[i]=sch(hh[i],fH*p0,fH*rate,kH[i],t);
+  }
+  return [nn,hh];
+ }
+ function sch(pi,pa,r,k,t){return pa+r*(t-1/k)-(pa-pi-r/k)*Math.exp(-k*t)}
+ // plafond (pression absolue tolérée) avec un GF donné
+ function ceil(T,gf){
+  let m=0;
+  for(let i=0;i<16;i++){
+   const pn=T[0][i],ph=T[1][i],p=pn+ph;
+   const a=(M.n2a[i]*pn+M.hea[i]*ph)/p,b=(M.n2b[i]*pn+M.heb[i]*ph)/p;
+   m=Math.max(m,(p-a*gf)/(gf/b+1-gf));
+  }
+  return m;
+ }
+ const travel=(d0,d1)=>Math.abs(d1-d0)/(d1>d0?o.desc:asc(d0));
+ // gaz disponibles à la profondeur d (le plus riche en O2 dont la prof. de changement >= d)
+ const gases=[o.bottom,...(o.deco||[])];
+ function bestGas(d,cur){
+  let g=cur;
+  for(const x of o.deco||[]) if(d<=x.sw+EPS && x.o2>g.o2) g=x;
+  return g;
+ }
+ let T=[n2,he],rt=0,gas=o.bottom;
+ const segs=[];
+ // descente
+ const td=o.depth/o.desc;
+ if(td>=o.time) return {error:'Le temps fond doit être supérieur au temps de descente ('+td.toFixed(1)+' min).'};
+ T=load(T,0,o.depth,td,gas);rt+=td;
+ T=load(T,o.depth,o.depth,o.time-td,gas);rt=o.time;
+ // sans palier ?
+ {
+  // remontée directe (avec changements de gaz éventuels? non : gaz fond, prudent)
+  const t=o.depth/o.asc;
+  const T2=load(T,o.depth,0,t,gas);
+  if(ceil(T2,o.gfHi)<=o.surf+EPS) return {ndl:true,stops:[],runtime:o.time+t,tts:t,gas:[],firstStop:0};
+ }
+ // remontée libre par paliers de 3 m jusqu'au premier palier (GF bas)
+ let d=o.depth;
+ const stops=[],switches=[];
+ const lastStop=o.last6?6:3;
+ while(true){
+  let nd=Math.ceil(d/3-EPS)*3-3; // prochaine profondeur multiple de 3 au-dessus
+  if(nd<lastStop) nd=0;
+  if(nd<=0) break;
+  const tt=travel(d,nd);
+  const T2=load(T,d,nd,tt,gas);
+  if(ceil(T,o.gfLo)>P(nd)+EPS) break; // plafond actuel plus profond que la cible : premier palier ici
+  T=T2;rt+=tt;d=nd;
+  const g=bestGas(d,gas);
+  if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
+ }
+ const first=d;
+ const gfAt=x=>o.gfHi+(o.gfLo-o.gfHi)*x/first;
+ while(d>0){
+  let nd=Math.ceil(d/3-EPS)*3-3; if(nd<lastStop) nd=0;
+  const g=bestGas(d,gas);
+  if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
+  const gfN=gfAt(nd);
+  let t=0;
+  // au moins 1 min par palier, puis minute par minute
+  do{T=load(T,d,d,1,gas);t++;rt++;}while(ceil(T,gfN)>P(nd)+EPS&&t<2000);
+  if(t>=2000) return {error:'Calcul impossible (palier infini).'};
+  stops.push({depth:d,time:t,gas,rt});
+  const tt=travel(d,nd);
+  T=load(T,d,nd,tt,gas);rt+=tt;d=nd;
+ }
+ return {ndl:false,stops,switches,runtime:rt,tts:rt-o.time,firstStop:first};
+}
+
+/* ---------- planificateur ---------- */
+const PKEY='plongee-deco-v1';
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'30',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',surf:'1.013',
+ dg:[{on:true,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
+const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','surf'];
+const dgBox=$('decogases');
+dgBox.innerHTML=[0,1].map(i=>`<div class="card gasbox"><label class="sw"><b>Gaz de déco ${i+1}</b><input type="checkbox" id="g${i}-on"></label>
+<div id="g${i}-f"><div class="grid g3">
+<div class="f"><label for="g${i}-o2">Oxygène</label><div class="unit"><input id="g${i}-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+<div class="f"><label for="g${i}-he">Hélium</label><div class="unit"><input id="g${i}-he" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
+<div class="f"><label for="g${i}-sw">Changement</label><div class="unit"><input id="g${i}-sw" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
+</div><div class="chips" data-for="g${i}"><button data-m="50/0">EAN50</button><button data-m="80/0">EAN80</button><button data-m="100/0">O2</button><button data-m="35/25">Tx 35/25</button></div>
+<p class="hint" id="g${i}-h"></p></div></div>`).join('');
+for(const k of PF)$('p-'+k).value=ps[k];
+ps.dg.forEach((g,i)=>{$(`g${i}-on`).checked=g.on;$(`g${i}-o2`).value=g.o2;$(`g${i}-he`).value=g.he;$(`g${i}-sw`).value=g.sw});
+
+// profondeur de changement auto : MOD classique à la PPO2 max déco, arrondie au multiple de 3 m inférieur
+const autoSw=(fo2,ppo2)=>Math.max(0,Math.floor(((ppo2/fo2)-1)*10/3+1e-9)*3);
+const gasName=g=>{const o=Math.round(g.o2*100),h=Math.round(g.he*100);return o===100?'O2':h?`Tx ${o}/${h}`:o===21?'Air':`EAN${o}`};
+const gasTag=g=>`<span class="gas${g.o2>=.999?' o2':''}">${gasName(g)}</span>`;
+const fmtT=m=>{m=Math.round(m);return m<60?`${m}<i>min</i>`:`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`};
+
+function plan(){
+ for(const k of PF)ps[k]=$('p-'+k).value;
+ ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;$(`g${i}-f`).hidden=!g.on});
+ store(PKEY,ps);
+ const v={};for(const k of PF)v[k]=num(ps[k]);
+ const errs=[],warns=[],infos=[];
+ document.querySelectorAll('#v-planificateur input.err').forEach(x=>x.classList.remove('err'));
+ const bad=(id,msg)=>{$(id).classList.add('err');errs.push(msg)};
+ if(!(v.depth>0&&v.depth<=150))bad('p-depth','Profondeur entre 1 et 150 m.');
+ if(!(v.time>0&&v.time<=300))bad('p-time','Temps fond entre 1 et 300 min.');
+ if(!(v.o2>=5&&v.o2<=100))bad('p-o2','Oxygène du mélange fond entre 5 et 100 %.');
+ if(!(v.he>=0&&v.o2+v.he<=100))bad('p-he','Oxygène + hélium ne peut pas dépasser 100 %.');
+ if(!(v.gfl>=10&&v.gfl<=100))bad('p-gfl','GF bas entre 10 et 100 %.');
+ if(!(v.gfh>=10&&v.gfh<=100))bad('p-gfh','GF haut entre 10 et 100 %.');
+ if(v.gfl>v.gfh){$('p-gfl').classList.add('err');errs.push('Le GF bas doit être inférieur ou égal au GF haut.')}
+ if(!(v.ppo2d>=1&&v.ppo2d<=1.7))bad('p-ppo2d','PPO2 max déco entre 1,0 et 1,7 bar.');
+ if(!(v.desc>=3&&v.desc<=40))bad('p-desc','Vitesse de descente entre 3 et 40 m/min.');
+ if(!(v.asc>=3&&v.asc<=18))bad('p-asc','Vitesse de remontée entre 3 et 18 m/min.');
+ if(!(v.surf>=0.6&&v.surf<=1.1))bad('p-surf','Pression de surface entre 0,6 et 1,1 bar.');
+ const bottom={o2:v.o2/100,he:v.he/100};
+ const deco=[],dwarn=[];
+ ps.dg.forEach((g,i)=>{
+  const o2=num(g.o2),he=num(g.he||0),h=$(`g${i}-h`);h.textContent='';
+  if(!g.on)return;
+  if(!(o2>=21&&o2<=100)){bad(`g${i}-o2`,`Gaz de déco ${i+1} : oxygène entre 21 et 100 %.`);return}
+  if(!(he>=0&&o2+he<=100)){bad(`g${i}-he`,`Gaz de déco ${i+1} : oxygène + hélium ne peut pas dépasser 100 %.`);return}
+  const auto=autoSw(o2/100,v.ppo2d||1.6);
+  $(`g${i}-sw`).placeholder=String(auto);
+  let sw=num(g.sw);
+  if(isNaN(sw))sw=auto;
+  if(!(sw>=3)){bad(`g${i}-sw`,`Gaz de déco ${i+1} : profondeur de changement d'au moins 3 m.`);return}
+  sw=Math.floor(sw/3+1e-9)*3;
+  const pp=o2/100*(1+sw/10); // convention MOD classique, cohérente avec le calcul auto
+  h.textContent=`Changement à ${sw} m, PPO2 ${fr(pp,2)} bar.`+(isNaN(num(g.sw))?' Profondeur calculée automatiquement.':'');
+  if(pp>v.ppo2d+0.005)warns.push(`${gasName({o2:o2/100,he:he/100})} : PPO2 de ${fr(pp,2)} bar au changement à ${sw} m, au-dessus de la PPO2 max déco.`);
+  if(sw>=v.depth)dwarn.push(`${gasName({o2:o2/100,he:he/100})} : profondeur de changement (${sw} m) au-delà de la profondeur max, ce gaz servira dès le début de la remontée.`);
+  deco.push({o2:o2/100,he:he/100,sw});
+ });
+ const sws=deco.map(g=>g.sw);
+ if(new Set(sws).size<sws.length)errs.push('Les deux gaz de déco ont la même profondeur de changement.');
+ const out=$('p-out');
+ renderHyp(v);
+ if(errs.length){out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
+ // contrôles du mélange fond
+ const pb=bottom.o2*(v.surf+v.depth/10);
+ if(pb>1.6)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de 1,6 bar, risque d'hyperoxie.`);
+ else if(pb>v.ppo2b+0.005)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de votre alerte (${fr(v.ppo2b,2)} bar).`);
+ if(bottom.o2*v.surf<0.18)warns.push(`Mélange fond hypoxique en surface (PPO2 ${fr(bottom.o2*v.surf,2)} bar) : il faut un gaz de transit, non modélisé ici.`);
+ const end=Math.max(0,(v.surf+v.depth/10)*(1-bottom.he)-v.surf)*10;
+ if(end>30.5)warns.push(`END au fond de ${Math.round(end)} m (O2 compté narcotique) : narcose importante, ajoutez de l'hélium.`);
+ const opts={surf:v.surf,barPerM:0.1,asc:v.asc,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,depth:v.depth,time:v.time,bottom,deco};
+ const r=planDive(opts);
+ if(r.error){out.innerHTML=`<ul class="msgs"><li class="e">${r.error}</li></ul>`;return}
+ if(!r.ndl)warns.push(...dwarn);
+ const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`;
+ let h='';
+ infos.push(`PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m.`);
+ if(r.ndl){
+  // limite sans palier : plus long temps fond sans palier obligatoire
+  let ndl=0;const td=v.depth/v.desc;
+  for(let t=Math.floor(td)+1;t<=300;t++){const x=planDive({...opts,time:t});if(x.ndl)ndl=t;else break}
+  h+=`<div class="ok"><b>Pas de palier obligatoire</b>Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min). Palier de sécurité de 3 min à 3–5 m conseillé.</div>`;
+  h+=`<div class="kpis" style="margin-top:8px">${kp('Remontée',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}${kp('GF',`${v.gfl}/${v.gfh}`)}</div>`;
+ }else{
+  const stopT=r.stops.reduce((a,s)=>a+s.time,0);
+  h+=`<div class="kpis">${kp('1er palier',`${r.firstStop}<i>m</i>`)}${kp('DTR',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}</div>`;
+  const pre=(r.switches||[]).filter(x=>x.depth>r.firstStop);
+  let rows='',cur=pre.length?pre[pre.length-1].gas:bottom;
+  for(const s of r.stops){
+   if(s.gas!==cur){rows+=`<tr><td colspan="4" class="sw-row">Passage sur ${gasName(s.gas)} à ${s.depth} m</td></tr>`;cur=s.gas}
+   rows+=`<tr><td class="d">${s.depth} m</td><td class="t">${s.time} min</td><td>${Math.round(s.rt)}'</td><td>${gasTag(s.gas)}</td></tr>`;
+  }
+  // changements de gaz faits pendant la remontée libre, avant le premier palier
+  const preRows=pre.map(x=>`<tr><td colspan="4" class="sw-row">Passage sur ${gasName(x.gas)} à ${x.depth} m (pendant la remontée)</td></tr>`).join('');
+  h+=`<table><thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th><th>Gaz</th></tr></thead><tbody>${preRows}${rows}</tbody></table>`;
+  infos.push(`${r.stops.length} paliers, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
+ }
+ h+=`<ul class="msgs">${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+ out.innerHTML=h;
+}
+function renderHyp(v){
+ const H=[
+  'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
+  `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min entre les paliers et jusqu'en surface.`,
+  `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
+  `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur / 10), sauf profondeur saisie. Le changement est instantané.`,
+  `Pression de surface ${fr(v.surf||0,3)} bar, eau de mer à 1 bar pour 10 m, vapeur d'eau alvéolaire 0,0627 bar, tissus saturés à l'air au départ (pas de plongée successive).`,
+  'Pas de calcul de toxicité de l\'oxygène (CNS, OTU), de consommation de gaz ni de densité du mélange.'
+ ];
+ $('p-hyp').innerHTML=H.map(x=>`<li>${x}</li>`).join('');
+}
+const pv=$('v-planificateur');
+pv.addEventListener('input',plan);pv.addEventListener('change',plan);
+pv.addEventListener('click',e=>{
+ const b=e.target.closest('.chips button');if(!b)return;
+ const f=b.parentElement.dataset.for;
+ if(b.dataset.m){const[o,h]=b.dataset.m.split('/');
+  if(f==='b'){$('p-o2').value=o;$('p-he').value=h}
+  else{$(f+'-o2').value=o;$(f+'-he').value=h;$(f+'-sw').value=''}}
+ if(b.dataset.g){const[l,h]=b.dataset.g.split('/');$('p-gfl').value=l;$('p-gfh').value=h}
+ plan();
+});
+plan();
+
+/* ---------- Dalton ---------- */
+const DKEY='plongee-dalton-v1';
+const ds=load(DKEY,{q:'mod','d-fo2':'32','d-ppo2':'1,4','d-depth':'40','d-ppo2b':'1,4','d-end':'','d-fo2c':'32','d-depthc':'30'});
+const DF=['d-fo2','d-ppo2','d-depth','d-ppo2b','d-end','d-fo2c','d-depthc'];
+for(const k of DF)$(k).value=ds[k];
+const big=(el,lab,val,sub,cls='')=>{el.className='big '+cls;el.innerHTML=`<small>${lab}</small><b>${val}</b><span>${sub}</span>`};
+const ppCls=p=>p>1.6?'e':p>1.4||p<0.18?'w':'';
+function dalton(){
+ for(const k of DF)ds[k]=$(k).value;store(DKEY,ds);
+ document.querySelectorAll('#hd-dalton button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===ds.q));
+ $('ds-mod').hidden=ds.q!=='mod';$('ds-mix').hidden=ds.q!=='mix';$('ds-ppo2').hidden=ds.q!=='ppo2';
+ const on={mod:'t-pabs',mix:'t-fo2',ppo2:'t-ppo2'}[ds.q];
+ for(const id of ['t-ppo2','t-pabs','t-fo2'])$(id).classList.toggle('on',id===on);
+ // MOD
+ {const f=num(ds['d-fo2'])/100,p=num(ds['d-ppo2']),el=$('d-mod-out');
+  if(!(f>0&&f<=1&&p>0))big(el,'MOD','—','Saisir le pourcentage d\'O2 et la PPO2 max');
+  else{const pa=p/f,m=(pa-1)*10;
+   if(m<0)big(el,'MOD','—',`Mélange trop riche : PPO2 de ${fr(f,2)} bar déjà en surface`,'e');
+   else big(el,`MOD à ${fr(p,1)} bar`,`${fr(Math.floor(m+1e-9))} m`,`Pabs ${fr(pa,2)} bar = ${fr(p,2)} / ${fr(f,2)}`+(f<0.18?' · mélange hypoxique en surface':''),f<0.18?'w':'')}}
+ // best mix
+ {const d=num(ds['d-depth']),p=num(ds['d-ppo2b']),e=num(ds['d-end']),el=$('d-mix-out');
+  if(!(d>=0&&p>0))big(el,'Best mix','—','Saisir la profondeur et la PPO2 max');
+  else{const pa=1+d/10;let o=Math.min(100,Math.floor(p/pa*100+1e-9));let he=0,txt;
+   if(!isNaN(e)&&e<d){he=Math.ceil((1-(1+e/10)/pa)*100-1e-9);
+    if(o+he>100){he=100-o}
+    txt=`Trimix ${o}/${he} · END ${fr(Math.max(0,(pa*(1-he/100)-1)*10))} m`}
+   else txt=o>=100?'Oxygène pur':o===21?'Air':o<21?'Moins d\'O2 que l\'air : un trimix ou un mélange hypoxique':`Nitrox EAN${o}`;
+   big(el,`À ${fr(d)} m, PPO2 ${fr(p,1)} bar · Pabs ${fr(pa,1)} bar`,he?`${o}/${he}`:`${o} %`,txt+(o<18?' · hypoxique en surface':''),o<18?'w':'')}}
+ // PPO2
+ {const f=num(ds['d-fo2c'])/100,d=num(ds['d-depthc']),el=$('d-ppo2-out');
+  if(!(f>0&&f<=1&&d>=0))big(el,'PPO2','—','Saisir le pourcentage d\'O2 et la profondeur');
+  else{const pa=1+d/10,pp=pa*f;
+   const m=pp>1.6?'Au-delà de 1,6 bar : risque d\'hyperoxie':pp>1.4?'Entre 1,4 et 1,6 bar : réservé aux paliers':pp<0.18?'Trop faible : hypoxie':'Dans la plage habituelle';
+   big(el,`${fr(f*100)} % d'O2 à ${fr(d)} m`,`${fr(pp,2)} bar`,`${m} · Pabs ${fr(pa,1)} bar`,ppCls(pp))}}
+}
+const dv=$('v-dalton');
+dv.addEventListener('input',dalton);
+dv.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;$(b.parentElement.dataset.set).value=b.textContent;dalton()});
+document.querySelectorAll('#hd-dalton button').forEach(b=>b.onclick=()=>{ds.q=b.dataset.q;dalton()});
+dalton();
+
+route();
 }
 </script>
 </body>

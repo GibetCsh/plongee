@@ -1,0 +1,92 @@
+// Moteur Bühlmann ZH-L16C (compartiment 1b) + gradient factors (Baker)
+const ZHL16C={
+ n2t:[5.0,8.0,12.5,18.5,27.0,38.3,54.3,77.0,109.0,146.0,187.0,239.0,305.0,390.0,498.0,635.0],
+ n2a:[1.1696,1.0,0.8618,0.7562,0.62,0.5043,0.441,0.4,0.375,0.35,0.3295,0.3065,0.2835,0.261,0.248,0.2327],
+ n2b:[0.5578,0.6514,0.7222,0.7825,0.8126,0.8434,0.8693,0.891,0.9092,0.9222,0.9319,0.9403,0.9477,0.9544,0.9602,0.9653],
+ het:[1.88,3.02,4.72,6.99,10.21,14.48,20.53,29.11,41.2,55.19,70.69,90.34,115.29,147.42,188.24,240.03],
+ hea:[1.6189,1.383,1.1919,1.0458,0.922,0.8205,0.7305,0.6502,0.595,0.5545,0.5333,0.5189,0.5181,0.5176,0.5172,0.5119],
+ heb:[0.477,0.5747,0.6527,0.7223,0.7582,0.7957,0.8279,0.8553,0.8757,0.8903,0.8997,0.9073,0.9122,0.9171,0.9217,0.9267]
+};
+function planDive(o){
+ const M=o.model||ZHL16C,PWV=0.0627,EPS=1e-9;
+ const kN=M.n2t.map(t=>Math.LN2/t),kH=M.het.map(t=>Math.LN2/t);
+ const P=d=>o.surf+d*o.barPerM;
+ const asc=d=>(o.ascLast6&&d<=6)?o.ascLast6:o.asc; // vitesse de remontée à la profondeur d
+ // tissus : [pN2[], pHe[]]
+ let n2=Array(16).fill(0.7902*(o.surf-PWV)),he=Array(16).fill(0);
+ // Schreiner : profondeur d0 -> d1 en t minutes (t>0), gaz g
+ function load(T,d0,d1,t,g){
+  const fN=1-g.o2-g.he,fH=g.he,p0=P(d0)-PWV,rate=(P(d1)-P(d0))/t;
+  const nn=T[0].slice(),hh=T[1].slice();
+  for(let i=0;i<16;i++){
+   nn[i]=sch(nn[i],fN*p0,fN*rate,kN[i],t);
+   hh[i]=sch(hh[i],fH*p0,fH*rate,kH[i],t);
+  }
+  return [nn,hh];
+ }
+ function sch(pi,pa,r,k,t){return pa+r*(t-1/k)-(pa-pi-r/k)*Math.exp(-k*t)}
+ // plafond (pression absolue tolérée) avec un GF donné
+ function ceil(T,gf){
+  let m=0;
+  for(let i=0;i<16;i++){
+   const pn=T[0][i],ph=T[1][i],p=pn+ph;
+   const a=(M.n2a[i]*pn+M.hea[i]*ph)/p,b=(M.n2b[i]*pn+M.heb[i]*ph)/p;
+   m=Math.max(m,(p-a*gf)/(gf/b+1-gf));
+  }
+  return m;
+ }
+ const travel=(d0,d1)=>Math.abs(d1-d0)/(d1>d0?o.desc:asc(d0));
+ // gaz disponibles à la profondeur d (le plus riche en O2 dont la prof. de changement >= d)
+ const gases=[o.bottom,...(o.deco||[])];
+ function bestGas(d,cur){
+  let g=cur;
+  for(const x of o.deco||[]) if(d<=x.sw+EPS && x.o2>g.o2) g=x;
+  return g;
+ }
+ let T=[n2,he],rt=0,gas=o.bottom;
+ const segs=[];
+ // descente
+ const td=o.depth/o.desc;
+ if(td>=o.time) return {error:'Le temps fond doit être supérieur au temps de descente ('+td.toFixed(1)+' min).'};
+ T=load(T,0,o.depth,td,gas);rt+=td;
+ T=load(T,o.depth,o.depth,o.time-td,gas);rt=o.time;
+ // sans palier ?
+ {
+  // remontée directe (avec changements de gaz éventuels? non : gaz fond, prudent)
+  const t=o.depth/o.asc;
+  const T2=load(T,o.depth,0,t,gas);
+  if(ceil(T2,o.gfHi)<=o.surf+EPS) return {ndl:true,stops:[],runtime:o.time+t,tts:t,gas:[],firstStop:0};
+ }
+ // remontée libre par paliers de 3 m jusqu'au premier palier (GF bas)
+ let d=o.depth;
+ const stops=[],switches=[];
+ const lastStop=o.last6?6:3;
+ while(true){
+  let nd=Math.ceil(d/3-EPS)*3-3; // prochaine profondeur multiple de 3 au-dessus
+  if(nd<lastStop) nd=0;
+  if(nd<=0) break;
+  const tt=travel(d,nd);
+  const T2=load(T,d,nd,tt,gas);
+  if(ceil(T,o.gfLo)>P(nd)+EPS) break; // plafond actuel plus profond que la cible : premier palier ici
+  T=T2;rt+=tt;d=nd;
+  const g=bestGas(d,gas);
+  if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
+ }
+ const first=d;
+ const gfAt=x=>o.gfHi+(o.gfLo-o.gfHi)*x/first;
+ while(d>0){
+  let nd=Math.ceil(d/3-EPS)*3-3; if(nd<lastStop) nd=0;
+  const g=bestGas(d,gas);
+  if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
+  const gfN=gfAt(nd);
+  let t=0;
+  // au moins 1 min par palier, puis minute par minute
+  do{T=load(T,d,d,1,gas);t++;rt++;}while(ceil(T,gfN)>P(nd)+EPS&&t<2000);
+  if(t>=2000) return {error:'Calcul impossible (palier infini).'};
+  stops.push({depth:d,time:t,gas,rt});
+  const tt=travel(d,nd);
+  T=load(T,d,nd,tt,gas);rt+=tt;d=nd;
+ }
+ return {ndl:false,stops,switches,runtime:rt,tts:rt-o.time,firstStop:first};
+}
+if(typeof module!=='undefined') module.exports={planDive,ZHL16C};
