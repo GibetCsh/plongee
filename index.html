@@ -221,7 +221,8 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <div class="f"><label for="p-sacb">Fond</label><div class="unit"><input id="p-sacb" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
 <div class="f"><label for="p-sacd">Déco</label><div class="unit"><input id="p-sacd" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
 <div class="f"><label for="p-wf">Effort</label><select id="p-wf"><option value="1">× 1</option><option value="1.2">× 1,2</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
-</div><p class="hint">Consommation en surface (SAC). Le facteur d'effort multiplie la conso fond : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice.</p></div></details>
+</div>
+<div class="f" style="margin-top:12px"><label for="p-strat">Turn pressure</label><select id="p-strat"><option value="tout">Tout le gaz utilisable</option><option value="moitie">Moitié du gaz utilisable</option><option value="tiers">Tiers du gaz utilisable</option></select></div><p class="hint">Consommation en surface (SAC). Le facteur d'effort multiplie la conso fond : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice.</p></div></details>
 
 <details class="card fold" data-k="reglages" id="p-adv"><summary><b>Réglages</b><span class="sum" id="s-reglages"></span></summary><div class="fb">
 <div class="grid">
@@ -443,12 +444,12 @@ function planDive(o){
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v1';
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tiers',
  dg:[{on:true,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 ps.open=ps.open||{plongee:true};
 ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
-const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf'];
-for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1'}[k];
+const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf','strat'];
+for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tiers'}[k];
 const dgBox=$('decogases');
 dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
@@ -479,14 +480,14 @@ function sums(v,deco){
  t('fond',`${gn(v.o2,v.he)} · ${TL[v.tank]||''} · ${isNaN(v.pres)?'—':fr(v.pres)} bar`);
  ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);t('g'+i,!g.on?'non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'à compléter')});
  t('gf',`${isNaN(v.gfl)?'—':v.gfl}/${isNaN(v.gfh)?'—':v.gfh}`);
- t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)}`);
+ t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tiers'}`);
  t('reglages',`palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
 }
 function plan(){
  for(const k of PF)ps[k]=$('p-'+k).value;
  ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;g.tank=$(`g${i}-tank`).value;g.pres=$(`g${i}-pres`).value;$(`g${i}-f`).hidden=!g.on});
  store(PKEY,ps);
- const v={};for(const k of PF)v[k]=num(ps[k]);
+ const v={};for(const k of PF)v[k]=num(ps[k]);v.strat=ps.strat;
  const errs=[],warns=[],infos=[];
  document.querySelectorAll('#v-planificateur input.err').forEach(x=>x.classList.remove('err'));
  const bad=(id,msg)=>{$(id).classList.add('err');errs.push(msg)};
@@ -593,16 +594,19 @@ function gasTable(r,v,bottom,deco,warns){
  // minimum gas du gaz fond
  const mg=2*v.sacb*v.wf*(P(v.depth)*1+ascB),mgBar=Math.ceil(mg/bottom.vol/10)*10;
  const atTurn=bottom.pres-fond/bottom.vol;
- if(atTurn<mgBar)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous le minimum gas de ${mgBar} bar. Réduisez le temps fond ou prenez un plus gros bloc.`);
+ const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1/3,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tiers';
+ const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
+ if(atTurn<turn)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous la turn pressure de ${turn} bar (règle : ${stratL}). Réduisez le temps fond ou prenez un plus gros bloc.`);
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="kpis" style="margin-top:8px"><div class="kpi"><small>Minimum gas</small><b>${mgBar}<i>bar</i></b></div><div class="kpi"><small>En quittant le fond</small><b class="${atTurn<mgBar?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div><div class="kpi"><small>Réserve min.</small><b>${fr(Math.ceil(mg))}<i>L</i></b></div></div>`;
+<div class="kpis" style="margin-top:8px"><div class="kpi"><small>Minimum gas</small><b>${mgBar}<i>bar</i></b></div><div class="kpi"><small>Turn pressure</small><b>${turn}<i>bar</i></b></div><div class="kpi"><small>En quittant le fond</small><b class="${atTurn<turn?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div></div>
+<p class="hint">Turn pressure (règle : ${stratL}) : quitter le fond au plus tard à ${turn} bar. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar${frac<1?`, dont ${frac===.5?'la moitié':'le tiers'} pour le fond`:''}.</p>`;
 }
 function renderHyp(v){
  const H=[
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × facteur d'effort pendant la descente et le fond, SAC déco pendant la remontée.`,
-  `Minimum gas (pression à garder pour quitter le fond) : deux plongeurs au SAC fond × facteur d'effort respirent le gaz fond 1 min au fond, puis pendant toute la partie de la remontée faite au gaz fond. Gaz de déco : alerte si la réserve tombe sous le tiers.`,
+  `Minimum gas (pression à garder pour quitter le fond) : deux plongeurs au SAC fond × facteur d'effort respirent le gaz fond 1 min au fond, puis pendant toute la partie de la remontée faite au gaz fond. Turn pressure : gaz utilisable = pression de départ − minimum gas ; selon la règle choisie, on peut en consommer au fond tout, la moitié ou le tiers (arrondi aux 5 bar supérieurs). Gaz de déco : alerte si la réserve tombe sous le tiers.`,
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur / 10), sauf profondeur saisie. Le changement est instantané.`,
   `Pression de surface ${fr(v.surf||0,3)} bar, eau de mer à 1 bar pour 10 m, vapeur d'eau alvéolaire 0,0627 bar, tissus saturés à l'air au départ (pas de plongée successive).`,
