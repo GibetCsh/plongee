@@ -138,6 +138,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 .ok{margin-top:10px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .ok b{display:block;font:700 24px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc)}
 .hyp{font-size:14px;color:var(--mute);margin:12px 0 0;padding:0 0 0 18px;list-style:disc;background:none;border:0;border-radius:0}
+.tmax{margin:10px 0 0;font-size:15px}.tmax b{color:var(--acc)}.tmax span{color:var(--mute);font-size:13px}.tmax.over b{color:var(--bad)}
 .mgf{font-size:14px;color:var(--ink);background:#071116;border:1px solid var(--line);border-radius:10px;padding:4px 12px}
 .mgf p{margin:8px 0}
 .hyp li{margin:3px 0}
@@ -213,7 +214,8 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 <div class="f"><label for="p-time">Temps fond</label><div class="unit"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
-</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div></details>
+</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p>
+<p class="tmax" id="p-tmax"></p></div></details>
 
 <details class="card fold" data-k="fond"><summary><b>Mélange fond</b><span class="sum" id="s-fond"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-o2">Oxygène</label><div class="unit"><input id="p-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
@@ -573,7 +575,7 @@ function plan(){
  if(new Set(sws).size<sws.length)errs.push('Les deux gaz de déco ont la même profondeur de changement.');
  const out=$('p-out');
  renderHyp(v);sums(v,deco);
- if(errs.length){$('p-mgf-d').innerHTML='';out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
+ if(errs.length){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
  // contrôles du mélange fond
  const pb=bottom.o2*(v.surf+v.depth/10);
  if(pb>1.6)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de 1,6 bar, risque d'hyperoxie.`);
@@ -672,6 +674,11 @@ function gasTable(r,v,bottom,deco,warns){
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
  if(atTurn<turn)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous ${frac<1?`la turn pressure de ${turn} bar (règle : ${stratL})`:`le minimum gas de ${mgBar} bar`}. Réduisez le temps fond ou prenez un plus gros bloc.`);
+ // temps fond max : tout le gaz fond au-dessus du minimum gas consommé pendant la descente et le fond
+ {const td=v.depth/v.desc,q=v.sacb*v.wf,avail=(bottom.pres-mgBar)*bottom.vol,dl=q*(P(0)+P(v.depth))/2*td;
+  const tm=avail<dl?0:Math.floor(td+(avail-dl)/(q*P(v.depth))+1e-9);
+  $('p-tmax').innerHTML=tm<=0?`Gaz insuffisant pour descendre à ${fr(v.depth)} m en gardant le minimum gas.`:`Temps fond max selon le gaz : <b>${tm} min</b> <span>(tout le gaz au-dessus du minimum gas de ${mgBar} bar, ${TL[bottom.vol]||bottom.vol+' L'} à ${fr(bottom.pres)} bar)</span>`;
+  $('p-tmax').classList.toggle('over',v.time>tm);}
  const tA=(v.depth-swD)/v.asc,pm=(P(v.depth)+P(swD))/2;
  $('p-mgf-d').innerHTML=`<p><b>Minimum gas de ce plan</b></p>
 <p>MG = 2 plongeurs × SAC fond × facteur × [ 1 min × P(fond) + temps de remontée × P moyenne ]</p>
