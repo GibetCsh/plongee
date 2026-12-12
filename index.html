@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Check list plongée</title>
+<meta name="claude:search" content="Application de check list pour préparer son matériel de plongée sous-marine, pensée pour iPhone. On coche chaque élément (scaphandre, combinaison étanche, sécurité, boîte spare), on bascule entre un mode journée et un mode voyage, et on remet tout à zéro. Fond bleu profond, grandes cases jaunes, barre de progression.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plongée">
+<meta name="theme-color" content="#062a44">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23062a44'/%3E%3Cpath d='M0 120q45-22 90 0t90 0v60H0z' fill='%230b4f7a'/%3E%3Cpath d='M48 92l28 28 58-62' fill='none' stroke='%23ffd23f' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23062a44'/%3E%3Cpath d='M48 92l28 28 58-62' fill='none' stroke='%23ffd23f' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5f9,#041a2b);--top:#062a44;--card:light-dark(#fff,#0a2a42);--ink:light-dark(#0b2236,#e8f2f8);--mute:light-dark(#4d6577,#93adc0);--line:light-dark(#d6e3ec,#16405e);--acc:#ffd23f;--done:light-dark(#8aa0b0,#5f7d93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip}
+header{background:var(--top);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5;background-image:linear-gradient(180deg,#062a44 60%,#0b4f7a)}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
+#count{color:#bcd6e8;font-size:15px;margin:0 0 12px}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.12);border-radius:14px;padding:4px;margin-top:14px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:none;color:#fff;font:700 16px Archivo,system-ui,sans-serif}
+.seg button[aria-pressed=true]{background:var(--acc);color:#062a44}
+main{padding:8px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
+h2{font-size:15px;color:var(--mute);margin:24px 4px 8px;font-weight:700}
+h2 small{font-weight:500}
+h2.trip{color:light-dark(#9a6a00,var(--acc))}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+li+li{border-top:1px solid var(--line)}
+label{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;cursor:pointer;user-select:none}
+input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;border:2.5px solid var(--done);border-radius:9px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+input:checked{background:var(--acc);border-color:var(--acc)}
+input:checked::after{content:"";width:8px;height:15px;border:solid #062a44;border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
+input:focus-visible{outline:3px solid #4fb3ff;outline-offset:2px}
+input:checked+span{color:var(--done);text-decoration:line-through}
+.foot{display:grid;gap:10px;margin-top:28px}
+.btn{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Archivo,system-ui,sans-serif}
+.btn.go{background:#c62f2f;border-color:#c62f2f;color:#fff}
+#ask{display:none;gap:10px;grid-template-columns:1fr 1fr}
+#ask.on{display:grid}
+#ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
+#ready{display:none;margin:18px 0 0;padding:16px;border-radius:16px;background:var(--acc);color:#062a44;font-weight:800;text-align:center;font-size:19px}
+#ready.on{display:block}
+#sync{font-size:13px;color:var(--mute);text-align:center;margin:14px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Check list plongée</h1>
+<p id="count">0 sur 0 pris</p>
+<div class="bar"><i id="fill"></i></div>
+<div class="seg" role="group" aria-label="Type de sortie">
+<button id="m-jour" aria-pressed="true">Journée</button>
+<button id="m-voyage" aria-pressed="false">Voyage</button>
+</div>
+</div></header>
+<main><div class="wrap">
+<div id="list"></div>
+<div id="ready">Tout est prêt. Bonne plongée !</div>
+<div class="foot">
+<button class="btn" id="reset">Tout remettre à zéro</button>
+<div id="ask"><p>Décocher toutes les cases ?</p><button class="btn" id="no">Annuler</button><button class="btn go" id="yes">Oui, remettre à zéro</button></div>
+</div>
+</div></main>
+<script>
+{
+const G=[
+ {t:'Scaphandre',i:[['wing','Wing + plaque'],['deten','Détendeurs + déco'],['bloc','Bloc déco'],['ordi','Ordi (piles OK)']]},
+ {t:'Combinaison',i:[['combi','Combi étanche'],['gants','Gants'],['bott','Bottines'],['palmes','Palmes']]},
+ {t:'Sac étanche',s:'sous-vêtements',i:[['souscombi','Sous-combinaison'],['legging','Legging'],['tshirt','T-shirt']]},
+ {t:'Sécurité et navigation',i:[['masque','Masque + backup'],['para','Parachutes'],['de','Double enders x3'],['lampe','Lampe (chargée)'],['wet','Wetnotes']]},
+ {t:'Boîte « spare »',s:'vérifier le contenu',i:[['manch','Manchons spare'],['talc','Talc + paraffine'],['piles',"1 ou 2 piles neuves pour l'ordi"]]},
+ {t:'Transport et divers',i:[['carnet','Carnet de plongée'],['licence','Licence'],['caci','CACI'],['gopro','GoPro']]},
+ {t:'En plus pour le voyage',trip:1,i:[['chlampe','Chargeur de lampe'],['usbc','Câble USB-C pour la GoPro'],['papiers','Papiers (brevets, assurance)']]}
+];
+const KEY='plongee-checklist-v1';
+let st={mode:'jour',c:{},at:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.c)st=s}catch(e){}
+const $=id=>document.getElementById(id);
+const list=$('list');
+list.innerHTML=G.map((g,n)=>`<section data-trip="${g.trip?1:0}"><h2${g.trip?' class="trip"':''}>${g.t}${g.s?` <small>(${g.s})</small>`:''}</h2><ul>${g.i.map(([id,l])=>`<li><label><input type="checkbox" id="c-${id}" data-id="${id}"><span>${l}</span></label></li>`).join('')}</ul></section>`).join('');
+const boxes=[...list.querySelectorAll('input')];
+function render(){
+ const trip=st.mode==='voyage';
+ $('m-jour').setAttribute('aria-pressed',!trip);$('m-voyage').setAttribute('aria-pressed',trip);
+ let tot=0,ok=0;
+ for(const s of list.children){const show=trip||s.dataset.trip==='0';s.hidden=!show;
+  for(const b of s.querySelectorAll('input')){b.checked=!!st.c[b.dataset.id];if(show){tot++;if(b.checked)ok++}}}
+ $('count').textContent=`${ok} sur ${tot} pris`;
+ $('fill').style.width=(tot?ok/tot*100:0)+'%';
+ $('ready').classList.toggle('on',tot>0&&ok===tot);
+}
+let db=null,ref=null,timer=null;
+function save(){
+ st.at=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+ render();
+ if(ref){clearTimeout(timer);timer=setTimeout(()=>ref.set({mode:st.mode,c:st.c,at:st.at}).then(()=>{$('sync').textContent='Synchronisé'}).catch(()=>{$('sync').textContent='Enregistré sur cet appareil'}),400)}
+}
+list.addEventListener('change',e=>{const b=e.target;if(b.dataset.id){if(b.checked)st.c[b.dataset.id]=1;else delete st.c[b.dataset.id];save()}});
+$('m-jour').onclick=()=>{st.mode='jour';save()};
+$('m-voyage').onclick=()=>{st.mode='voyage';save()};
+$('reset').onclick=()=>{$('reset').hidden=true;$('ask').classList.add('on')};
+const close=()=>{$('reset').hidden=false;$('ask').classList.remove('on')};
+$('no').onclick=close;
+$('yes').onclick=()=>{st.c={};close();save();scrollTo({top:0,behavior:'smooth'})};
+render();
+
+}
+</script>
+</body>
+</html>
