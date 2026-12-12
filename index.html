@@ -82,25 +82,29 @@ label.ck:active{background:var(--card2)}
 .unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:15px;pointer-events:none}
 .unit input{padding-right:44px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}
-.sw b{font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.sw span,.sw b{font:600 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
 .sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:#2a4550;position:relative;transition:background .15s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--acc)}
 .sw input:checked::after{transform:translateX(20px)}
 .sw input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.gasbox+.gasbox{margin-top:10px}
-.gasbox .grid{margin-top:10px}
+.fb .sw+div .grid{margin-top:10px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif}
 .chips button:active{background:var(--card2)}
 .chips.pick button{min-height:44px;min-width:64px;font-size:17px}
 .chips.pick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
-details.card summary{cursor:pointer;font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;min-height:28px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary{cursor:pointer;min-height:44px;margin:-8px 0;list-style:none;display:flex;gap:10px;align-items:center}
+details.card summary b{flex:none;font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.sum{margin-left:auto;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold+.fold,#decogases .fold,#decogases+.fold{margin-top:10px}
+.fb{margin-top:14px}
+summary:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
 details.card summary::-webkit-details-marker{display:none}
-details.card summary::after{content:"+";color:var(--acc);font-size:24px}
+details.card summary::after{content:"+";flex:none;color:var(--acc);font:600 26px/1 Barlow,sans-serif;width:16px;text-align:center}
 details[open].card summary::after{content:"–"}
-details.card .grid{margin-top:12px}
+
 .warnbox{border:1.5px solid var(--warn);background:rgba(240,181,74,.08);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:16px}
 .warnbox b{color:var(--warn)}
 /* résultats */
@@ -151,7 +155,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <header><div class="wrap">
 <div class="top"><button class="back" id="back" aria-label="Retour aux outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Outils</button><p class="kick" id="kick">Boîte à outils</p></div>
 <h1 id="title">Plongée</h1>
-<p class="sub" id="hsub">Préparer, planifier, calculer.</p>
+<p class="sub" id="hsub">Planifier, calculer, préparer.</p>
 <div id="hd-check" hidden>
 <p id="count">0 sur 0 pris</p>
 <div class="bar"><i id="fill"></i></div>
@@ -172,9 +176,9 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 
 <section id="v-home">
 <nav class="tiles">
-<a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Le matériel à emporter, journée ou voyage</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#planificateur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l3 12h3v-3h3v-3h3v-3h5"/><path d="M2 20h20" opacity=".5"/></svg><div><b>Planificateur déco</b><span>Paliers Bühlmann ZH-L16C avec GF, nitrox, trimix, gaz de déco</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#dalton"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><div><b>Triangle de Dalton</b><span>MOD, best mix et PPO2 d'un mélange</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Le matériel à emporter, journée ou voyage</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 </nav>
 <p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
 </section>
@@ -191,40 +195,35 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <section id="v-planificateur" hidden>
 <div class="warnbox"><b>Outil d'aide à la planification uniquement.</b> Il ne remplace ni un ordinateur de plongée, ni une formation à la plongée en décompression, ni une table validée. Vérifiez chaque plan avec un autre outil et plongez dans les limites de votre formation.</div>
 
-<h2>Plongée</h2>
-<div class="card"><div class="grid">
+<h2>Paramètres</h2>
+<details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 <div class="f"><label for="p-time">Temps fond</label><div class="unit"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
-</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div>
+</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div></details>
 
-<h2>Mélange fond</h2>
-<div class="card"><div class="grid">
+<details class="card fold" data-k="fond"><summary><b>Mélange fond</b><span class="sum" id="s-fond"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-o2">Oxygène</label><div class="unit"><input id="p-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="p-he">Hélium</label><div class="unit"><input id="p-he" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 </div><div class="chips" data-for="b"><button data-m="21/0">Air</button><button data-m="32/0">EAN32</button><button data-m="21/35">Tx 21/35</button><button data-m="18/45">Tx 18/45</button><button data-m="15/55">Tx 15/55</button></div>
 <div class="grid" style="margin-top:12px">
 <div class="f"><label for="p-tank">Bloc</label><select id="p-tank"><option value="12">12 L</option><option value="15">15 L</option><option value="17">2 x 8,5 L</option><option value="24">2 x 12 L</option></select></div>
 <div class="f"><label for="p-pres">Pression</label><div class="unit"><input id="p-pres" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
-</div></div>
+</div></div></details>
 
-<h2>Gaz de déco</h2>
 <div id="decogases"></div>
 
-<h2>Gradient factors</h2>
-<div class="card"><div class="grid">
+<details class="card fold" data-k="gf"><summary><b>Gradient factors</b><span class="sum" id="s-gf"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-gfl">GF bas</label><div class="unit"><input id="p-gfl" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="p-gfh">GF haut</label><div class="unit"><input id="p-gfh" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
-</div><div class="chips" data-for="gf"><button data-g="60/80">60/80</button><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button></div></div>
+</div><div class="chips" data-for="gf"><button data-g="60/80">60/80</button><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button></div></div></details>
 
-<h2>Consommation</h2>
-<div class="card"><div class="grid g3">
+<details class="card fold" data-k="conso"><summary><b>Consommation</b><span class="sum" id="s-conso"></span></summary><div class="fb"><div class="grid g3">
 <div class="f"><label for="p-sacb">Fond</label><div class="unit"><input id="p-sacb" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
 <div class="f"><label for="p-sacd">Déco</label><div class="unit"><input id="p-sacd" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
 <div class="f"><label for="p-wf">Effort</label><select id="p-wf"><option value="1">× 1</option><option value="1.2">× 1,2</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
-</div><p class="hint">Consommation en surface (SAC). Le facteur d'effort multiplie la conso fond : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice.</p></div>
+</div><p class="hint">Consommation en surface (SAC). Le facteur d'effort multiplie la conso fond : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice.</p></div></details>
 
-<h2>Réglages</h2>
-<details class="card" id="p-adv"><summary>Hypothèses de calcul</summary>
+<details class="card fold" data-k="reglages" id="p-adv"><summary><b>Réglages</b><span class="sum" id="s-reglages"></span></summary><div class="fb">
 <div class="grid">
 <div class="f"><label for="p-last">Dernier palier</label><select id="p-last"><option value="3">3 m</option><option value="6">6 m</option></select></div>
 <div class="f"><label for="p-ppo2d">PPO2 max déco</label><div class="unit"><input id="p-ppo2d" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
@@ -235,7 +234,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <div class="f"><label for="p-ppo2b">Alerte PPO2 fond</label><div class="unit"><input id="p-ppo2b" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
 </div>
 <p class="hint">Pression surface : 1,013 bar au niveau de la mer, environ 0,9 bar à 1 000 m d'altitude.</p>
-</details>
+</div></details>
 
 <h2>Paliers obligatoires</h2>
 <div id="p-out"></div>
@@ -293,7 +292,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- navigation ---------- */
 const VIEWS={
- '':{kick:'Boîte à outils',title:'Plongée',sub:'Préparer, planifier, calculer.'},
+ '':{kick:'Boîte à outils',title:'Plongée',sub:'Planifier, calculer, préparer.'},
  checklist:{kick:'Préparation du matériel',title:'Check list plongée'},
  planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
  dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'}
@@ -444,13 +443,14 @@ function planDive(o){
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v1';
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'24',pres:'230',sacb:'20',sacd:'15',wf:'1',
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',
  dg:[{on:true,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
-ps.dg.forEach(g=>{g.tank=g.tank||'11';g.pres=g.pres||'200'});
+ps.open=ps.open||{plongee:true};
+ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
 const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf'];
-for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'24',pres:'230',sacb:'20',sacd:'15',wf:'1'}[k];
+for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1'}[k];
 const dgBox=$('decogases');
-dgBox.innerHTML=[0,1].map(i=>`<div class="card gasbox"><label class="sw"><b>Gaz de déco ${i+1}</b><input type="checkbox" id="g${i}-on"></label>
+dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
 <div class="f"><label for="g${i}-o2">Oxygène</label><div class="unit"><input id="g${i}-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="g${i}-he">Hélium</label><div class="unit"><input id="g${i}-he" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
@@ -460,7 +460,7 @@ dgBox.innerHTML=[0,1].map(i=>`<div class="card gasbox"><label class="sw"><b>Gaz 
 <div class="f"><label for="g${i}-tank">Bloc</label><select id="g${i}-tank"><option value="7">7 L</option><option value="11">11 L (S80)</option><option value="12">12 L</option><option value="15">15 L</option></select></div>
 <div class="f"><label for="g${i}-pres">Pression</label><div class="unit"><input id="g${i}-pres" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
 </div>
-<p class="hint" id="g${i}-h"></p></div></div>`).join('');
+<p class="hint" id="g${i}-h"></p></div></div></details>`).join('');
 for(const k of PF)$('p-'+k).value=ps[k];
 ps.dg.forEach((g,i)=>{$(`g${i}-on`).checked=g.on;$(`g${i}-o2`).value=g.o2;$(`g${i}-he`).value=g.he;$(`g${i}-sw`).value=g.sw;$(`g${i}-tank`).value=g.tank;$(`g${i}-pres`).value=g.pres});
 
@@ -470,6 +470,18 @@ const gasName=g=>{const o=Math.round(g.o2*100),h=Math.round(g.he*100);return o==
 const gasTag=g=>`<span class="gas${g.o2>=.999?' o2':''}">${gasName(g)}</span>`;
 const fmtT=m=>{m=Math.round(m);return m<60?`${m}<i>min</i>`:`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`};
 
+const TL={12:'12 L',15:'15 L',17:'2 x 8,5 L',24:'2 x 12 L',7:'7 L',11:'11 L'};
+document.querySelectorAll('#v-planificateur details.fold').forEach(d=>{d.open=!!ps.open[d.dataset.k];d.addEventListener('toggle',()=>{ps.open[d.dataset.k]=d.open;store(PKEY,ps)})});
+function sums(v,deco){
+ const t=(id,x)=>{$('s-'+id).textContent=x};
+ const gn=(o,h)=>isNaN(o)?'—':gasName({o2:o/100,he:(h||0)/100});
+ t('plongee',`${isNaN(v.depth)?'—':fr(v.depth)} m · ${isNaN(v.time)?'—':fr(v.time)} min`);
+ t('fond',`${gn(v.o2,v.he)} · ${TL[v.tank]||''} · ${isNaN(v.pres)?'—':fr(v.pres)} bar`);
+ ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);t('g'+i,!g.on?'non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'à compléter')});
+ t('gf',`${isNaN(v.gfl)?'—':v.gfl}/${isNaN(v.gfh)?'—':v.gfh}`);
+ t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)}`);
+ t('reglages',`palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
+}
 function plan(){
  for(const k of PF)ps[k]=$('p-'+k).value;
  ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;g.tank=$(`g${i}-tank`).value;g.pres=$(`g${i}-pres`).value;$(`g${i}-f`).hidden=!g.on});
@@ -511,12 +523,12 @@ function plan(){
   if(sw>=v.depth)dwarn.push(`${gasName({o2:o2/100,he:he/100})} : profondeur de changement (${sw} m) au-delà de la profondeur max, ce gaz servira dès le début de la remontée.`);
   const pr=num(g.pres);
   if(!(pr>=50&&pr<=300)){bad(`g${i}-pres`,`Gaz de déco ${i+1} : pression entre 50 et 300 bar.`);return}
-  deco.push({o2:o2/100,he:he/100,sw,vol:num(g.tank),pres:pr});
+  deco.push({o2:o2/100,he:he/100,sw,vol:num(g.tank),pres:pr,i});
  });
  const sws=deco.map(g=>g.sw);
  if(new Set(sws).size<sws.length)errs.push('Les deux gaz de déco ont la même profondeur de changement.');
  const out=$('p-out');
- renderHyp(v);
+ renderHyp(v);sums(v,deco);
  if(errs.length){out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
  // contrôles du mélange fond
  const pb=bottom.o2*(v.surf+v.depth/10);
