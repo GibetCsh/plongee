@@ -638,12 +638,12 @@ function toxKpis(r,v,warns){
 }
 function gasTable(r,v,bottom,deco,warns){
  const P=d=>v.surf+d/10;
- const use=new Map();let fond=0,ascB=0;
+ const use=new Map();let fond=0;
  for(const s of r.segs){
   const sac=s.ph==='fond'?v.sacb*v.wf:v.sacd;
   const l=sac*(P(s.d0)+P(s.d1))/2*s.t;
   use.set(s.g,(use.get(s.g)||0)+l);
-  if(s.g===bottom){if(s.ph==='fond')fond+=l;else ascB+=(P(s.d0)+P(s.d1))/2*s.t}
+  if(s.g===bottom&&s.ph==='fond')fond+=l;
  }
  const tl={12:'12 L',15:'15 L',17:'2 x 8,5 L',24:'2 x 12 L',7:'7 L',11:'11 L'};
  let rows='';
@@ -656,6 +656,9 @@ function gasTable(r,v,bottom,deco,warns){
   rows+=`<tr><td>${gasTag(g)}<br><small style="color:var(--mute)">${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(Math.round(need/g.vol))} bar</td><td class="${short?'bad':third?'warn':''}">${short?'manque':fr(Math.round(left))+' bar'}</td></tr>`;
  }
  // minimum gas du gaz fond
+ // minimum gas : remontée sans paliers, de la profondeur max au 1er changement de gaz (ou à la surface), indépendante du temps fond
+ const swD=Math.max(0,...deco.map(g=>g.sw).filter(x=>x<v.depth));
+ const ascB=(v.depth-swD)/v.asc*(P(v.depth)+P(swD))/2;
  const mg=2*v.sacb*v.wf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
  const atTurn=bottom.pres-fond/bottom.vol;
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
@@ -673,7 +676,7 @@ function renderHyp(v){
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × facteur d'effort pendant la descente et le fond, SAC déco pendant la remontée.`,
-  `Minimum gas (pression à garder pour quitter le fond) : deux plongeurs au SAC fond × facteur d'effort respirent le gaz fond 1 min au fond, puis pendant toute la partie de la remontée faite au gaz fond, arrondi aux 10 bar supérieurs, avec un plancher de 40 bar (valeur calculée affichée entre parenthèses si elle est plus basse). Turn pressure : gaz utilisable = pression de départ − minimum gas ; selon la règle choisie, on peut en consommer au fond tout, la moitié ou le tiers (arrondi aux 5 bar supérieurs). Gaz de déco : alerte si la réserve tombe sous le tiers.`,
+  `Minimum gas (pression à garder pour quitter le fond) : deux plongeurs au SAC fond × facteur d'effort respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco), à ${fr(v.asc||0)} m/min. Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, avec un plancher de 40 bar (valeur calculée entre parenthèses si elle est plus basse).`,
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur / 10), sauf profondeur saisie. Le changement est instantané.`,
