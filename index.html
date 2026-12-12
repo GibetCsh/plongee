@@ -445,12 +445,12 @@ function planDive(o){
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v1';
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tiers',
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tout',
  dg:[{on:true,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 ps.open=ps.open||{plongee:true};
 ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
 const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf','strat'];
-for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tiers'}[k];
+for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'230',sacb:'20',sacd:'15',wf:'1',strat:'tout'}[k];
 const dgBox=$('decogases');
 dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
@@ -481,7 +481,7 @@ function sums(v,deco){
  t('fond',`${gn(v.o2,v.he)} · ${TL[v.tank]||''} · ${isNaN(v.pres)?'—':fr(v.pres)} bar`);
  ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);t('g'+i,!g.on?'non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'à compléter')});
  t('gf',`${isNaN(v.gfl)?'—':v.gfl}/${isNaN(v.gfh)?'—':v.gfh}`);
- t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tiers'}`);
+ t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout'}`);
  t('reglages',`palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
 }
 function plan(){
@@ -595,7 +595,7 @@ function gasTable(r,v,bottom,deco,warns){
  // minimum gas du gaz fond
  const mg=2*v.sacb*v.wf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
  const atTurn=bottom.pres-fond/bottom.vol;
- const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1/3,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tiers';
+ const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
  if(atTurn<turn)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous la turn pressure de ${turn} bar (règle : ${stratL}). Réduisez le temps fond ou prenez un plus gros bloc.`);
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>
