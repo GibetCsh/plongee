@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Check list plongée</title>
-<meta name="claude:search" content="Boîte à outils de plongée sous-marine pour iPhone, en trois outils : une check list du matériel (mode journée ou voyage), un planificateur de décompression Bühlmann ZH-L16C avec gradient factors, nitrox, trimix et gaz de déco, et un calculateur de Dalton pour la MOD, le best mix et la PPO2. Ambiance plongée technique : fond bleu abyssal, titres condensés en capitales, accents turquoise.">
+<meta name="claude:search" content="Boîte à outils de plongée sous-marine pour iPhone : planificateur de décompression Bühlmann ZH-L16C avec gradient factors, gestion du gaz et turn pressure, calculateur de Dalton (MOD, best mix, PPO2), calculateur de SAC et check list du matériel. Ambiance plongée technique : fond bleu abyssal, titres condensés en capitales, accents turquoise.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -54,6 +54,7 @@ label.ck:active{background:var(--card2)}
 .ck input:checked+span{color:var(--done);text-decoration:line-through}
 .foot{display:grid;gap:10px;margin-top:30px}
 .btn{min-height:52px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.btn:disabled{opacity:.4}
 .btn.go{background:#d2453a;border-color:#d2453a;color:#fff}
 #ask{display:none;gap:10px;grid-template-columns:1fr 1fr}
 #ask.on{display:grid}
@@ -179,6 +180,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <nav class="tiles">
 <a class="tile" href="#planificateur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l3 12h3v-3h3v-3h3v-3h5"/><path d="M2 20h20" opacity=".5"/></svg><div><b>Planificateur déco</b><span>Paliers Bühlmann ZH-L16C avec GF, nitrox, trimix, gaz de déco</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#dalton"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><div><b>Triangle de Dalton</b><span>MOD, best mix et PPO2 d'un mélange</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="tile" href="#sac"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="16" rx="4"/><path d="M10 6V3h4v3M12 11v4l2 2"/></svg><div><b>Calculateur de SAC</b><span>Ta consommation en surface à partir d'une plongée réelle</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Le matériel à emporter, journée ou voyage</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 </nav>
 <p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
@@ -284,6 +286,19 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <p class="note">Calcul classique : Pabs = 1 bar + profondeur / 10, eau de mer. MOD arrondie au mètre inférieur, FO2 du best mix arrondie au pour cent inférieur, hélium au pour cent supérieur.</p>
 </section>
 
+<section id="v-sac" hidden>
+<h2>Ta plongée</h2>
+<div class="card"><div class="grid">
+<div class="f"><label for="sa-tank">Bloc</label><select id="sa-tank"><option value="7">7 L</option><option value="11">11 L (S80)</option><option value="12">12 L</option><option value="15">15 L</option><option value="17">2 x 8,5 L</option><option value="24">2 x 12 L</option></select></div>
+<div class="f"><label for="sa-time">Temps de plongée</label><div class="unit"><input id="sa-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
+<div class="f"><label for="sa-p0">Pression de départ</label><div class="unit"><input id="sa-p0" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+<div class="f"><label for="sa-p1">Pression de fin</label><div class="unit"><input id="sa-p1" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
+<div class="f"><label for="sa-depth">Profondeur moyenne</label><div class="unit"><input id="sa-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
+</div><p class="hint">La profondeur moyenne est affichée par la plupart des ordinateurs dans le carnet de plongée.</p></div>
+<div class="big" id="sa-out"></div>
+<div class="foot"><button class="btn" id="sa-use">Utiliser comme conso fond du planificateur</button></div>
+<p class="note" id="sa-note">SAC = (pression de départ − pression de fin) × volume ÷ (temps × pression absolue moyenne), avec Pabs = 1 bar + profondeur moyenne / 10. Gaz parfait.</p>
+</section>
 </div></main>
 <script>
 {
@@ -298,7 +313,8 @@ const VIEWS={
  '':{kick:'Boîte à outils',title:'Plongée',sub:'Planifier, calculer, préparer.'},
  checklist:{kick:'Préparation du matériel',title:'Check list plongée'},
  planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
- dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'}
+ dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'},
+ sac:{kick:'Consommation en surface',title:'Calculateur de SAC'}
 };
 function route(){
  let v=location.hash.slice(1);if(!(v in VIEWS))v='';
@@ -680,6 +696,26 @@ dv.addEventListener('input',dalton);
 dv.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;$(b.parentElement.dataset.set).value=b.textContent;dalton()});
 document.querySelectorAll('#hd-dalton button').forEach(b=>b.onclick=()=>{ds.q=b.dataset.q;dalton()});
 dalton();
+
+/* ---------- SAC ---------- */
+const SKEY='plongee-sac-v1';
+const ss=load(SKEY,{'sa-tank':'17','sa-time':'50','sa-p0':'220','sa-p1':'80','sa-depth':'25'});
+const SF=['sa-tank','sa-time','sa-p0','sa-p1','sa-depth'];
+for(const k of SF)$(k).value=ss[k];
+let sacVal=NaN;
+function sac(){
+ for(const k of SF)ss[k]=$(k).value;store(SKEY,ss);
+ const V=num(ss['sa-tank']),t=num(ss['sa-time']),p0=num(ss['sa-p0']),p1=num(ss['sa-p1']),d=num(ss['sa-depth']),el=$('sa-out');
+ sacVal=NaN;$('sa-use').disabled=true;
+ if(!(t>0&&p0>0&&p1>=0&&d>=0&&V>0))return big(el,'SAC','—','Remplir toutes les valeurs');
+ if(p1>=p0)return big(el,'SAC','—','La pression de fin doit être inférieure à celle de départ','e');
+ const pa=1+d/10,used=(p0-p1)*V;sacVal=used/(t*pa);
+ $('sa-use').disabled=false;
+ big(el,`Consommation en surface`,`${fr(sacVal,1)} L/min`,`${fr(used)} L consommés · ${fr((p0-p1)/t/pa,2)} bar/min en surface · ${fr(sacVal*pa,1)} L/min à ${fr(d)} m`);
+}
+$('v-sac').addEventListener('input',sac);$('v-sac').addEventListener('change',sac);
+$('sa-use').onclick=()=>{if(isNaN(sacVal))return;$('p-sacb').value=String(Math.round(sacVal));plan();$('sa-use').textContent=`Conso fond du planificateur : ${Math.round(sacVal)} L/min`;setTimeout(()=>{$('sa-use').textContent='Utiliser comme conso fond du planificateur'},2500)};
+sac();
 
 route();
 }
