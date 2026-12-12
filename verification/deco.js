@@ -57,7 +57,16 @@ function planDive(o){
   // remontée directe (avec changements de gaz éventuels? non : gaz fond, prudent)
   const t=o.depth/o.asc;
   const T2=load(T,o.depth,0,t,gas);
-  if(ceil(T2,o.gfHi)<=o.surf+EPS){seg(gas,o.depth,0,t,'remontee');return {ndl:true,stops:[],segs,runtime:o.time+t,tts:t,firstStop:0};}
+  if(ceil(T2,o.gfHi)<=o.surf+EPS){
+   // palier de sécurité optionnel à 5 m (plongée sans palier obligatoire uniquement)
+   if(o.safety>0&&o.depth>5){
+    const t1=(o.depth-5)/o.asc,t2=5/ascS;
+    seg(gas,o.depth,5,t1,'remontee');seg(gas,5,5,o.safety,'deco');seg(gas,5,0,t2,'deco');
+    const tts=t1+o.safety+t2;
+    return {ndl:true,stops:[{depth:5,time:o.safety,gas,rt:o.time+t1+o.safety,safety:true}],segs,runtime:o.time+tts,tts,firstStop:0};
+   }
+   seg(gas,o.depth,0,t,'remontee');return {ndl:true,stops:[],segs,runtime:o.time+t,tts:t,firstStop:0};
+  }
  }
  // remontée libre par paliers de 3 m jusqu'au premier palier (GF bas)
  let d=o.depth;

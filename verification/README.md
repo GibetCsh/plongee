@@ -12,3 +12,8 @@ mêmes paramètres : surface 1,01325 bar, 0,09985 bar/m, descente 20 m/min, remo
 
 Contrôle supplémentaire contre le test de référence de Subsurface (79 m, 30 min, Tx 15/45, EAN36 + O2, GF 100/100,
 dernier palier 6 m) : 111 min de durée totale ici contre 109 min attendues par Subsurface.
+
+Toxicité de l'oxygène (fonction `oxTox` de `index.html`), contrôles :
+- PPO2 1,4 bar pendant 30 min : CNS 20 % (limite NOAA 150 min), OTU 48,9 (1,63 OTU/min).
+- PPO2 1,6 bar pendant 20 min : CNS 44,4 % (limite 45 min), OTU 38,5 (1,92 OTU/min).
+- Rampe de 0,5 à 1,5 bar en 10 min : OTU 9,714 contre 9,719 avec la formule fermée de Baker.
