@@ -1,0 +1,12 @@
+[
+ {"name":"air 40m 25min GF30/85","depth":40,"time":25,"bottom":[21,0],"deco":[],"gf":[30,85]},
+ {"name":"air 35m 40min GF30/85","depth":35,"time":40,"bottom":[21,0],"deco":[],"gf":[30,85]},
+ {"name":"air 30m 30min GF50/80","depth":30,"time":30,"bottom":[21,0],"deco":[[50,0,21]],"gf":[50,80]},
+ {"name":"EAN32 30m 50min GF50/80 +EAN50","depth":30,"time":50,"bottom":[32,0],"deco":[[50,0,21]],"gf":[50,80]},
+ {"name":"air 45m 30min GF30/70 +EAN50","depth":45,"time":30,"bottom":[21,0],"deco":[[50,0,21]],"gf":[30,70]},
+ {"name":"Tx18/45 60m 25min GF30/80 +EAN50 +O2","depth":60,"time":25,"bottom":[18,45],"deco":[[50,0,21],[100,0,6]],"gf":[30,80]},
+ {"name":"Tx21/35 50m 30min GF20/85 +EAN50","depth":50,"time":30,"bottom":[21,35],"deco":[[50,0,21]],"gf":[20,85]},
+ {"name":"Tx15/55 80m 20min GF30/75 +Tx35/25 +O2","depth":80,"time":20,"bottom":[15,55],"deco":[[35,25,36],[100,0,6]],"gf":[30,75]},
+ {"name":"air 20m 40min GF85/85 (NDL?)","depth":20,"time":40,"bottom":[21,0],"deco":[],"gf":[85,85]},
+ {"name":"air 18m 60min GF30/85","depth":18,"time":60,"bottom":[21,0],"deco":[],"gf":[30,85]}
+]
