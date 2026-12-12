@@ -4,49 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Check list plongée</title>
-<meta name="claude:search" content="Application de check list pour préparer son matériel de plongée sous-marine, pensée pour iPhone. On coche chaque élément (scaphandre, combinaison étanche, sécurité, boîte spare), on bascule entre un mode journée et un mode voyage, et on remet tout à zéro. Fond bleu profond, grandes cases jaunes, barre de progression.">
+<meta name="claude:search" content="Application de check list pour préparer son matériel de plongée sous-marine, pensée pour iPhone. On coche chaque élément (scaphandre, combinaison étanche, sécurité, boîte spare), on bascule entre un mode journée et un mode voyage, et on remet tout à zéro. Ambiance plongée technique : fond sombre bleu abyssal, rayons de lumière, titres condensés en capitales, cases rondes turquoise.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Plongée">
-<meta name="theme-color" content="#062a44">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23062a44'/%3E%3Cpath d='M0 120q45-22 90 0t90 0v60H0z' fill='%230b4f7a'/%3E%3Cpath d='M48 92l28 28 58-62' fill='none' stroke='%23ffd23f' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23062a44'/%3E%3Cpath d='M48 92l28 28 58-62' fill='none' stroke='%23ffd23f' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a2530">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230a2530'/%3E%3Cpath d='M0 120q45-22 90 0t90 0v60H0z' fill='%230f3a47'/%3E%3Cpath d='M48 92l28 28 58-62' fill='none' stroke='%232ec4d6' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a2530'/%3E%3Cpath d='M48 92l28 28 58-62' fill='none' stroke='%232ec4d6' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef5f9,#041a2b);--top:#062a44;--card:light-dark(#fff,#0a2a42);--ink:light-dark(#0b2236,#e8f2f8);--mute:light-dark(#4d6577,#93adc0);--line:light-dark(#d6e3ec,#16405e);--acc:#ffd23f;--done:light-dark(#8aa0b0,#5f7d93)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#071116;--card:#0d1c23;--card2:#10232c;--ink:#e9f1f4;--mute:#8aa3ad;--line:#1b333d;--acc:#2ec4d6;--acc2:#e8f7fa;--done:#4d6670}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip}
-header{background:var(--top);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5;background-image:linear-gradient(180deg,#062a44 60%,#0b4f7a)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;color:#fff;padding:calc(env(safe-area-inset-top) + 22px) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:
+radial-gradient(120% 90% at 70% -20%,rgba(120,220,235,.35),transparent 55%),
+linear-gradient(115deg,transparent 40%,rgba(255,255,255,.06) 48%,transparent 56%),
+linear-gradient(80deg,transparent 55%,rgba(255,255,255,.05) 60%,transparent 66%),
+linear-gradient(180deg,#0f3a47 0%,#0a2530 55%,#071116 100%);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .wrap{max-width:640px;margin:0 auto}
-h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
-#count{color:#bcd6e8;font-size:15px;margin:0 0 12px}
-.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.12);border-radius:14px;padding:4px;margin-top:14px}
-.seg button{min-height:44px;border:0;border-radius:11px;background:none;color:#fff;font:700 16px Archivo,system-ui,sans-serif}
-.seg button[aria-pressed=true]{background:var(--acc);color:#062a44}
-main{padding:8px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
-h2{font-size:15px;color:var(--mute);margin:24px 4px 8px;font-weight:700}
-h2 small{font-weight:500}
-h2.trip{color:light-dark(#9a6a00,var(--acc))}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.kick{font:600 13px Barlow,sans-serif;color:var(--acc);margin:0 0 2px}
+h1{font:700 40px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 6px;text-transform:uppercase}
+#count{color:#b7ccd4;font-size:15px;margin:0 0 12px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d9fb3,var(--acc));transition:width .25s}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+.seg button{min-height:46px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(7,17,22,.35);color:#fff;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
+main{padding:6px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 36px) max(18px,env(safe-area-inset-left))}
+h2{font:700 19px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc2);margin:26px 2px 10px;display:flex;align-items:baseline;gap:8px}
+h2::before{content:"";width:18px;height:2px;background:var(--acc);align-self:center}
+h2 small{font:500 14px Barlow,sans-serif;text-transform:none;color:var(--mute)}
+h2.trip{color:var(--acc)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 li+li{border-top:1px solid var(--line)}
 label{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;cursor:pointer;user-select:none}
-input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;border:2.5px solid var(--done);border-radius:9px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+label:active{background:var(--card2)}
+input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #4f6f7b;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
 input:checked{background:var(--acc);border-color:var(--acc)}
-input:checked::after{content:"";width:8px;height:15px;border:solid #062a44;border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
-input:focus-visible{outline:3px solid #4fb3ff;outline-offset:2px}
+input:checked::after{content:"";width:7px;height:13px;border:solid #04161b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 input:checked+span{color:var(--done);text-decoration:line-through}
-.foot{display:grid;gap:10px;margin-top:28px}
-.btn{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Archivo,system-ui,sans-serif}
-.btn.go{background:#c62f2f;border-color:#c62f2f;color:#fff}
+.foot{display:grid;gap:10px;margin-top:30px}
+.btn{min-height:52px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.btn.go{background:#d2453a;border-color:#d2453a;color:#fff}
 #ask{display:none;gap:10px;grid-template-columns:1fr 1fr}
 #ask.on{display:grid}
 #ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
-#ready{display:none;margin:18px 0 0;padding:16px;border-radius:16px;background:var(--acc);color:#062a44;font-weight:800;text-align:center;font-size:19px}
+#ready{display:none;margin:20px 0 0;padding:16px;border-radius:14px;background:var(--acc);color:#04161b;font:700 22px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;text-align:center}
 #ready.on{display:block}
 #sync{font-size:13px;color:var(--mute);text-align:center;margin:14px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -54,6 +60,7 @@ input:checked+span{color:var(--done);text-decoration:line-through}
 </head>
 <body>
 <header><div class="wrap">
+<p class="kick">Préparation du matériel</p>
 <h1>Check list plongée</h1>
 <p id="count">0 sur 0 pris</p>
 <div class="bar"><i id="fill"></i></div>
