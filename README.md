@@ -23,7 +23,7 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
     calcul de SAC en un geste.
   - **Graphique plein écran**, en paysage (tourné automatiquement si le téléphone est tenu droit) : profil avec plafond
     de déco et changements de gaz ; courbes au choix, chacune dans sa bande sous le profil (température, SAC
-    instantanée, vitesse verticale, NDL / TTS, temps de palier), aucune par défaut ; toucher ou glisser affiche la
+    instantanée, vitesse verticale, NDL / TTS, paliers restants au total), aucune par défaut ; toucher ou glisser affiche la
     profondeur et les infos choisies à ce moment de la plongée.
 - **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
 
@@ -47,6 +47,7 @@ fois chargée (sauf synchro du carnet et fonds de carte).
   (bloc 1 puis changements de gaz) × pression absolue, ou consigne / capteur si l'ordinateur les enregistre.
   SAC instantanée : baisse de pression de chaque bloc équipé d'un capteur × son volume, sur une fenêtre de 2 min, divisée
   par la pression absolue moyenne. Vitesse verticale : variation de profondeur sur 20 s (positive = remontée).
+  Paliers restants (total) : TTS de l'ordinateur moins la remontée à 10 m/min, ou à défaut le palier en cours.
 - SAC d'une plongée : gaz consommé dans les blocs dont Subsurface connaît volume et pressions, divisé par durée ×
   (1 + profondeur moyenne / 10). Paliers : d'après le passage en déco enregistré par l'ordinateur.
 
