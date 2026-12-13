@@ -238,6 +238,39 @@ table.rec td:first-child{color:var(--mute);padding-right:10px}
 .cn-pop button{display:block;width:100%;min-height:36px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc);font:600 14px Barlow,sans-serif;text-align:left}
 .bars text{font:500 22px Barlow,sans-serif;fill:var(--mute)}
 .bars text.v{font:700 26px 'Barlow Condensed',Barlow,sans-serif;fill:var(--ink)}
+/* fiche : carte et plein écran */
+.dmap{height:180px;margin-top:12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0d1c23}
+.dmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.6)}
+.dmap .leaflet-control-attribution{background:rgba(7,17,22,.7);color:var(--mute);font-size:10px}.dmap .leaflet-control-attribution a{color:var(--acc)}
+.pf-open{display:block;width:100%;padding:0;border:0;background:none;color:var(--acc);font:600 14px Barlow,sans-serif;text-align:center;cursor:pointer}
+.pf-open span{display:block;margin-top:6px}
+body.pf-on{overflow:hidden}
+.pf{position:fixed;inset:0;z-index:2000;background:var(--bg)}
+.pf-in{position:absolute;top:0;left:0;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+/* téléphone tenu droit : le graphique est tourné pour s'afficher en paysage */
+@media (orientation:portrait){.pf-in{width:100vh;width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:top left;padding:10px max(14px,env(safe-area-inset-bottom)) 10px max(14px,env(safe-area-inset-top))}}
+.pf-bar{display:flex;align-items:center;gap:10px;min-height:40px}
+.pf-bar b{flex:0 1 auto;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.pf-bar .chips{flex:1;flex-wrap:nowrap;overflow-x:auto;margin:0;scrollbar-width:none}
+.pf-bar .chips button{flex:none;min-height:34px;min-width:0;font-size:14px}
+.pf-x{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:18px}
+.pf-wrap{position:relative;flex:1;min-height:0}
+#pf-chart{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#pf-chart text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
+#pf-chart .u{font-size:10px}
+#pf-chart .gl{stroke:#1b333d}
+#pf-chart .dl{fill:none;stroke:#2ec4d6;stroke-width:2;stroke-linejoin:round}
+#pf-chart .ceil{fill:rgba(240,181,74,.16)}
+#pf-chart .gc{stroke:var(--warn);stroke-dasharray:4 4}
+#pf-chart text.gct{fill:var(--warn);font-weight:600}
+#pf-chart .band{fill:#0b1a20}
+#pf-chart text.bl{fill:var(--ink);font-weight:600;font-size:12px}
+#pf-chart .lim{stroke:var(--bad);stroke-dasharray:3 4}
+#pf-chart .cx{stroke:#e8f7fa;stroke-opacity:.6}
+#pf-chart .dot{fill:#e8f7fa;stroke:#071116;stroke-width:2}
+.pf-tip{position:absolute;top:6px;min-width:160px;padding:6px 10px;border-radius:10px;background:rgba(13,28,35,.95);border:1px solid var(--line);font-size:13px;line-height:1.35;pointer-events:none}
+.pf-tip p{margin:0 0 3px;font-weight:700;color:var(--acc)}
+.pf-tip div{display:flex;justify-content:space-between;gap:14px}.pf-tip span{color:var(--mute)}
 .ver{margin:40px 0 0;text-align:center;color:#557380;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -435,10 +468,14 @@ table.rec td:first-child{color:var(--mute);padding-right:10px}
 </section>
 <footer class="ver">Scylio · version <span id="ver"></span></footer>
 </div></main>
+<div id="pf" class="pf" hidden role="dialog" aria-label="Profil de la plongée en plein écran"><div class="pf-in">
+<div class="pf-bar"><b id="pf-title"></b><div class="chips pick" id="pf-ser" role="group" aria-label="Courbes affichées"></div><button class="pf-x" id="pf-close" aria-label="Fermer">✕</button></div>
+<div class="pf-wrap"><div id="pf-chart"></div><div id="pf-tip" class="pf-tip" hidden></div></div>
+</div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.1.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.2.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1059,7 +1096,7 @@ sac();
 // Le carnet Subsurface est un dépôt git. Le navigateur le clone (isomorphic-git) au travers du relais
 // Cloudflare (relais/worker.js), car le cloud Subsurface n'autorise pas les appels directs depuis une page web.
 const RELAIS='https://scylio-relais.jb-correge.workers.dev';// adresse du relais Cloudflare par défaut (modifiable dans l'écran de connexion)
-const CNV=3;// version du format lu : une synchro est relancée si le carnet enregistré est plus ancien
+const CNV=4;// version du format lu : une synchro est relancée si le carnet enregistré est plus ancien
 const CKEY='scylio-carnet-v2';
 // serveurs git du cloud Subsurface (core/git-access.h). cloud.subsurface-divelog.org n'est que le nom affiché :
 // l'appli Subsurface parle directement à ces serveurs. On garde le dernier qui a répondu.
@@ -1126,7 +1163,8 @@ async function cnPull(c,progress){
  const td=new TextDecoder(),text={};
  const keys=Object.keys(files);let k=0;
  for(const p of keys){const {blob}=await g.readBlob({fs,dir,oid:files[p]});text[p]=td.decode(blob);if(progress&&++k%50===0)progress({phase:'Lecture',loaded:k,total:keys.length})}
- return {v:CNV,source:oid,dives:ssDives(text)};
+ cnFs=fs;
+ return {v:CNV,source:oid,dir,dives:ssDives(text,files)};
 }
 // même nettoyage que Subsurface (qthelper.cpp sanitize_email, e-mail en minuscules)
 const ssEmail=e=>String(e).trim().toLowerCase().replace(/[^a-z0-9@._+-]/g,'');
@@ -1233,7 +1271,7 @@ function ssDown(s,N=150){
  return pts.map(([t,d])=>[t,Math.round(d*10)/10]);
 }
 function ssMean(s){if(s.length<2)return null;let a=0;for(let i=1;i<s.length;i++)a+=(s[i][0]-s[i-1][0])*(s[i][1]+s[i-1][1])/2;const sp=s[s.length-1][0]-s[0][0];return sp>0?a/sp:null}
-function ssDives(text){
+function ssDives(text,files){
  const sites={},dirs={},trips={};
  for(const p in text){
   const parts=p.split('/'),f=parts.pop(),dir=parts.join('/');
@@ -1252,7 +1290,7 @@ function ssDives(text){
   if(df!=='Dive')d.n=parseInt(df.slice(5));
   ssDive(text[dir+'/'+df],d);
   const dcf=fs.find(f=>/^Divecomputer(-\d+)?$/.test(f));
-  if(dcf){const dc=ssDc(text[dir+'/'+dcf]),s=dc.samples;
+  if(dcf){const dc=ssDc(text[dir+'/'+dcf]),s=dc.samples;if(files&&files[dir+'/'+dcf])d.dco=files[dir+'/'+dcf];
    if(dc.model)d.ordi=dc.model;
    if(!d.dur)d.dur=dc.dur||(s.length?s[s.length-1][0]:null);
    d.max=dc.max??(s.length?Math.max(...s.map(x=>x[1])):null);
@@ -1440,11 +1478,13 @@ function cnDetail(d){
  $('cn-detail').innerHTML=`<button class="cn-back" id="cn-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour au carnet</button>
 <h2>${d.n?'Plongée '+d.n+' · ':''}${esc(d.site||'Site inconnu')}</h2>
 <div class="kpis"><div class="kpi"><small>Prof. max</small><b>${d.max!=null?fr(d.max,1):'—'}<i>m</i></b></div><div class="kpi"><small>Durée</small><b>${d.dur?Math.round(d.dur/60):'—'}<i>min</i></b></div><div class="kpi"><small>Prof. moy.</small><b>${d.avg!=null?fr(d.avg,1):'—'}<i>m</i></b></div></div>
-${cnProfile(d.prof,d.max)}
+${d.prof&&d.prof.length>1?`<button class="pf-open" id="cn-pf" aria-label="Ouvrir le graphique en plein écran">${cnProfile(d.prof,d.max)}<span>Plein écran : touche le graphique</span></button>`:''}
+${d.gps?'<div id="cn-dmap" class="dmap"></div>':''}
 <dl class="dv">${row('Date',fdate(d.date)+' à '+d.time)}${row('Voyage',esc(d.trip||''))}${row('Lieu',esc([d.site,d.pays].filter(Boolean).join(', ')))}${row('GPS',gps)}${row('Eau',d.wt!=null?fr(d.wt,1)+' °C':'')}${row('Air',d.at!=null?fr(d.at,1)+' °C':'')}${row('Blocs',cyl)}${row('SAC',d.sac!=null?fr(d.sac,1)+' L/min':'')}${row('Lest',d.lest?fr(d.lest,1)+' kg':'')}${row('Combinaison',esc(d.suit||''))}${row('Binôme',esc(d.buddy||''))}${row('Guide',esc(d.guide||''))}${row('Ordinateur',esc(d.ordi||''))}${row('Note',d.rating?'★'.repeat(d.rating)+'<span style="color:var(--mute)">'+'★'.repeat(Math.max(0,5-d.rating))+'</span>':'')}${row('Tags',esc((d.tags||[]).join(', ')))}${row('Notes',esc(d.notes||''))}</dl>
 ${canSac?'<div class="foot"><button class="btn" id="cn-sac">Calculer la SAC de cette plongée</button></div>':''}`;
  cnShow('detail');
- $('cn-back').onclick=()=>{cnCur=null;cnShow('list');if(cnUi.tab==='carte'&&cnMapObj)setTimeout(()=>cnMapObj.invalidateSize(),0);scrollTo(0,0)};
+ cnDiveMap(d);if($('cn-pf'))$('cn-pf').onclick=()=>pfOpen(d);
+ $('cn-back').onclick=()=>{if(cnDMap){cnDMap.remove();cnDMap=null}cnCur=null;cnShow('list');if(cnUi.tab==='carte'&&cnMapObj)setTimeout(()=>cnMapObj.invalidateSize(),0);scrollTo(0,0)};
  if(canSac)$('cn-sac').onclick=()=>{
   const sel=$('sa-tank'),v=String(c0.vol);
   if(![...sel.options].some(o=>o.value===v))sel.add(new Option(fr(c0.vol,c0.vol%1?1:0)+' L',v));
@@ -1452,6 +1492,153 @@ ${canSac?'<div class="foot"><button class="btn" id="cn-sac">Calculer la SAC de c
   sac();location.hash='sac';
  };
 }
+
+/* ---------- fiche : mini-carte ---------- */
+let cnDMap=null;
+async function cnDiveMap(d){
+ if(cnDMap){cnDMap.remove();cnDMap=null}
+ const el=$('cn-dmap');if(!el||!d.gps)return;
+ let L;try{L=await loadLeaflet()}catch(e){el.hidden=true;return}
+ if(!document.body.contains(el))return;
+ cnDMap=L.map(el,{dragging:!L.Browser.mobile,scrollWheelZoom:false,tap:false,attributionControl:true}).setView(d.gps,11);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(cnDMap);
+ L.circleMarker(d.gps,{radius:9,color:'#071116',weight:2,fillColor:'#2ec4d6',fillOpacity:.9}).addTo(cnDMap);
+}
+
+/* ---------- fiche : mesures complètes de l'ordinateur ----------
+   Subsurface n'écrit une valeur que quand elle change : on la reporte d'un échantillon à l'autre. */
+let cnFs=null;
+function ssFull(text,dive){
+ const S={t:[],d:[],temp:[],p:{},ndl:[],tts:[],deco:[],stop:[],stopt:[],cns:[],po2:[],sp:[],hr:[],ev:[]};
+ const cur={temp:null,p:{},ndl:null,tts:null,deco:0,stop:0,stopt:null,cns:null,sp:null,hr:null,s1:null};
+ const tm=v=>{const m=v.match(/^(\d+):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+ for(const l of ssLines(text)){
+  if(l.startsWith('event ')){
+   const t=tm(l.slice(6)),nm=(l.match(/name="([^"]*)"/)||[])[1]||'';
+   const o2=(l.match(/\so2=([\d.]+)%/)||[])[1],he=(l.match(/\she=([\d.]+)%/)||[])[1];
+   if(t!=null)S.ev.push({t,name:nm,o2:o2?+o2:null,he:he?+he:null});continue;
+  }
+  const m=l.match(SS_SAMPLE);if(!m)continue;
+  const rest=m[5]||'';
+  if(m[4]!=null)cur.temp=+m[4];
+  for(const p of rest.matchAll(/\s(-?[\d.]+)bar:(\d+)/g))cur.p[p[2]]=+p[1];
+  const kv=k=>{const r=rest.match(new RegExp('\\s'+k+'=(-?[\\d.:]+)'));return r?r[1]:null};
+  let v;
+  if((v=kv('ndl'))!=null)cur.ndl=tm(v);
+  if((v=kv('tts'))!=null)cur.tts=tm(v);
+  if((v=kv('in_deco'))!=null)cur.deco=+v;
+  if((v=kv('stoptime'))!=null)cur.stopt=tm(v);
+  if((v=kv('stopdepth'))!=null)cur.stop=parseFloat(v);
+  if((v=kv('cns'))!=null)cur.cns=parseFloat(v);
+  if((v=kv('po2'))!=null)cur.sp=parseFloat(v);
+  if((v=kv('sensor1'))!=null)cur.s1=parseFloat(v);
+  if((v=kv('heartbeat'))!=null)cur.hr=parseFloat(v);
+  S.t.push(+m[1]*60+ +m[2]);S.d.push(ssNum(m[3])||0);S.temp.push(cur.temp);
+  for(const k in cur.p)(S.p[k]=S.p[k]||[])[S.t.length-1]=cur.p[k];
+  S.ndl.push(cur.ndl);S.tts.push(cur.tts);S.deco.push(cur.deco);S.stop.push(cur.deco?cur.stop:0);S.stopt.push(cur.stopt);
+  S.cns.push(cur.cns);S.sp.push(cur.s1??cur.sp);S.hr.push(cur.hr);
+ }
+ // PPO2 en circuit ouvert : gaz courant (bloc 1, puis changements de gaz) × pression absolue
+ let fo2=(((dive.cyl||[])[0]||{}).o2||21)/100,ei=0;const evs=S.ev.filter(e=>e.name==='gaschange'&&e.o2).sort((a,b)=>a.t-b.t);
+ S.gas=[];
+ for(let i=0;i<S.t.length;i++){while(ei<evs.length&&evs[ei].t<=S.t[i]){fo2=evs[ei].o2/100;ei++}S.po2.push(Math.round((1+S.d[i]/10)*fo2*100)/100);S.gas.push(fo2)}
+ return S;
+}
+async function cnSamples(d){
+ if(!d.dco||!cn||!cn.data||!cn.data.dir)return null;
+ try{
+  const L=await loadLibs();cnFs=cnFs||new L.LightningFS('scylio-carnet');
+  const {blob}=await L.git.readBlob({fs:cnFs,dir:cn.data.dir,oid:d.dco});
+  return ssFull(new TextDecoder().decode(blob),d);
+ }catch(e){return null}
+}
+function cnFromProf(d){// repli : profil simplifié seulement
+ const p=d.prof||[];return {t:p.map(x=>x[0]),d:p.map(x=>x[1]),temp:[],p:{},ndl:[],tts:[],deco:[],stop:[],stopt:[],cns:[],po2:[],sp:[],hr:[],ev:[],gas:[],lite:true};
+}
+
+/* ---------- graphique plein écran (paysage) ---------- */
+const PF_SER=[
+ {k:'temp',lab:'Température',u:'°C',has:S=>S.temp.some(v=>v!=null),lines:S=>[{v:S.temp,c:'#2ec4d6'}]},
+ {k:'p',lab:'Pression bloc',u:'bar',has:S=>Object.keys(S.p).length>0,lines:S=>Object.keys(S.p).sort().map((k,i)=>({v:S.t.map((_,j)=>S.p[k][j]??null),c:i?'#f0b54a':'#2ec4d6',name:'Bloc '+(+k+1)}))},
+ {k:'ndl',lab:'NDL / TTS',u:'min',has:S=>S.ndl.some(v=>v!=null)||S.tts.some(v=>v),lines:S=>[{v:S.ndl.map((v,i)=>S.deco[i]||v==null?null:Math.min(v,99*60)/60),c:'#2ec4d6',name:'NDL'},{v:S.tts.map((v,i)=>v?v/60:null),c:'#f0b54a',name:'TTS'}]},
+ {k:'po2',lab:'PPO2',u:'bar',has:S=>S.po2.length>0,lines:S=>[{v:S.sp.some(v=>v!=null)?S.sp:S.po2,c:'#2ec4d6'}],fix:1.6},
+ {k:'cns',lab:'CNS',u:'%',has:S=>S.cns.some(v=>v!=null),lines:S=>[{v:S.cns,c:'#2ec4d6'}]},
+ {k:'hr',lab:'Cardio',u:'bpm',has:S=>S.hr.some(v=>v!=null),lines:S=>[{v:S.hr,c:'#2ec4d6'}]}
+];
+const pfSel=load('scylio-pf-v1',{on:['temp','p']});
+let pfS=null,pfD=null,pfIdx=null;
+async function pfOpen(d){
+ pfD=d;pfIdx=null;
+ $('pf-title').textContent=`${d.n?'#'+d.n+' · ':''}${d.site||'Plongée'} · ${fshort(d.date)}`;
+ $('pf').hidden=false;document.body.classList.add('pf-on');
+ pfS=cnFromProf(d);pfDraw();
+ const S=await cnSamples(d);if(S&&pfD===d&&S.t.length>1){pfS=S;pfDraw()}
+}
+function pfClose(){$('pf').hidden=true;document.body.classList.remove('pf-on');pfS=pfD=null}
+function pfDraw(){
+ if(!pfS)return;const S=pfS,avail=PF_SER.filter(s=>s.has(S));
+ $('pf-ser').innerHTML=avail.length?avail.map(s=>`<button data-k="${s.k}" aria-pressed="${pfSel.on.includes(s.k)}">${s.lab}</button>`).join(''):`<span class="hint">${S.lite?'Chargement des mesures…':'Seule la profondeur est enregistrée.'}</span>`;
+ const box=$('pf-chart'),W=box.clientWidth,H=box.clientHeight;if(W<50||H<50)return;
+ const on=avail.filter(s=>pfSel.on.includes(s.k));
+ const L=44,R=14,B=22,T=6,gap=10,n=on.length;
+ const dh=n?Math.max(110,(H-T-B-gap*n)*(n>2?.45:.55)):H-T-B,sh=n?(H-T-B-dh-gap*n)/n:0;
+ const tmax=S.t[S.t.length-1]||1,X=t=>L+(W-L-R)*t/tmax;
+ const dmax=Math.max(5,Math.ceil(Math.max(...S.d)/5)*5),Yd=v=>T+dh*v/dmax;
+ const path=(ts,vs,Y)=>{let s='',pen=false;for(let i=0;i<ts.length;i++){const v=vs[i];if(v==null||isNaN(v)){pen=false;continue}s+=(pen?'L':'M')+X(ts[i]).toFixed(1)+' '+Y(v).toFixed(1);pen=true}return s};
+ let g='';
+ // profondeur
+ const st=dmax<=20?5:dmax<=50?10:20;
+ for(let v=0;v<=dmax;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Yd(v)}" y2="${Yd(v)}" class="gl"/><text x="${L-6}" y="${Yd(v)+4}" text-anchor="end">${v}</text>`;
+ g+=`<text x="${L-6}" y="${T+dh+16}" text-anchor="end" class="u">m</text>`;
+ if(S.stop.some(v=>v>0))g+=`<path d="${path(S.t,S.stop.map(v=>v||0),Yd)}L${X(tmax)} ${T}L${L} ${T}Z" class="ceil"/>`;
+ const dl=path(S.t,S.d,Yd);
+ g+=`<path d="${dl}L${X(tmax)} ${Yd(0)}L${X(S.t[0])} ${Yd(0)}Z" fill="url(#pf-g)"/><path d="${dl}" class="dl"/>`;
+ for(const e of S.ev)if(e.name==='gaschange'){const gn=e.he?`Tx ${fr(e.o2)}/${fr(e.he)}`:e.o2===100?'O2':e.o2&&e.o2!==21?'EAN'+fr(e.o2):'Air';g+=`<line x1="${X(e.t)}" x2="${X(e.t)}" y1="${T}" y2="${T+dh}" class="gc"/><text x="${X(e.t)+4}" y="${T+dh-6}" class="gct">${gn}</text>`}
+ // autres courbes, une bande chacune (pas de double axe)
+ let y0=T+dh+gap;
+ for(const s of on){
+  const lines=s.lines(S),all=lines.flatMap(l=>l.v).filter(v=>v!=null);
+  let lo=Math.min(...all),hi=Math.max(...all,s.fix||-Infinity);if(s.k==='ndl'||s.k==='cns'||s.k==='p'||s.k==='hr'||s.k==='po2')lo=Math.min(0,lo);if(hi-lo<1e-6)hi=lo+1;
+  const Y=v=>y0+sh-(sh-4)*(v-lo)/(hi-lo);
+  g+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${sh}" class="band"/><text x="${L-6}" y="${y0+10}" text-anchor="end">${fr(hi,hi<10?1:0)}</text><text x="${L-6}" y="${y0+sh}" text-anchor="end">${fr(lo,lo<10&&lo?1:0)}</text>`;
+  g+=`<text x="${L+6}" y="${y0+13}" class="bl">${s.lab} (${s.u})${lines.length>1?lines.map(l=>` <tspan fill="${l.c}">● ${l.name}</tspan>`).join(''):''}</text>`;
+  if(s.fix&&hi>=s.fix)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(s.fix)}" y2="${Y(s.fix)}" class="lim"/>`;
+  for(const l of lines)g+=`<path d="${path(S.t,l.v,Y)}" fill="none" stroke="${l.c}" stroke-width="2" stroke-linejoin="round"/>`;
+  s._Y=Y;y0+=sh+gap;
+ }
+ const ts=tmax>5400?900:tmax>2400?600:tmax>900?300:60;
+ for(let t=0;t<=tmax;t+=ts)g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${t/60}'</text>`;
+ box.innerHTML=`<svg id="pf-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="pf-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4d6" stop-opacity=".4"/><stop offset="1" stop-color="#2ec4d6" stop-opacity=".05"/></linearGradient></defs>${g}<g id="pf-x"></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="pf-hit"/></svg>`;
+ pfGeom={X,Yd,on,L,R,T,B,H,W,tmax};
+ if(pfIdx!=null)pfMark(pfIdx);else $('pf-tip').hidden=true;
+}
+let pfGeom=null;
+function pfMark(i){
+ const S=pfS,G=pfGeom;if(!S||!G)return;pfIdx=i;
+ const x=G.X(S.t[i]);let m=`<line x1="${x}" x2="${x}" y1="${G.T}" y2="${G.H-G.B}" class="cx"/><circle cx="${x}" cy="${G.Yd(S.d[i])}" r="5" class="dot"/>`;
+ for(const s of G.on)for(const l of s.lines(S))if(l.v[i]!=null)m+=`<circle cx="${x}" cy="${s._Y(l.v[i])}" r="4" class="dot" style="fill:${l.c}"/>`;
+ $('pf-x').innerHTML=m;
+ const t=S.t[i],row=(k,v)=>v==null||v===''?'':`<div><span>${k}</span><b>${v}</b></div>`;
+ const pk=Object.keys(S.p).sort();
+ const deco=S.deco[i]?(S.stop[i]?`palier ${fr(S.stop[i])} m${S.stopt[i]?' · '+Math.round(S.stopt[i]/60)+"'":''}`:'en déco'):(S.ndl[i]!=null?`NDL ${Math.min(99,Math.round(S.ndl[i]/60))}'`:null);
+ const gas=S.gas[i]!=null?(Math.round(S.gas[i]*100)===21?'Air':Math.round(S.gas[i]*100)===100?'O2':'EAN'+Math.round(S.gas[i]*100)):null;
+ $('pf-tip').innerHTML=`<p>${Math.floor(t/60)}'${String(t%60).padStart(2,'0')}"</p>${row('Profondeur',fr(S.d[i],1)+' m')}${row('Température',S.temp[i]!=null?fr(S.temp[i],1)+' °C':null)}${pk.map(k=>row(pk.length>1?'Bloc '+(+k+1):'Pression',S.p[k][i]!=null?fr(S.p[k][i])+' bar':null)).join('')}${row('Déco',deco)}${row('TTS',S.tts[i]?Math.round(S.tts[i]/60)+"'":null)}${row('Gaz',gas)}${row('PPO2',S.sp[i]!=null?fr(S.sp[i],2)+' bar':S.po2[i]!=null?fr(S.po2[i],2)+' bar':null)}${row('CNS',S.cns[i]!=null?fr(S.cns[i])+' %':null)}${row('Cardio',S.hr[i]!=null?fr(S.hr[i])+' bpm':null)}`;
+ const tip=$('pf-tip');tip.hidden=false;
+ const right=x>G.W/2;tip.style.left=right?'':(x+14)+'px';tip.style.right=right?(G.W-x+14)+'px':'';
+}
+function pfPoint(e){
+ const svg=$('pf-svg');if(!svg||!pfS||!pfGeom)return;
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const G=pfGeom,t=(p.x-G.L)/(G.W-G.L-G.R)*G.tmax,T=pfS.t;
+ let lo=0,hi=T.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(T[mid]<t)lo=mid;else hi=mid}
+ pfMark(Math.abs(T[lo]-t)<=Math.abs(T[hi]-t)?lo:hi);
+}
+$('pf-chart').addEventListener('pointerdown',e=>{e.preventDefault();$('pf-chart').setPointerCapture(e.pointerId);pfPoint(e)});
+$('pf-chart').addEventListener('pointermove',pfPoint);
+$('pf-ser').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=pfSel.on.indexOf(k);if(i<0)pfSel.on.push(k);else pfSel.on.splice(i,1);store('scylio-pf-v1',pfSel);pfDraw()};
+$('pf-close').onclick=pfClose;
+addEventListener('resize',()=>{if(!$('pf').hidden)setTimeout(pfDraw,50)});
+addEventListener('hashchange',()=>{if(!$('pf').hidden)pfClose()});
 
 route();
 }
