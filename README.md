@@ -1,12 +1,51 @@
 # Scylio
 
-Appli web pour iPhone : ouvrir https://gibetcsh.github.io/plongee/ dans Safari, puis Partager > « Sur l'écran d'accueil ».
+Boîte à outils de plongée, en français, pensée pour l'iPhone. Appli web : ouvrir https://gibetcsh.github.io/plongee/
+dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en bas de l'appli, historique dans
+[CHANGELOG.md](CHANGELOG.md).
 
-Trois outils depuis le menu d'accueil :
+## Outils du menu d'accueil
 
-- **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
-- **Planificateur déco** Bühlmann ZH-L16C avec gradient factors, nitrox ou trimix, jusqu'à deux gaz de déco. Aide à la planification seulement : ne remplace ni un ordinateur ni une formation.
+- **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut), nitrox ou trimix, jusqu'à deux gaz
+  de déco, gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
+  ne remplace ni un ordinateur ni une formation.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.
-- **Calculateur de SAC** : consommation en surface à partir des pressions, du bloc, du temps et de la profondeur moyenne.
+- **Calculateur de SAC** : consommation en surface à partir des pressions, du bloc, du temps et de la profondeur
+  moyenne ; le résultat peut alimenter le planificateur.
+- **Carnet de plongée** : chacun relie son propre cloud Subsurface et consulte ses plongées en lecture seule.
+  - **Liste** : n°, date, lieu, durée, profondeur max, SAC ; recherche et tri par colonne.
+  - **Carte** : toutes les plongées géolocalisées, regroupées par site.
+  - **Stats** : nombre de plongées et temps cumulé, plongées par an et par mois, profondeur, durée et SAC (moyenne et
+    max), tranches de profondeur (0-20, 20-30, 30-40, 40-60 m), avec ou sans paliers, température de l'eau, records,
+    sites les plus plongés.
+  - **Filtres** communs aux trois onglets : année, lieu, profondeur max, durée.
+  - **Fiche de plongée** : profil, blocs et gaz, SAC, binôme, notes, lien vers Plans, calcul de SAC en un geste.
+- **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
 
-Voir `verification/` pour la comparaison du moteur avec d'autres planificateurs.
+Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage) ; l'appli marche hors ligne une
+fois chargée (sauf synchro du carnet et fonds de carte).
+
+## Carnet Subsurface : fonctionnement
+
+- Le carnet du cloud Subsurface est un dépôt git (`https://cloud.subsurface-divelog.org/git/<e-mail>`, branche =
+  e-mail). Scylio le clone dans le navigateur avec isomorphic-git (`lib/scylio-git.min.js`) et lit le format
+  Subsurface en JavaScript (fonction `ssDives` d'`index.html`).
+- Le cloud Subsurface n'autorise pas les appels directs depuis une page web (CORS) : les requêtes passent par un relais
+  Cloudflare Worker (`relais/worker.js`), en lecture seule, limité aux hôtes Subsurface et à l'origine
+  https://gibetcsh.github.io. Les identifiants y transitent en HTTPS sans y être stockés. Déploiement : voir
+  [relais/README.md](relais/README.md). Adresse par défaut : constante `RELAIS` d'`index.html`.
+- E-mail et mot de passe Subsurface restent sur le téléphone ; rien n'est publié sur ce dépôt. Mise à jour automatique
+  à l'ouverture si la dernière date de plus de 6 h, ou bouton « Mettre à jour ».
+- SAC d'une plongée : gaz consommé dans les blocs dont Subsurface connaît volume et pressions, divisé par durée ×
+  (1 + profondeur moyenne / 10). Paliers : d'après le passage en déco enregistré par l'ordinateur.
+
+## Organisation du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| `index.html` | toute l'appli (HTML, CSS, JS), constante `VERSION` |
+| `CHANGELOG.md` | historique des versions et règle de numérotation |
+| `icons/` | icône iPhone, favicon |
+| `lib/` | bibliothèques embarquées (isomorphic-git, Leaflet), licences et reconstruction dans `lib/README.md` |
+| `relais/` | relais Cloudflare du carnet et son guide de déploiement |
+| `verification/` | comparaison du moteur de déco avec DecoTengu et Subsurface |

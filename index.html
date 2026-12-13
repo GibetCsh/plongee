@@ -190,6 +190,54 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 .big.e b{color:var(--bad)}
 .formula{text-align:center;color:var(--mute);font-size:15px;margin:10px 0 0}
 @media(max-width:380px){.kpi b{font-size:26px}h1{font-size:36px}}
+/* carnet */
+.cn-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.cn-row:active{background:var(--card2)}
+.cn-row .nr{font:700 17px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);text-align:center}
+.cn-row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-row span{display:block;font-size:14px;color:var(--mute)}
+.cn-row .m{text-align:right;font:700 19px/1.1 'Barlow Condensed',Barlow,sans-serif;white-space:nowrap}
+.cn-row .m i{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);font-style:normal}
+.cn-search{width:100%;min-height:48px;margin-top:16px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#071116;color:var(--ink);font:500 17px Barlow,sans-serif}
+.cn-search:focus{outline:none;border-color:var(--acc)}
+.cn-err{color:var(--bad);font-size:15px;margin:10px 0 0}
+.prof{display:block;width:100%;height:auto;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.prof text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
+dl.dv{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+dl.dv div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px 14px}
+dl.dv div+div{border-top:1px solid var(--line)}
+dl.dv dt{color:var(--mute);font-size:15px}
+dl.dv dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+dl.dv a{color:var(--acc)}
+.cn-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif}
+.cn-tabs{margin-top:16px}
+.cn-tabs button{border-color:var(--line);background:transparent}
+#cn-years{margin-top:12px}
+#cn-years button{min-width:0;min-height:38px;font-size:15px}
+table.cnt{font-size:15px;table-layout:auto}
+table.cnt th,table.cnt td{padding:9px 6px;white-space:nowrap}
+table.cnt th:first-child,table.cnt td:first-child{padding-left:12px}
+table.cnt th:last-child,table.cnt td:last-child{padding-right:12px}
+table.cnt th[data-s]{cursor:pointer;user-select:none}
+table.cnt th[aria-sort=ascending],table.cnt th[aria-sort=descending]{color:var(--acc)}
+table.cnt .r{text-align:right}
+table.cnt td.l{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+table.cnt th.l{width:100%}
+table.cnt td.nr{color:var(--acc);font-weight:600}
+table.cnt tr[data-i],table.cnt tr[data-site]{cursor:pointer}
+table.cnt tbody tr[data-i]:active{background:var(--card2)}
+table.st td:first-child{color:var(--mute)}
+table.rec td:first-child{color:var(--mute);padding-right:10px}
+#cn-map{height:62vh;min-height:320px;margin-top:14px;border-radius:14px;border:1px solid var(--line);background:#0d1c23;overflow:hidden}
+#cn-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.6)}
+#cn-map .leaflet-popup-content-wrapper,#cn-map .leaflet-popup-tip{background:var(--card2);color:var(--ink)}
+#cn-map .leaflet-control-attribution{background:rgba(7,17,22,.7);color:var(--mute)}
+#cn-map .leaflet-control-attribution a{color:var(--acc)}
+.cn-pop b{display:block;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.cn-pop small{display:block;color:var(--mute);margin:0 0 6px}
+.cn-pop button{display:block;width:100%;min-height:36px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc);font:600 14px Barlow,sans-serif;text-align:left}
+.bars text{font:500 22px Barlow,sans-serif;fill:var(--mute)}
+.bars text.v{font:700 26px 'Barlow Condensed',Barlow,sans-serif;fill:var(--ink)}
 .ver{margin:40px 0 0;text-align:center;color:#557380;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -224,6 +272,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <a class="tile" href="#planificateur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l3 12h3v-3h3v-3h3v-3h5"/><path d="M2 20h20" opacity=".5"/></svg><div><b>Planificateur déco</b><span>Paliers Bühlmann ZH-L16C avec GF, nitrox, trimix, gaz de déco</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#dalton"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><div><b>Triangle de Dalton</b><span>MOD, best mix et PPO2 d'un mélange</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#sac"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="16" rx="4"/><path d="M10 6V3h4v3M12 11v4l2 2"/></svg><div><b>Calculateur de SAC</b><span>Ta consommation en surface à partir d'une plongée réelle</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="tile" href="#carnet"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6" opacity=".6"/></svg><div><b>Carnet de plongée</b><span>Ton carnet du cloud Subsurface, en lecture seule</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Tes listes de matériel, à créer et organiser</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 </nav>
 <p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
@@ -349,12 +398,47 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <div class="foot"><button class="btn" id="sa-use">Utiliser comme conso fond du planificateur</button></div>
 <p class="note" id="sa-note">SAC = (pression de départ − pression de fin) × volume ÷ (temps × pression absolue moyenne), avec Pabs = 1 bar + profondeur moyenne / 10. Gaz parfait.</p>
 </section>
+<section id="v-carnet" hidden>
+<div id="cn-lock" hidden>
+<div class="card" style="margin-top:16px">
+<form id="cn-form" autocomplete="on">
+<div class="f"><label for="cn-email">E-mail du cloud Subsurface</label><input id="cn-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+<div class="f" style="margin-top:12px"><label for="cn-pw">Mot de passe du cloud Subsurface</label><input id="cn-pw" type="password" autocomplete="current-password" enterkeyhint="go"></div>
+<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Options</summary><div class="f" style="margin-top:8px"><label for="cn-relais">Adresse du relais</label><input id="cn-relais" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…workers.dev"></div></details>
+<button class="btn ok" id="cn-open" type="submit">Relier mon carnet</button>
+</form>
+<p class="cn-err" id="cn-err" hidden></p>
+<p class="hint">Les identifiants restent sur ce téléphone. Ils sont envoyés seulement au cloud Subsurface, en passant par le relais de Scylio, qui ne les garde pas.</p>
+</div>
+</div>
+<div id="cn-list" hidden>
+<div class="seg cn-tabs" id="cn-tabs" role="group" aria-label="Affichage du carnet"><button data-t="liste" aria-pressed="true">Liste</button><button data-t="carte" aria-pressed="false">Carte</button><button data-t="stats" aria-pressed="false">Stats</button></div>
+<div class="chips pick" id="cn-years" role="group" aria-label="Année"></div>
+<details class="card fold" id="cn-filt" style="margin-top:12px"><summary><b>Filtres</b><span class="sum" id="cn-fsum">Aucun</span></summary>
+<div class="fb"><div class="f"><label for="cn-site">Lieu</label><select id="cn-site"></select></div>
+<div class="grid" style="margin-top:10px"><div class="f"><label for="cn-dmin">Prof. max, de</label><div class="unit"><input id="cn-dmin" inputmode="decimal" autocomplete="off" placeholder="0"><em>m</em></div></div><div class="f"><label for="cn-dmax">à</label><div class="unit"><input id="cn-dmax" inputmode="decimal" autocomplete="off" placeholder="∞"><em>m</em></div></div>
+<div class="f"><label for="cn-tmin">Durée, de</label><div class="unit"><input id="cn-tmin" inputmode="decimal" autocomplete="off" placeholder="0"><em>min</em></div></div><div class="f"><label for="cn-tmax">à</label><div class="unit"><input id="cn-tmax" inputmode="decimal" autocomplete="off" placeholder="∞"><em>min</em></div></div></div>
+<button class="btn" id="cn-freset" type="button" style="width:100%;margin-top:12px">Effacer les filtres</button></div></details>
+<div id="cn-t-liste">
+<input class="cn-search" id="cn-q" type="search" placeholder="Chercher un site, un binôme, un voyage…" autocomplete="off">
+<div id="cn-rows"></div>
+</div>
+<div id="cn-t-carte" hidden><div id="cn-map"></div><p class="hint" id="cn-maphint"></p></div>
+<div id="cn-t-stats" hidden></div>
+</div>
+<div id="cn-detail" hidden></div>
+<div class="foot" id="cn-foot" hidden>
+<button class="btn" id="cn-refresh">Mettre à jour</button>
+<button class="btn" id="cn-forget">Déconnecter ce carnet</button>
+</div>
+<p class="note" id="cn-note">Carnet lu sur ton cloud Subsurface. Lecture seule : les modifications se font dans Subsurface.</p>
+</section>
 <footer class="ver">Scylio · version <span id="ver"></span></footer>
 </div></main>
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.0.5'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.1.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -367,7 +451,8 @@ const VIEWS={
  checklist:{kick:'Préparation du matériel',title:'Check lists'},
  planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
  dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'},
- sac:{kick:'Consommation en surface',title:'Calculateur de SAC'}
+ sac:{kick:'Consommation en surface',title:'Calculateur de SAC'},
+ carnet:{kick:'Cloud Subsurface',title:'Carnet'}
 };
 function route(){
  let v=location.hash.slice(1);if(!(v in VIEWS))v='';
@@ -379,6 +464,7 @@ function route(){
  for(const k in VIEWS)$('v-'+(k||'home')).hidden=k!==v;
  document.title=v?`${c.title} · Scylio`:'Scylio';
  scrollTo(0,0);
+ if(v==='carnet'&&typeof carnetOpen==='function')carnetOpen();
 }
 addEventListener('hashchange',route);
 $('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
@@ -968,6 +1054,371 @@ function sac(){
 $('v-sac').addEventListener('input',sac);$('v-sac').addEventListener('change',sac);
 $('sa-use').onclick=()=>{if(isNaN(sacVal))return;$('p-sacb').value=String(Math.round(sacVal));plan();$('sa-use').textContent=`Conso fond du planificateur : ${Math.round(sacVal)} L/min`;setTimeout(()=>{$('sa-use').textContent='Utiliser comme conso fond du planificateur'},2500)};
 sac();
+
+/* ---------- carnet (cloud Subsurface, via le relais) ---------- */
+// Le carnet Subsurface est un dépôt git. Le navigateur le clone (isomorphic-git) au travers du relais
+// Cloudflare (relais/worker.js), car le cloud Subsurface n'autorise pas les appels directs depuis une page web.
+const RELAIS='https://scylio-relais.jb-correge.workers.dev';// adresse du relais Cloudflare par défaut (modifiable dans l'écran de connexion)
+const CNV=3;// version du format lu : une synchro est relancée si le carnet enregistré est plus ancien
+const CKEY='scylio-carnet-v2',CLOUD='https://cloud.subsurface-divelog.org/git/';
+try{localStorage.removeItem('scylio-carnet-v1')}catch(e){}
+let cn=null;try{cn=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
+let cnDives=[],cnCur=null,cnBusy=false;
+const cnMsg=t=>{$('cn-err').textContent=t;$('cn-err').hidden=!t};
+function cnShow(which){
+ $('cn-lock').hidden=which!=='lock';$('cn-list').hidden=which!=='list';$('cn-detail').hidden=which!=='detail';
+ $('cn-foot').hidden=which==='lock';
+}
+function carnetOpen(){
+ if(cn&&cn.data){cnLoad(cn.data);cnShow(cnCur?'detail':'list');if(Date.now()-new Date(cn.sync)>6*3600e3||(cn.data.v||0)<CNV)cnSync(false)}
+ else{cnCur=null;cnShow('lock');$('cn-email').value=(cn&&cn.email)||'';$('cn-relais').value=(cn&&cn.relais)||RELAIS}
+}
+let libs=null;
+// lib/scylio-git.min.js : isomorphic-git 1.45.11 + lightning-fs 4.10.5 + buffer 6.0.3 (voir lib/README.md), chargé à la demande
+const loadLibs=()=>libs||(libs=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/scylio-git.min.js';s.onload=()=>ok(window.ScylioGit);s.onerror=()=>{libs=null;ko(new Error('libs'))};document.head.appendChild(s)}));
+async function cnPull(c,progress){
+ const L=await loadLibs();
+ const fs=new L.LightningFS('scylio-carnet',{wipe:true}),dir='/carnet',g=L.git;
+ await g.clone({fs,http:L.http,dir,url:CLOUD+c.email,ref:c.email,singleBranch:true,depth:1,noCheckout:true,
+  corsProxy:c.relais.replace(/\/+$/,''),onAuth:()=>({username:c.email,password:c.pw}),onAuthFailure:()=>({cancel:true}),
+  onProgress:p=>progress&&progress(p)});
+ const oid=await g.resolveRef({fs,dir,ref:'HEAD'});
+ const files={};
+ async function walk(tree,path,depth){
+  const {tree:entries}=await g.readTree({fs,dir,oid:tree});
+  for(const e of entries){
+   const p=path?path+'/'+e.path:e.path;
+   if(e.type==='tree'){
+    // seulement les dossiers utiles : années, mois, voyages, plongées, sites
+    if(depth===0&&!/^\d{4}$/.test(e.path)&&e.path!=='01-Divesites')continue;
+    await walk(e.oid,p,depth+1);
+   }else if(e.type==='blob'&&/^(Dive(-\d+)?|Divecomputer(-\d+)?|00-Trip|Site-[0-9a-f]+)$/i.test(e.path))files[p]=e.oid;
+  }
+ }
+ await walk(oid,'',0);
+ const td=new TextDecoder(),text={};
+ const keys=Object.keys(files);let k=0;
+ for(const p of keys){const {blob}=await g.readBlob({fs,dir,oid:files[p]});text[p]=td.decode(blob);if(progress&&++k%50===0)progress({phase:'Lecture',loaded:k,total:keys.length})}
+ return {v:CNV,source:oid,dives:ssDives(text)};
+}
+function cnErr(e){
+ const m=String(e&&(e.code||e.message)||e);
+ if(e&&e.message==='libs')return "Impossible de charger le module de synchro (connexion ?).";
+ if(/401|403|HttpError.*40[13]|UserCanceled/i.test(m+' '+(e.data&&e.data.statusCode)))return 'E-mail ou mot de passe Subsurface refusé.';
+ if(/NotFound|404/i.test(m))return "Aucun carnet trouvé sur ce compte Subsurface.";
+ if(!navigator.onLine)return 'Pas de connexion internet : carnet enregistré affiché.';
+ return 'La synchro a échoué ('+m+'). Vérifie l\'adresse du relais.';
+}
+async function cnSync(manual){
+ if(cnBusy||!cn||!cn.pw)return;cnBusy=true;
+ const btn=$('cn-refresh');btn.textContent='Mise à jour…';btn.disabled=true;
+ try{
+  const r=await cnPull(cn,p=>{btn.textContent=`${p.phase==='Lecture'?'Lecture':'Téléchargement'}… ${p.total?Math.round(100*p.loaded/p.total)+' %':''}`});
+  cn=Object.assign({},cn,{sync:new Date().toISOString(),data:r});store(CKEY,cn);cnLoad(r);
+  btn.textContent='À jour';
+ }catch(e){btn.textContent=manual?cnErr(e):'Mettre à jour'}
+ btn.disabled=false;cnBusy=false;setTimeout(()=>{btn.textContent='Mettre à jour'},manual?4000:0);
+}
+$('cn-form').onsubmit=async e=>{
+ e.preventDefault();
+ const c={email:$('cn-email').value.trim(),pw:$('cn-pw').value,relais:$('cn-relais').value.trim()};
+ if(!c.email||!c.pw)return cnMsg('Renseigne ton e-mail et ton mot de passe Subsurface.');
+ if(!/^(https:\/\/|http:\/\/localhost)/.test(c.relais))return cnMsg("Renseigne l'adresse du relais (https://…) dans « Options ».");
+ cnMsg('');const b=$('cn-open');b.disabled=true;b.textContent='Connexion…';
+ try{
+  const r=await cnPull(c,p=>{b.textContent=`${p.phase==='Lecture'?'Lecture':'Téléchargement'}… ${p.total?Math.round(100*p.loaded/p.total)+' %':''}`});
+  cn=Object.assign(c,{sync:new Date().toISOString(),data:r});store(CKEY,cn);$('cn-pw').value='';cnLoad(r);cnShow('list');
+ }catch(err){cnMsg(cnErr(err))}
+ b.disabled=false;b.textContent='Relier mon carnet';
+};
+$('cn-refresh').onclick=()=>cnSync(true);
+$('cn-forget').onclick=()=>{cn=null;cnCur=null;cnDives=[];localStorage.removeItem(CKEY);cnMsg('');carnetOpen()};
+
+/* Lecture du format git de Subsurface (core/save-git.cpp) :
+   AAAA/MM/[JJ-Voyage~xxxx/][[AAAA-]MM-]JJ-Jou-hh=mm=ss[~xxxx]/Dive-N + Divecomputer[-NNN] ; 01-Divesites/Site-xxxxxxxx ; 00-Trip */
+const SS_DIR=/^(?:(\d{4})-)?(?:(\d{2})-)?(\d{2})-[A-Za-z]{3}-(\d{2})[=:](\d{2})[=:](\d{2})(?:~[0-9a-f]+)?$/;
+const SS_SAMPLE=/^\s*(\d+):(\d{2})\s+(-?[\d.]+)m(?:\s+(-?[\d.]+)°C)?(.*)$/;
+function ssStrings(rest){
+ const out=[];let i=0;
+ for(;;){
+  i=rest.indexOf('"',i);if(i<0)return out;i++;let s='';
+  while(i<rest.length){const c=rest[i];
+   if(c==='\\'&&i+1<rest.length){s+=rest[i+1];i+=2;continue}
+   if(c==='"'){i++;break}
+   if(c==='\n'&&rest[i+1]==='\t'){s+='\n';i+=2;continue}
+   s+=c;i++}
+  out.push(s);
+ }
+}
+function ssLines(t){const out=[];for(const l of t.split('\n')){if(l[0]==='\t'&&out.length)out[out.length-1]+='\n'+l;else if(l)out.push(l)}return out}
+const ssSplit=l=>{const i=l.indexOf(' ');return i<0?[l,'']:[l.slice(0,i),l.slice(i+1)]};
+const ssNum=s=>{const n=parseFloat(s);return isFinite(n)?n:null};
+const ssUnit=(r,u)=>{const m=r.match(/^\s*(-?[\d.]+)/);return m&&r.includes(u)?ssNum(m[1]):null};
+const ssMin=r=>{const m=r.match(/^\s*(\d+):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+function ssAttrs(r){const o={};for(const m of r.matchAll(/(\w+)=("(?:[^"\\]|\\.)*"|\S+)/g))o[m[1]]=m[2][0]==='"'?ssStrings(m[2])[0]:m[2];return o}
+const ss1=r=>(ssStrings(r)[0]||'');
+function ssSite(t){const s={};for(const l of ssLines(t)){const[k,r]=ssSplit(l);
+ if(k==='name')s.name=ss1(r);
+ else if(k==='gps'){const p=r.trim().split(/\s+/).map(ssNum);if(p[0]!=null&&p[1]!=null)s.gps=[p[0],p[1]]}
+ else if(k==='geo'){const g=ssStrings(r);if(g.length)(s.geo=s.geo||[]).push(g[0])}}return s}
+function ssTrip(t){for(const l of ssLines(t)){const[k,r]=ssSplit(l);if(k==='location')return ss1(r)}return ''}
+function ssDive(t,d){
+ for(const l of ssLines(t)){const[k,r]=ssSplit(l);
+  if(k==='duration')d.dur=ssMin(r);
+  else if(k==='rating')d.rating=parseInt(r)||0;
+  else if(k==='divesiteid')d._site=r.trim().toLowerCase();
+  else if(['buddy','divemaster','suit','notes','location'].includes(k)){const v=ss1(r);if(v)d[{divemaster:'guide',location:'_loc'}[k]||k]=v}
+  else if(k==='tags')d.tags=ssStrings(r);
+  else if(k==='cylinder'){const a=ssAttrs(r),c={};
+   for(const[key,sh]of[['vol','vol'],['workpressure','wp'],['start','start'],['end','end'],['o2','o2'],['he','he']])if(key in a){const v=ssNum(a[key]);if(v!=null)c[sh]=v}
+   if(a.description)c.desc=a.description;if(a.use)c.use=a.use;(d.cyl=d.cyl||[]).push(c)}
+  else if(k==='weightsystem'){const w=ssNum(ssAttrs(r).weight);if(w)d.lest=Math.round(((d.lest||0)+w)*10)/10}
+  else if(k==='watertemp')d.wt=ssUnit(r,'°C');
+  else if(k==='airtemp')d.at=ssUnit(r,'°C');
+  else if(k==='gps'){const p=r.trim().split(/\s+/).map(ssNum);if(p[0]!=null&&p[1]!=null)d._gps=[p[0],p[1]]}
+ }
+}
+function ssDc(t){
+ const dc={samples:[],p:{}},temps=[];
+ for(const l of ssLines(t)){
+  const m=l.match(SS_SAMPLE);
+  if(m){dc.samples.push([+m[1]*60+ +m[2],ssNum(m[3])||0]);if(m[4]!=null)temps.push(+m[4]);
+   if(/\b(ndl|in_deco|tts|stoptime)=/.test(m[5]||''))dc.hasDeco=true;if(/\bin_deco=1/.test(m[5]||''))dc.deco=true;
+   for(const p of (m[5]||'').matchAll(/\s(-?[\d.]+)bar:(\d+)/g))(dc.p[p[2]]=dc.p[p[2]]||[]).push(+p[1]);continue}
+  const[k,r]=ssSplit(l);
+  if(k==='model')dc.model=ss1(r);else if(k==='maxdepth')dc.max=ssUnit(r,'m');else if(k==='meandepth')dc.avg=ssUnit(r,'m');
+  else if(k==='watertemp')dc.wt=ssUnit(r,'°C');else if(k==='airtemp')dc.at=ssUnit(r,'°C');else if(k==='duration')dc.dur=ssMin(r);
+ }
+ if(temps.length)dc.tmin=Math.min(...temps);
+ return dc;
+}
+function ssDown(s,N=150){
+ let pts=s;
+ if(s.length>N){const st=s.length/N;pts=[];
+  for(let i=0;i<N;i++){const ch=s.slice(Math.floor(i*st),Math.floor((i+1)*st));pts.push(ch.length?ch.reduce((a,b)=>b[1]>a[1]?b:a):s[s.length-1])}
+  if(pts[0]!==s[0])pts.unshift(s[0]);if(pts[pts.length-1]!==s[s.length-1])pts.push(s[s.length-1])}
+ return pts.map(([t,d])=>[t,Math.round(d*10)/10]);
+}
+function ssMean(s){if(s.length<2)return null;let a=0;for(let i=1;i<s.length;i++)a+=(s[i][0]-s[i-1][0])*(s[i][1]+s[i-1][1])/2;const sp=s[s.length-1][0]-s[0][0];return sp>0?a/sp:null}
+function ssDives(text){
+ const sites={},dirs={},trips={};
+ for(const p in text){
+  const parts=p.split('/'),f=parts.pop(),dir=parts.join('/');
+  if(parts[0]==='01-Divesites'&&/^Site-/i.test(f))sites[f.slice(5).toLowerCase()]=ssSite(text[p]);
+  else if(f==='00-Trip')trips[dir]=ssTrip(text[p]);
+  else if(SS_DIR.test(parts[parts.length-1]||''))(dirs[dir]=dirs[dir]||[]).push(f);
+ }
+ const dives=[];
+ for(const dir in dirs){
+  const parts=dir.split('/'),name=parts[parts.length-1],m=name.match(SS_DIR);
+  if(!/^\d{4}$/.test(parts[0])||!/^\d{2}$/.test(parts[1]||''))continue;
+  const fs=dirs[dir].sort(),df=fs.find(f=>/^Dive(-\d+)?$/.test(f));if(!df)continue;
+  const yy=m[1]||parts[0],mm=m[2]||parts[1];
+  const d={date:`${yy}-${mm}-${m[3]}`,time:`${m[4]}:${m[5]}`};
+  if(parts.length===4&&trips[parts.slice(0,3).join('/')])d.trip=trips[parts.slice(0,3).join('/')];
+  if(df!=='Dive')d.n=parseInt(df.slice(5));
+  ssDive(text[dir+'/'+df],d);
+  const dcf=fs.find(f=>/^Divecomputer(-\d+)?$/.test(f));
+  if(dcf){const dc=ssDc(text[dir+'/'+dcf]),s=dc.samples;
+   if(dc.model)d.ordi=dc.model;
+   if(!d.dur)d.dur=dc.dur||(s.length?s[s.length-1][0]:null);
+   d.max=dc.max??(s.length?Math.max(...s.map(x=>x[1])):null);
+   d.avg=dc.avg??ssMean(s);
+   if(d.wt==null)d.wt=dc.wt??dc.tmin;
+   if(d.at==null&&dc.at!=null)d.at=dc.at;
+   if(s.length)d.prof=ssDown(s);
+   if(dc.deco)d.deco=1;else if(dc.hasDeco)d.deco=0;
+   Object.keys(dc.p).sort().forEach((sen,i)=>{const c=(d.cyl||[])[i],v=dc.p[sen];if(c&&v.length){if(c.start==null)c.start=v[0];if(c.end==null)c.end=v[v.length-1]}});
+  }
+  for(const k of['max','avg','wt','at'])if(d[k]!=null)d[k]=Math.round(d[k]*10)/10;else delete d[k];
+  if(!d.dur)delete d.dur;
+  const site=d._site&&sites[d._site];delete d._site;
+  if(site){if(site.name)d.site=site.name;if(site.gps)d.gps=site.gps;if(site.geo)d.pays=site.geo[0]}
+  if(d._loc&&!d.site)d.site=d._loc;delete d._loc;
+  if(d._gps&&!d.gps)d.gps=d._gps;delete d._gps;
+  dives.push(d);
+ }
+ return dives.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+}
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fdate=s=>{const[y,m,d]=s.split('-').map(Number);return `${d} ${MOIS[m-1]} ${y}`};
+const fshort=s=>{const[y,m,d]=s.split('-');return `${d}/${m}/${y.slice(2)}`};
+const fdur=s=>s>=3600?`${Math.floor(s/3600)} h ${String(Math.round(s%3600/60)).padStart(2,'0')}`:`${Math.round(s/60)} min`;
+// SAC d'une plongée : gaz consommé dans tous les blocs dont on connaît volume et pressions de début et de fin,
+// divisé par durée × pression absolue moyenne (1 + prof. moyenne / 10). Gaz parfait, comme le calculateur de SAC.
+function cnSacOf(d){
+ if(!d.dur||d.avg==null)return null;let L=0;
+ for(const c of d.cyl||[])if(c.vol&&c.start!=null&&c.end!=null&&c.start>c.end)L+=(c.start-c.end)*c.vol;
+ if(!L)return null;const s=L/(d.dur/60*(1+d.avg/10));return s>3&&s<80?s:null;
+}
+const cnUi=load('scylio-carnet-ui',{tab:'liste',year:'',sort:'date',dir:-1,site:'',dmin:'',dmax:'',tmin:'',tmax:''});
+const CNF=['dmin','dmax','tmin','tmax'];
+function cnLoad(data){
+ cnDives=(data.dives||[]).map((d,i)=>Object.assign({i,sac:null,_q:[d.n,d.site,d.trip,d.buddy,d.guide,d.pays,d.notes,(d.tags||[]).join(' '),d.date].filter(Boolean).join(' ').toLowerCase()},d));
+ for(const d of cnDives)d.sac=cnSacOf(d);
+ const years=[...new Set(cnDives.map(d=>d.date.slice(0,4)))].sort().reverse();
+ if(cnUi.year&&!years.includes(cnUi.year))cnUi.year='';
+ $('cn-years').innerHTML=['',...years].map(y=>`<button data-y="${y}" aria-pressed="${y===cnUi.year}">${y||'Toutes'}</button>`).join('');
+ $('cn-years').hidden=years.length<2;
+ $('cn-note').textContent=`Mis à jour depuis ton cloud Subsurface${cn&&cn.sync?' le '+new Date(cn.sync).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):''}. Lecture seule : les modifications se font dans Subsurface.`;
+ cnFiltUi();cnTab(cnUi.tab);
+ if(cnCur!=null){const d=cnDives.find(x=>x.date===cnCur.date&&x.time===cnCur.time);d?cnDetail(d):(cnCur=null)}
+}
+// filtres communs à la liste, à la carte et aux stats : année, lieu, profondeur max, durée
+function cnYearDives(){
+ const n=k=>{const v=num(cnUi[k]);return isNaN(v)?null:v};
+ const dmin=n('dmin'),dmax=n('dmax'),tmin=n('tmin'),tmax=n('tmax');
+ return cnDives.filter(d=>(!cnUi.year||d.date.startsWith(cnUi.year))&&(!cnUi.site||d.site===cnUi.site)
+  &&(dmin==null||(d.max!=null&&d.max>=dmin))&&(dmax==null||(d.max!=null&&d.max<=dmax))
+  &&(tmin==null||(d.dur&&d.dur/60>=tmin))&&(tmax==null||(d.dur&&d.dur/60<=tmax)));
+}
+function cnFiltUi(){
+ const bySite={};for(const d of cnDives)if(d.site)bySite[d.site]=(bySite[d.site]||0)+1;
+ const sites=Object.entries(bySite).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
+ if(cnUi.site&&!bySite[cnUi.site])cnUi.site='';
+ $('cn-site').innerHTML=`<option value="">Tous les lieux</option>`+sites.map(([s,n])=>`<option value="${esc(s)}">${esc(s)} (${n})</option>`).join('');
+ $('cn-site').value=cnUi.site;for(const k of CNF)$('cn-'+k).value=cnUi[k]||'';
+ cnFsum();
+}
+function cnFsum(){
+ const p=[];if(cnUi.site)p.push(cnUi.site);
+ const r=(a,b,u)=>{a=num(cnUi[a]);b=num(cnUi[b]);if(!isNaN(a)&&!isNaN(b))p.push(`${fr(a)}–${fr(b)} ${u}`);else if(!isNaN(a))p.push(`≥ ${fr(a)} ${u}`);else if(!isNaN(b))p.push(`≤ ${fr(b)} ${u}`)};
+ r('dmin','dmax','m');r('tmin','tmax','min');
+ $('cn-fsum').textContent=p.join(' · ')||'Aucun';$('cn-freset').hidden=!p.length;
+}
+function cnFiltChange(){cnUi.site=$('cn-site').value;for(const k of CNF)cnUi[k]=$('cn-'+k).value.trim();cnFsum();cnTab(cnUi.tab)}
+$('cn-filt').addEventListener('input',cnFiltChange);$('cn-filt').addEventListener('change',cnFiltChange);
+$('cn-freset').onclick=()=>{cnUi.site='';for(const k of CNF)cnUi[k]='';cnFiltUi();cnTab(cnUi.tab)};
+function cnTab(t){
+ cnUi.tab=t;store('scylio-carnet-ui',cnUi);
+ for(const b of $('cn-tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);
+ for(const k of['liste','carte','stats'])$('cn-t-'+k).hidden=k!==t;
+ if(t==='liste')cnRows();else if(t==='carte')cnMap();else cnStats();
+}
+$('cn-tabs').onclick=e=>{const b=e.target.closest('button');if(b)cnTab(b.dataset.t)};
+$('cn-years').onclick=e=>{const b=e.target.closest('button');if(!b)return;cnUi.year=b.dataset.y;
+ for(const x of $('cn-years').children)x.setAttribute('aria-pressed',x===b);cnTab(cnUi.tab)};
+
+/* liste */
+const SORTS={n:d=>d.n??-1,date:d=>d.date+d.time,site:d=>(d.site||'').toLowerCase(),dur:d=>d.dur??-1,max:d=>d.max??-1,sac:d=>d.sac??-1};
+function cnRows(){
+ const q=$('cn-q').value.trim().toLowerCase();
+ let ds=cnYearDives();if(q)ds=ds.filter(d=>q.split(/\s+/).every(w=>d._q.includes(w)));
+ if(!ds.length){$('cn-rows').innerHTML=`<p class="empty">${cnDives.length?'Aucune plongée ne correspond.':'Le carnet est vide.'}</p>`;return}
+ const f=SORTS[cnUi.sort]||SORTS.date,dir=cnUi.dir;
+ ds=ds.slice().sort((a,b)=>{const x=f(a),y=f(b);return (x<y?-1:x>y?1:0)*dir});
+ const th=(k,l,c='')=>`<th data-s="${k}" class="${c}" aria-sort="${cnUi.sort===k?(dir>0?'ascending':'descending'):'none'}">${l}${cnUi.sort===k?(dir>0?' ▲':' ▼'):''}</th>`;
+ $('cn-rows').innerHTML=`<p class="hint">${ds.length} plongée${ds.length>1?'s':''}. Touche un titre de colonne pour trier.</p><table class="cnt"><thead><tr>${th('n','N°')}${th('date','Date')}${th('site','Lieu','l')}${th('dur','Durée','r')}${th('max','Prof.','r')}${th('sac','SAC','r')}</tr></thead><tbody>${ds.map(d=>`<tr data-i="${d.i}"><td class="nr">${d.n??''}</td><td>${fshort(d.date)}</td><td class="l">${esc(d.site||'—')}</td><td class="r">${d.dur?Math.round(d.dur/60)+"'":''}</td><td class="r">${d.max!=null?fr(d.max,1):''}</td><td class="r">${d.sac!=null?fr(d.sac,1):''}</td></tr>`).join('')}</tbody></table><p class="hint">Durée en minutes, profondeur max en mètres, SAC en L/min (calculée quand le volume et les pressions des blocs sont dans Subsurface).</p>`;
+}
+$('cn-q').addEventListener('input',cnRows);
+$('cn-rows').onclick=e=>{
+ const h=e.target.closest('th[data-s]');
+ if(h){const k=h.dataset.s;if(cnUi.sort===k)cnUi.dir=-cnUi.dir;else{cnUi.sort=k;cnUi.dir=k==='site'?1:-1}store('scylio-carnet-ui',cnUi);return cnRows()}
+ const r=e.target.closest('tr[data-i]');if(r){cnDetail(cnDives[+r.dataset.i]);scrollTo(0,0)}
+};
+
+/* carte (Leaflet + OpenStreetMap, chargés à la demande) */
+let lf=null,cnMapObj=null,cnLayer=null;
+const loadLeaflet=()=>lf||(lf=new Promise((ok,ko)=>{
+ const l=document.createElement('link');l.rel='stylesheet';l.href='lib/leaflet/leaflet.css';document.head.appendChild(l);
+ const s=document.createElement('script');s.src='lib/leaflet/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{lf=null;ko(new Error('leaflet'))};document.head.appendChild(s)}));
+async function cnMap(){
+ const ds=cnYearDives(),geo=ds.filter(d=>d.gps),miss=ds.length-geo.length;
+ $('cn-maphint').textContent=geo.length?(miss?`${miss} plongée${miss>1?'s':''} sans coordonnées GPS dans Subsurface ne ${miss>1?'sont':'est'} pas sur la carte.`:''):'Aucune plongée avec des coordonnées GPS. Ajoute-les aux sites dans Subsurface.';
+ let L;try{L=await loadLeaflet()}catch(e){$('cn-maphint').textContent='Carte indisponible hors ligne.';return}
+ if(!cnMapObj){
+  cnMapObj=L.map('cn-map',{zoomControl:true,attributionControl:true,worldCopyJump:true});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(cnMapObj);
+  cnLayer=L.layerGroup().addTo(cnMapObj);
+ }
+ cnLayer.clearLayers();
+ const sites={};
+ for(const d of geo){const k=(d.site||'')+'|'+d.gps[0].toFixed(3)+','+d.gps[1].toFixed(3);(sites[k]=sites[k]||[]).push(d)}
+ const pts=[];
+ for(const k in sites){
+  const g=sites[k].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)),d0=g[0],ll=[d0.gps[0],d0.gps[1]];pts.push(ll);
+  const m=L.circleMarker(ll,{radius:Math.min(16,7+Math.sqrt(g.length)*2),color:'#071116',weight:2,fillColor:'#2ec4d6',fillOpacity:.85});
+  m.bindPopup(`<div class="cn-pop"><b>${esc(d0.site||'Site sans nom')}</b><small>${g.length} plongée${g.length>1?'s':''}</small>${g.slice(0,8).map(d=>`<button data-i="${d.i}">${d.n?'#'+d.n+' · ':''}${fshort(d.date)} · ${d.max!=null?fr(d.max,1)+' m':''}</button>`).join('')}${g.length>8?`<small>et ${g.length-8} autres</small>`:''}</div>`);
+  m.addTo(cnLayer);
+ }
+ setTimeout(()=>{cnMapObj.invalidateSize();if(pts.length)cnMapObj.fitBounds(pts,{padding:[30,30],maxZoom:12});else cnMapObj.setView([43.3,5.4],5)},0);
+}
+$('cn-map').addEventListener('click',e=>{const b=e.target.closest('.cn-pop button');if(b){cnDetail(cnDives[+b.dataset.i]);scrollTo(0,0)}});
+
+/* stats */
+const MOIS3=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+function cnBars(bars,month,label){
+ const W=600,H=240,T=34,B=36,n=bars.length,bw=(W-8)/n,top=Math.max(1,...bars.map(b=>b[1]));
+ const lblEvery=month?1:n>8?Math.ceil(n/8):1;
+ return `<svg class="prof bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre de plongées par ${label}"><line x1="4" x2="${W-4}" y1="${H-B}" y2="${H-B}" stroke="#2a4550"/>${bars.map(([l,v],i)=>{const h=(H-T-B)*v/top,x=4+i*bw+Math.max(2,bw*.18),w=Math.max(2,bw-2*Math.max(2,bw*.18)),y=H-B-h;
+  return `<g><title>${l} : ${v} plongée${v>1?'s':''}</title><rect x="${x-2}" y="${T-4}" width="${w+4}" height="${H-T-B+4}" fill="transparent"/>${v?`<path d="M${x} ${H-B}V${y+Math.min(4,h)}q0 -4 4 -4h${w-8}q4 0 4 4V${H-B}Z" fill="#2ec4d6"/><text x="${x+w/2}" y="${y-6}" text-anchor="middle" class="v">${v}</text>`:''}${i%lblEvery===0?`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${month?l:(n>8?"'"+l.slice(2):l)}</text>`:''}</g>`}).join('')}</svg>`;
+}
+function cnStats(){
+ const ds=cnYearDives(),el=$('cn-t-stats');
+ if(!ds.length){el.innerHTML='<p class="empty">Aucune plongée.</p>';return}
+ const vals=k=>ds.map(d=>d[k]).filter(v=>v!=null&&v>0);
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,mx=a=>Math.max(...a);
+ const tot=ds.reduce((a,d)=>a+(d.dur||0),0),nsites=new Set(ds.map(d=>d.site).filter(Boolean)).size;
+ const line=(lab,a,u,f=x=>fr(x,1))=>`<tr><td>${lab}</td><td class="r">${a.length?f(avg(a))+' '+u:'—'}</td><td class="r">${a.length?f(mx(a))+' '+u:'—'}</td></tr>`;
+ const dm=vals('max'),du=vals('dur').map(s=>s/60),sa=vals('sac'),wt=ds.map(d=>d.wt).filter(v=>v!=null);
+ // nombre de plongées par an (toutes années) ou par mois (année choisie)
+ const perMonth=MOIS3.map((m,i)=>[m,ds.filter(d=>+d.date.slice(5,7)===i+1).length]);
+ let perYear=null;
+ if(!cnUi.year){const ys=[...new Set(ds.map(d=>d.date.slice(0,4)))].sort(),y0=+ys[0],y1=+ys[ys.length-1];perYear=[];for(let y=y0;y<=y1;y++)perYear.push([String(y),ds.filter(d=>d.date.startsWith(y)).length])}
+ const wts=ds.map(d=>d.wt).filter(v=>v!=null),dk=ds.filter(d=>d.deco===1).length,nd=ds.filter(d=>d.deco===0).length,du0=ds.length-dk-nd;
+ const bySite={};for(const d of ds)if(d.site)bySite[d.site]=(bySite[d.site]||0)+1;
+ const top5=cnUi.site?[]:Object.entries(bySite).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const rec=(lab,d,v)=>d?`<tr data-i="${d.i}"><td>${lab}</td><td class="l">${esc(d.site||'—')} · ${fshort(d.date)}</td><td class="r">${v}</td></tr>`:'';
+ const deep=dm.length?ds.reduce((a,d)=>(d.max||0)>(a.max||0)?d:a):null,long=du.length?ds.reduce((a,d)=>(d.dur||0)>(a.dur||0)?d:a):null,sacMax=sa.length?ds.reduce((a,d)=>(d.sac||0)>(a.sac||0)?d:a):null;
+ el.innerHTML=`<div class="kpis" style="margin-top:14px"><div class="kpi"><small>Plongées</small><b>${ds.length}</b></div><div class="kpi"><small>Temps cumulé</small><b class="tp">${Math.floor(tot/3600)}<i style="margin:0 4px 0 2px">h</i>${String(Math.round(tot%3600/60)).padStart(2,'0')}</b></div><div class="kpi"><small>Sites</small><b>${nsites}</b></div></div>
+${perYear?`<h2>Plongées par an</h2>${cnBars(perYear,false,'an')}`:''}
+<h2>Plongées par mois</h2>${cnBars(perMonth,true,'mois')}${perYear?'<p class="hint">Toutes années confondues : tes saisons de plongée.</p>':''}
+<h2>Moyennes et max</h2><table class="cnt st"><thead><tr><th></th><th class="r">Moyenne</th><th class="r">Max</th></tr></thead><tbody>${line('Profondeur max',dm,'m')}${line('Durée',du,'min',x=>fr(x))}${line('SAC',sa,'L/min')}</tbody></table>
+<p class="hint">Profondeur : moyenne des profondeurs max de chaque plongée. SAC calculée sur ${sa.length} plongée${sa.length>1?'s':''} sur ${ds.length}.</p>
+<h2>Par profondeur max</h2><table class="cnt st"><tbody>${[[0,20],[20,30],[30,40],[40,60],[60,1e9]].map(([lo,hi])=>{const k=ds.filter(d=>d.max!=null&&d.max>lo-(lo?0:1)&&d.max<=hi).length;if(hi>1e8&&!k)return '';return `<tr><td>${hi>1e8?'Plus de 60 m':lo+' – '+hi+' m'}</td><td class="r">${k} plongée${k>1?'s':''}</td><td class="r">${fr(100*k/ds.length)} %</td></tr>`}).join('')}</tbody></table>
+<p class="hint">Tranches selon la profondeur max de chaque plongée (20 m pile compte dans 0 – 20 m).</p>
+<h2>Paliers</h2><table class="cnt st"><tbody><tr><td>Sans paliers obligatoires</td><td class="r">${nd}</td><td class="r">${fr(100*nd/ds.length)} %</td></tr><tr><td>Avec paliers obligatoires</td><td class="r">${dk}</td><td class="r">${fr(100*dk/ds.length)} %</td></tr>${du0?`<tr><td>Inconnu</td><td class="r">${du0}</td><td class="r">${fr(100*du0/ds.length)} %</td></tr>`:''}</tbody></table>
+<p class="hint">D'après l'ordinateur de plongée (passage en déco enregistré dans Subsurface). Les paliers de sécurité ne comptent pas.</p>
+${wts.length?`<h2>Température de l'eau</h2><div class="kpis"><div class="kpi"><small>Min</small><b>${fr(Math.min(...wts),0)}<i>°C</i></b></div><div class="kpi"><small>Moyenne</small><b>${fr(wts.reduce((a,b)=>a+b,0)/wts.length,1)}<i>°C</i></b></div><div class="kpi"><small>Max</small><b>${fr(Math.max(...wts),0)}<i>°C</i></b></div></div>`:''}
+<h2>Records</h2><table class="cnt rec"><tbody>${rec('Plus profonde',deep,deep&&fr(deep.max,1)+' m')}${rec('Plus longue',long,long&&Math.round(long.dur/60)+' min')}${rec('SAC la plus forte',sacMax,sacMax&&fr(sacMax.sac,1)+' L/min')}</tbody></table>
+${top5.length?`<h2>Sites les plus plongés</h2><p class="hint" style="margin-top:0">Touche un site pour filtrer.</p><table class="cnt"><tbody>${top5.map(([s,n])=>`<tr class="ns" data-site="${esc(s)}"><td class="l">${esc(s)}</td><td class="r">${n} plongée${n>1?'s':''}</td></tr>`).join('')}</tbody></table>`:''}`;
+}
+$('cn-t-stats').onclick=e=>{const st=e.target.closest('tr[data-site]');if(st){cnUi.site=st.dataset.site;cnFiltUi();cnTab('liste');scrollTo(0,0);return}
+ const r=e.target.closest('tr[data-i]');if(r){cnDetail(cnDives[+r.dataset.i]);scrollTo(0,0)}};
+function cnProfile(p,max){
+ if(!p||p.length<2)return '';
+ const W=600,H=230,L=34,R=10,T=16,B=26,tmax=p[p.length-1][0]||1;
+ const dm=Math.max(5,Math.ceil((max||Math.max(...p.map(x=>x[1])))/5)*5);
+ const X=t=>L+(W-L-R)*t/tmax,Y=d=>T+(H-T-B)*d/dm;
+ const line=p.map(([t,d],k)=>(k?'L':'M')+X(t).toFixed(1)+' '+Y(d).toFixed(1)).join('');
+ const step=dm<=20?5:dm<=50?10:20;let grid='';
+ for(let d=0;d<=dm;d+=step)grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(d)}" y2="${Y(d)}" stroke="#1b333d"/><text x="${L-6}" y="${Y(d)+4}" text-anchor="end">${d}</text>`;
+ const ts=tmax>5400?1800:tmax>2400?600:300;
+ for(let t=ts;t<tmax;t+=ts)grid+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${t/60}'</text>`;
+ return `<svg class="prof" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de la plongée"><defs><linearGradient id="cn-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4d6" stop-opacity=".45"/><stop offset="1" stop-color="#2ec4d6" stop-opacity=".05"/></linearGradient></defs>${grid}<path d="${line}L${X(p[p.length-1][0])} ${Y(0)}L${X(p[0][0])} ${Y(0)}Z" fill="url(#cn-g)"/><path d="${line}" fill="none" stroke="#2ec4d6" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+}
+const cnGas=c=>c.he?`Tx ${fr(c.o2||21)}/${fr(c.he)}`:c.o2&&c.o2!==21?(c.o2===100?'O2':`EAN${fr(c.o2)}`):'Air';
+function cnDetail(d){
+ cnCur={date:d.date,time:d.time};
+ const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
+ const cyl=(d.cyl||[]).map(c=>`${esc(c.desc||(c.vol?fr(c.vol,c.vol%1?1:0)+' L':'Bloc'))} · <span class="gas${c.o2===100?' o2':''}">${cnGas(c)}</span>${c.start?` · ${fr(c.start)} → ${c.end!=null?fr(c.end):'?'} bar`:''}`).join('<br>');
+ const gps=d.gps?`<a href="https://maps.apple.com/?ll=${d.gps[0]},${d.gps[1]}&q=${encodeURIComponent(d.site||'Plongée')}" target="_blank" rel="noopener">${d.gps[0].toFixed(4)}, ${d.gps[1].toFixed(4)}</a>`:'';
+ const c0=(d.cyl||[])[0],canSac=c0&&c0.vol&&c0.start&&c0.end!=null&&c0.end<c0.start&&d.dur&&d.avg;
+ $('cn-detail').innerHTML=`<button class="cn-back" id="cn-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour au carnet</button>
+<h2>${d.n?'Plongée '+d.n+' · ':''}${esc(d.site||'Site inconnu')}</h2>
+<div class="kpis"><div class="kpi"><small>Prof. max</small><b>${d.max!=null?fr(d.max,1):'—'}<i>m</i></b></div><div class="kpi"><small>Durée</small><b>${d.dur?Math.round(d.dur/60):'—'}<i>min</i></b></div><div class="kpi"><small>Prof. moy.</small><b>${d.avg!=null?fr(d.avg,1):'—'}<i>m</i></b></div></div>
+${cnProfile(d.prof,d.max)}
+<dl class="dv">${row('Date',fdate(d.date)+' à '+d.time)}${row('Voyage',esc(d.trip||''))}${row('Lieu',esc([d.site,d.pays].filter(Boolean).join(', ')))}${row('GPS',gps)}${row('Eau',d.wt!=null?fr(d.wt,1)+' °C':'')}${row('Air',d.at!=null?fr(d.at,1)+' °C':'')}${row('Blocs',cyl)}${row('SAC',d.sac!=null?fr(d.sac,1)+' L/min':'')}${row('Lest',d.lest?fr(d.lest,1)+' kg':'')}${row('Combinaison',esc(d.suit||''))}${row('Binôme',esc(d.buddy||''))}${row('Guide',esc(d.guide||''))}${row('Ordinateur',esc(d.ordi||''))}${row('Note',d.rating?'★'.repeat(d.rating)+'<span style="color:var(--mute)">'+'★'.repeat(Math.max(0,5-d.rating))+'</span>':'')}${row('Tags',esc((d.tags||[]).join(', ')))}${row('Notes',esc(d.notes||''))}</dl>
+${canSac?'<div class="foot"><button class="btn" id="cn-sac">Calculer la SAC de cette plongée</button></div>':''}`;
+ cnShow('detail');
+ $('cn-back').onclick=()=>{cnCur=null;cnShow('list');if(cnUi.tab==='carte'&&cnMapObj)setTimeout(()=>cnMapObj.invalidateSize(),0);scrollTo(0,0)};
+ if(canSac)$('cn-sac').onclick=()=>{
+  const sel=$('sa-tank'),v=String(c0.vol);
+  if(![...sel.options].some(o=>o.value===v))sel.add(new Option(fr(c0.vol,c0.vol%1?1:0)+' L',v));
+  sel.value=v;$('sa-time').value=fr(d.dur/60,0);$('sa-p0').value=String(Math.round(c0.start));$('sa-p1').value=String(Math.round(c0.end));$('sa-depth').value=fr(d.avg,1);
+  sac();location.hash='sac';
+ };
+}
 
 route();
 }
