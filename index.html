@@ -1542,6 +1542,23 @@ function ssFull(text,dive){
  let fo2=(((dive.cyl||[])[0]||{}).o2||21)/100,ei=0;const evs=S.ev.filter(e=>e.name==='gaschange'&&e.o2).sort((a,b)=>a.t-b.t);
  S.gas=[];
  for(let i=0;i<S.t.length;i++){while(ei<evs.length&&evs[ei].t<=S.t[i]){fo2=evs[ei].o2/100;ei++}S.po2.push(Math.round((1+S.d[i]/10)*fo2*100)/100);S.gas.push(fo2)}
+ // valeur au temps t (interpolée), pour les fenêtres glissantes
+ const at=(arr,t)=>{const T=S.t;let lo=0,hi=T.length-1;if(t<=T[0])return arr[0];if(t>=T[hi])return arr[hi];
+  while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}const a=arr[lo],b=arr[hi];if(a==null||b==null)return a??b;return a+(b-a)*(t-T[lo])/((T[hi]-T[lo])||1)};
+ // vitesse verticale (m/min, positive = remontée), fenêtre de 20 s
+ S.vs=S.t.map(t=>Math.round((at(S.d,t-10)-at(S.d,t+10))/20*60*10)/10);
+ // SAC instantanée (L/min) : baisse de pression × volume du bloc de chaque capteur, sur 2 min, ramenée en surface
+ const vols=dive.cyl||[];S.sac=S.t.map(()=>null);
+ const ks=Object.keys(S.p).filter(k=>vols[+k]&&vols[+k].vol);
+ if(ks.length){
+  const P={};for(const k of ks){P[k]=S.t.map((_,i)=>S.p[k][i]??null)}
+  for(let i=0;i<S.t.length;i++){
+   const t=S.t[i],t0=Math.max(S.t[0],t-60),t1=Math.min(S.t[S.t.length-1],t+60);if(t1-t0<60)continue;
+   let L=0,ok=false;for(const k of ks){const a=at(P[k],t0),b=at(P[k],t1);if(a!=null&&b!=null){ok=true;if(a>b)L+=(a-b)*vols[+k].vol}}
+   if(!ok)continue;const pa=1+(at(S.d,t0)+at(S.d,t1)+2*S.d[i])/40,v=L/((t1-t0)/60)/pa;
+   S.sac[i]=v>=0&&v<120?Math.round(v*10)/10:null;
+  }
+ }
  return S;
 }
 async function cnSamples(d){
@@ -1559,13 +1576,12 @@ function cnFromProf(d){// repli : profil simplifié seulement
 /* ---------- graphique plein écran (paysage) ---------- */
 const PF_SER=[
  {k:'temp',lab:'Température',u:'°C',has:S=>S.temp.some(v=>v!=null),lines:S=>[{v:S.temp,c:'#2ec4d6'}]},
- {k:'p',lab:'Pression bloc',u:'bar',has:S=>Object.keys(S.p).length>0,lines:S=>Object.keys(S.p).sort().map((k,i)=>({v:S.t.map((_,j)=>S.p[k][j]??null),c:i?'#f0b54a':'#2ec4d6',name:'Bloc '+(+k+1)}))},
+ {k:'sac',lab:'SAC',u:'L/min',has:S=>(S.sac||[]).some(v=>v!=null),lines:S=>[{v:S.sac,c:'#2ec4d6'}]},
+ {k:'vs',lab:'Vitesse verticale',u:'m/min, + = remontée',has:S=>(S.vs||[]).length>1,lines:S=>[{v:S.vs,c:'#2ec4d6'}],sym:1,ref:[10,0]},
  {k:'ndl',lab:'NDL / TTS',u:'min',has:S=>S.ndl.some(v=>v!=null)||S.tts.some(v=>v),lines:S=>[{v:S.ndl.map((v,i)=>S.deco[i]||v==null?null:Math.min(v,99*60)/60),c:'#2ec4d6',name:'NDL'},{v:S.tts.map((v,i)=>v?v/60:null),c:'#f0b54a',name:'TTS'}]},
- {k:'po2',lab:'PPO2',u:'bar',has:S=>S.po2.length>0,lines:S=>[{v:S.sp.some(v=>v!=null)?S.sp:S.po2,c:'#2ec4d6'}],fix:1.6},
- {k:'cns',lab:'CNS',u:'%',has:S=>S.cns.some(v=>v!=null),lines:S=>[{v:S.cns,c:'#2ec4d6'}]},
- {k:'hr',lab:'Cardio',u:'bpm',has:S=>S.hr.some(v=>v!=null),lines:S=>[{v:S.hr,c:'#2ec4d6'}]}
+ {k:'stopt',lab:'Temps de palier',u:'min',has:S=>S.stopt.some((v,i)=>v&&S.deco[i]),lines:S=>[{v:S.stopt.map((v,i)=>S.deco[i]&&v!=null?v/60:null),c:'#f0b54a'}]}
 ];
-const pfSel=load('scylio-pf-v1',{on:['temp','p']});
+const pfSel=load('scylio-pf-v2',{on:['temp','sac']});
 let pfS=null,pfD=null,pfIdx=null;
 async function pfOpen(d){
  pfD=d;pfIdx=null;
@@ -1598,11 +1614,13 @@ function pfDraw(){
  let y0=T+dh+gap;
  for(const s of on){
   const lines=s.lines(S),all=lines.flatMap(l=>l.v).filter(v=>v!=null);
-  let lo=Math.min(...all),hi=Math.max(...all,s.fix||-Infinity);if(s.k==='ndl'||s.k==='cns'||s.k==='p'||s.k==='hr'||s.k==='po2')lo=Math.min(0,lo);if(hi-lo<1e-6)hi=lo+1;
-  const Y=v=>y0+sh-(sh-4)*(v-lo)/(hi-lo);
-  g+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${sh}" class="band"/><text x="${L-6}" y="${y0+10}" text-anchor="end">${fr(hi,hi<10?1:0)}</text><text x="${L-6}" y="${y0+sh}" text-anchor="end">${fr(lo,lo<10&&lo?1:0)}</text>`;
+  let lo=Math.min(...all),hi=Math.max(...all,s.fix||-Infinity);if(s.k==='ndl'||s.k==='sac'||s.k==='stopt')lo=Math.min(0,lo);
+  if(s.sym){const a=Math.ceil(Math.max(Math.abs(lo),Math.abs(hi),12));lo=-a;hi=a}if(hi-lo<1e-6)hi=lo+1;
+  const yb=y0,Y=v=>yb+sh-(sh-4)*(v-lo)/(hi-lo);
+  g+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${sh}" class="band"/><text x="${L-6}" y="${y0+10}" text-anchor="end">${fr(hi,hi<10?1:0)}</text><text x="${L-6}" y="${y0+sh}" text-anchor="end">${fr(lo,Math.abs(lo)<10&&lo?1:0)}</text>`;
   g+=`<text x="${L+6}" y="${y0+13}" class="bl">${s.lab} (${s.u})${lines.length>1?lines.map(l=>` <tspan fill="${l.c}">● ${l.name}</tspan>`).join(''):''}</text>`;
   if(s.fix&&hi>=s.fix)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(s.fix)}" y2="${Y(s.fix)}" class="lim"/>`;
+  for(const r of s.ref||[])if(r>=lo&&r<=hi)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(r)}" y2="${Y(r)}" class="${r?'lim':'gl'}"/>`;
   for(const l of lines)g+=`<path d="${path(S.t,l.v,Y)}" fill="none" stroke="${l.c}" stroke-width="2" stroke-linejoin="round"/>`;
   s._Y=Y;y0+=sh+gap;
  }
@@ -1616,13 +1634,13 @@ let pfGeom=null;
 function pfMark(i){
  const S=pfS,G=pfGeom;if(!S||!G)return;pfIdx=i;
  const x=G.X(S.t[i]);let m=`<line x1="${x}" x2="${x}" y1="${G.T}" y2="${G.H-G.B}" class="cx"/><circle cx="${x}" cy="${G.Yd(S.d[i])}" r="5" class="dot"/>`;
- for(const s of G.on)for(const l of s.lines(S))if(l.v[i]!=null)m+=`<circle cx="${x}" cy="${s._Y(l.v[i])}" r="4" class="dot" style="fill:${l.c}"/>`;
+ for(const s of G.on)for(const l of s.lines(S))if(l.v[i]!=null&&s._Y)m+=`<circle cx="${x}" cy="${s._Y(l.v[i])}" r="4" class="dot" style="fill:${l.c}"/>`;
  $('pf-x').innerHTML=m;
  const t=S.t[i],row=(k,v)=>v==null||v===''?'':`<div><span>${k}</span><b>${v}</b></div>`;
  const pk=Object.keys(S.p).sort();
  const deco=S.deco[i]?(S.stop[i]?`palier ${fr(S.stop[i])} m${S.stopt[i]?' · '+Math.round(S.stopt[i]/60)+"'":''}`:'en déco'):(S.ndl[i]!=null?`NDL ${Math.min(99,Math.round(S.ndl[i]/60))}'`:null);
  const gas=S.gas[i]!=null?(Math.round(S.gas[i]*100)===21?'Air':Math.round(S.gas[i]*100)===100?'O2':'EAN'+Math.round(S.gas[i]*100)):null;
- $('pf-tip').innerHTML=`<p>${Math.floor(t/60)}'${String(t%60).padStart(2,'0')}"</p>${row('Profondeur',fr(S.d[i],1)+' m')}${row('Température',S.temp[i]!=null?fr(S.temp[i],1)+' °C':null)}${pk.map(k=>row(pk.length>1?'Bloc '+(+k+1):'Pression',S.p[k][i]!=null?fr(S.p[k][i])+' bar':null)).join('')}${row('Déco',deco)}${row('TTS',S.tts[i]?Math.round(S.tts[i]/60)+"'":null)}${row('Gaz',gas)}${row('PPO2',S.sp[i]!=null?fr(S.sp[i],2)+' bar':S.po2[i]!=null?fr(S.po2[i],2)+' bar':null)}${row('CNS',S.cns[i]!=null?fr(S.cns[i])+' %':null)}${row('Cardio',S.hr[i]!=null?fr(S.hr[i])+' bpm':null)}`;
+ $('pf-tip').innerHTML=`<p>${Math.floor(t/60)}'${String(t%60).padStart(2,'0')}"</p>${row('Profondeur',fr(S.d[i],1)+' m')}${row('Température',S.temp[i]!=null?fr(S.temp[i],1)+' °C':null)}${pk.map(k=>row(pk.length>1?'Bloc '+(+k+1):'Pression',S.p[k][i]!=null?fr(S.p[k][i])+' bar':null)).join('')}${row('Déco',deco)}${row('TTS',S.tts[i]?Math.round(S.tts[i]/60)+"'":null)}${row('Gaz',gas)}${row('PPO2',S.sp[i]!=null?fr(S.sp[i],2)+' bar':S.po2[i]!=null?fr(S.po2[i],2)+' bar':null)}${row('CNS',S.cns[i]!=null?fr(S.cns[i])+' %':null)}${row('SAC',S.sac&&S.sac[i]!=null?fr(S.sac[i],1)+' L/min':null)}${row('Vitesse',S.vs&&S.vs[i]!=null?(S.vs[i]>0.5?'↑ ':S.vs[i]<-0.5?'↓ ':'')+fr(Math.abs(S.vs[i]),1)+' m/min':null)}`;
  const tip=$('pf-tip');tip.hidden=false;
  const right=x>G.W/2;tip.style.left=right?'':(x+14)+'px';tip.style.right=right?(G.W-x+14)+'px':'';
 }
@@ -1635,7 +1653,7 @@ function pfPoint(e){
 }
 $('pf-chart').addEventListener('pointerdown',e=>{e.preventDefault();$('pf-chart').setPointerCapture(e.pointerId);pfPoint(e)});
 $('pf-chart').addEventListener('pointermove',pfPoint);
-$('pf-ser').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=pfSel.on.indexOf(k);if(i<0)pfSel.on.push(k);else pfSel.on.splice(i,1);store('scylio-pf-v1',pfSel);pfDraw()};
+$('pf-ser').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=pfSel.on.indexOf(k);if(i<0)pfSel.on.push(k);else pfSel.on.splice(i,1);store('scylio-pf-v2',pfSel);pfDraw()};
 $('pf-close').onclick=pfClose;
 addEventListener('resize',()=>{if(!$('pf').hidden)setTimeout(pfDraw,50)});
 addEventListener('hashchange',()=>{if(!$('pf').hidden)pfClose()});
