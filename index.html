@@ -1020,7 +1020,7 @@ sac();
 /* ---------- carnet (cloud Subsurface, via le relais) ---------- */
 // Le carnet Subsurface est un dépôt git. Le navigateur le clone (isomorphic-git) au travers du relais
 // Cloudflare (relais/worker.js), car le cloud Subsurface n'autorise pas les appels directs depuis une page web.
-const RELAIS='';// adresse du relais Cloudflare par défaut (modifiable dans l'écran de connexion)
+const RELAIS='https://scylio-relais.jb-correge.workers.dev';// adresse du relais Cloudflare par défaut (modifiable dans l'écran de connexion)
 const CKEY='scylio-carnet-v2',CLOUD='https://cloud.subsurface-divelog.org/git/';
 try{localStorage.removeItem('scylio-carnet-v1')}catch(e){}
 let cn=null;try{cn=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
