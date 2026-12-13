@@ -19,7 +19,12 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
     max), tranches de profondeur (0-20, 20-30, 30-40, 40-60 m), avec ou sans paliers, température de l'eau, records,
     sites les plus plongés.
   - **Filtres** communs aux trois onglets : année, lieu, profondeur max, durée.
-  - **Fiche de plongée** : profil, blocs et gaz, SAC, binôme, notes, lien vers Plans, calcul de SAC en un geste.
+  - **Fiche de plongée** : profil, mini-carte de la position, blocs et gaz, SAC, binôme, notes, lien vers Plans,
+    calcul de SAC en un geste.
+  - **Graphique plein écran**, en paysage (tourné automatiquement si le téléphone est tenu droit) : profil avec plafond
+    de déco et changements de gaz ; courbes au choix, chacune dans sa bande sous le profil (température, SAC
+    instantanée, vitesse verticale, NDL / TTS, temps de palier), aucune par défaut ; toucher ou glisser affiche la
+    profondeur et les infos choisies à ce moment de la plongée.
 - **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
 
 Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage) ; l'appli marche hors ligne une
@@ -36,6 +41,12 @@ fois chargée (sauf synchro du carnet et fonds de carte).
   [relais/README.md](relais/README.md). Adresse par défaut : constante `RELAIS` d'`index.html`.
 - E-mail et mot de passe Subsurface restent sur le téléphone ; rien n'est publié sur ce dépôt. Mise à jour automatique
   à l'ouverture si la dernière date de plus de 6 h, ou bouton « Mettre à jour ».
+- Liste, carte et stats utilisent un résumé de chaque plongée (localStorage). Le graphique plein écran relit les mesures
+  complètes de l'ordinateur dans la copie git locale (IndexedDB, via lightning-fs) ; Subsurface n'écrivant une valeur
+  que quand elle change, chaque mesure est reportée d'un échantillon à l'autre. PPO2 en circuit ouvert : gaz courant
+  (bloc 1 puis changements de gaz) × pression absolue, ou consigne / capteur si l'ordinateur les enregistre.
+  SAC instantanée : baisse de pression de chaque bloc équipé d'un capteur × son volume, sur une fenêtre de 2 min, divisée
+  par la pression absolue moyenne. Vitesse verticale : variation de profondeur sur 20 s (positive = remontée).
 - SAC d'une plongée : gaz consommé dans les blocs dont Subsurface connaît volume et pressions, divisé par durée ×
   (1 + profondeur moyenne / 10). Paliers : d'après le passage en déco enregistré par l'ordinateur.
 
