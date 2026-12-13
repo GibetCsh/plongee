@@ -438,7 +438,7 @@ table.rec td:first-child{color:var(--mute);padding-right:10px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.1.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.1.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1079,8 +1079,11 @@ const loadLibs=()=>libs||(libs=new Promise((ok,ko)=>{const s=document.createElem
 async function cnPull(c,progress){
  const L=await loadLibs();
  const fs=new L.LightningFS('scylio-carnet',{wipe:true}),dir='/carnet',g=L.git;
- await g.clone({fs,http:L.http,dir,url:CLOUD+c.email,ref:c.email,singleBranch:true,depth:1,noCheckout:true,
-  corsProxy:c.relais.replace(/\/+$/,''),onAuth:()=>({username:c.email,password:c.pw}),onAuthFailure:()=>({cancel:true}),
+ const email=ssEmail(c.email);
+ // authentification envoyée d'emblée (sans attendre un 401), comme Subsurface : identifiant = e-mail
+ const basic='Basic '+btoa(String.fromCharCode(...new TextEncoder().encode(email+':'+c.pw)));
+ await g.clone({fs,http:L.http,dir,url:CLOUD+email,ref:email,singleBranch:true,depth:1,noCheckout:true,
+  corsProxy:c.relais.replace(/\/+$/,''),headers:{Authorization:basic},onAuth:()=>({username:email,password:c.pw}),onAuthFailure:()=>({cancel:true}),
   onProgress:p=>progress&&progress(p)});
  const oid=await g.resolveRef({fs,dir,ref:'HEAD'});
  const files={};
@@ -1101,10 +1104,15 @@ async function cnPull(c,progress){
  for(const p of keys){const {blob}=await g.readBlob({fs,dir,oid:files[p]});text[p]=td.decode(blob);if(progress&&++k%50===0)progress({phase:'Lecture',loaded:k,total:keys.length})}
  return {v:CNV,source:oid,dives:ssDives(text)};
 }
+// même nettoyage que Subsurface (qthelper.cpp sanitize_email, e-mail en minuscules)
+const ssEmail=e=>String(e).trim().toLowerCase().replace(/[^a-z0-9@._+-]/g,'');
 function cnErr(e){
+ const st=e&&e.data&&e.data.statusCode,body=String(e&&e.data&&e.data.response||'').slice(0,80);
+ if(e&&e.code==='UserCanceledError'||st===401)return 'Le cloud Subsurface refuse cet e-mail ou ce mot de passe (401). Vérifie-les dans Subsurface (Préférences > Cloud).';
+ if(st===403&&/Origine|Destination|Lecture seule|Méthode/.test(body))return `Le relais a refusé la requête (403 : ${body}).`;
+ if(st)return `Le cloud Subsurface a répondu ${st}${e.data.statusMessage?' '+e.data.statusMessage:''}${body?' : '+body:''}.`;
  const m=String(e&&(e.code||e.message)||e);
  if(e&&e.message==='libs')return "Impossible de charger le module de synchro (connexion ?).";
- if(/401|403|HttpError.*40[13]|UserCanceled/i.test(m+' '+(e.data&&e.data.statusCode)))return 'E-mail ou mot de passe Subsurface refusé.';
  if(/NotFound|404/i.test(m))return "Aucun carnet trouvé sur ce compte Subsurface.";
  if(!navigator.onLine)return 'Pas de connexion internet : carnet enregistré affiché.';
  return 'La synchro a échoué ('+m+'). Vérifie l\'adresse du relais.';
@@ -1121,7 +1129,7 @@ async function cnSync(manual){
 }
 $('cn-form').onsubmit=async e=>{
  e.preventDefault();
- const c={email:$('cn-email').value.trim(),pw:$('cn-pw').value,relais:$('cn-relais').value.trim()};
+ const c={email:ssEmail($('cn-email').value),pw:$('cn-pw').value,relais:$('cn-relais').value.trim()};
  if(!c.email||!c.pw)return cnMsg('Renseigne ton e-mail et ton mot de passe Subsurface.');
  if(!/^(https:\/\/|http:\/\/localhost)/.test(c.relais))return cnMsg("Renseigne l'adresse du relais (https://…) dans « Options ».");
  cnMsg('');const b=$('cn-open');b.disabled=true;b.textContent='Connexion…';

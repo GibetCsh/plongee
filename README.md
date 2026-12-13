@@ -39,6 +39,14 @@ fois chargée (sauf synchro du carnet et fonds de carte).
 - SAC d'une plongée : gaz consommé dans les blocs dont Subsurface connaît volume et pressions, divisé par durée ×
   (1 + profondeur moyenne / 10). Paliers : d'après le passage en déco enregistré par l'ordinateur.
 
+## Dépannage du carnet
+
+- « Le cloud Subsurface refuse cet e-mail ou ce mot de passe (401) » : les identifiants sont faux. Les vérifier dans
+  Subsurface (Préférences > Cloud) ; l'e-mail est toujours utilisé en minuscules.
+- « Le relais a refusé la requête (403…) » : l'adresse du relais ou son code est en cause (voir `relais/README.md`).
+- Journaux du relais : tableau de bord Cloudflare > Workers & Pages > `scylio-relais` > **Logs** (activer, puis suivre
+  en direct). Chaque requête y apparaît avec son code de réponse ; le mot de passe n'y figure pas.
+
 ## Organisation du dépôt
 
 | Chemin | Contenu |
