@@ -7,6 +7,7 @@ Règle de numérotation (depuis la 2.0.0) :
 - **X.0.0 (majeure)** : refonte qui change la façon d'utiliser l'appli ou ses données enregistrées.
 Pas un numéro par PR : on change `VERSION` et on ajoute une ligne ici seulement quand une de ces règles s'applique.
 
+- **2.1.0** (13/12/2026) : nouvel outil Carnet de plongée, en lecture seule : liste des plongées (recherche, regroupement par voyage), fiche détaillée avec profil, blocs, binôme, notes et lien vers la carte, bouton pour calculer la SAC d'une plongée. Synchro chaque nuit depuis le cloud Subsurface par une GitHub Action ; le carnet est publié chiffré (AES-256-GCM) et le mot de passe reste mémorisé sur le téléphone.
 - **2.0.5** (13/12/2026) : sans bloc de déco, deux temps fond max (en comptant les paliers / sans les compter) ; avec bloc de déco, un seul (décollage au minimum gas). Détail des deux calculs dans l'encart formules. Facteur d'effort sur la SAC déco.
 - **2.0.4** (13/12/2026) : temps fond max corrigé : le minimum gas doit rester dans le bloc fond jusqu'au bout de la remontée et des paliers faits au gaz fond (avant : seulement en quittant le fond). Alerte si les paliers entament le minimum gas.
 - **2.0.3** (13/12/2026) : facteur minimum gas × 2 par défaut (au lieu de × 1,5), y compris pour un réglage resté à l'ancien défaut.
