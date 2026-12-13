@@ -475,7 +475,7 @@ body.pf-on{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.2.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.2.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1546,6 +1546,8 @@ function ssFull(text,dive){
  const at=(arr,t)=>{const T=S.t;let lo=0,hi=T.length-1;if(t<=T[0])return arr[0];if(t>=T[hi])return arr[hi];
   while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}const a=arr[lo],b=arr[hi];if(a==null||b==null)return a??b;return a+(b-a)*(t-T[lo])/((T[hi]-T[lo])||1)};
  // vitesse verticale (m/min, positive = remontée), fenêtre de 20 s
+ // durée totale des paliers restants (s) : TTS de l'ordinateur moins la remontée à 10 m/min ; à défaut, le palier en cours
+ S.dtot=S.t.map((_,i)=>{if(!S.deco[i])return null;const st=S.stopt[i]||0,tt=S.tts[i]?S.tts[i]-S.d[i]*6:0;const v=Math.max(st,tt);return v>0?v:null});
  S.vs=S.t.map(t=>Math.round((at(S.d,t-10)-at(S.d,t+10))/20*60*10)/10);
  // SAC instantanée (L/min) : baisse de pression × volume du bloc de chaque capteur, sur 2 min, ramenée en surface
  const vols=dive.cyl||[];S.sac=S.t.map(()=>null);
@@ -1579,7 +1581,7 @@ const PF_SER=[
  {k:'sac',lab:'SAC',u:'L/min',has:S=>(S.sac||[]).some(v=>v!=null),lines:S=>[{v:S.sac,c:'#2ec4d6'}]},
  {k:'vs',lab:'Vitesse verticale',u:'m/min, + = remontée',has:S=>(S.vs||[]).length>1,lines:S=>[{v:S.vs,c:'#2ec4d6'}],sym:1,ref:[10,0]},
  {k:'ndl',lab:'NDL / TTS',u:'min',has:S=>S.ndl.some(v=>v!=null)||S.tts.some(v=>v),lines:S=>[{v:S.ndl.map((v,i)=>S.deco[i]||v==null?null:Math.min(v,99*60)/60),c:'#2ec4d6',name:'NDL'},{v:S.tts.map((v,i)=>v?v/60:null),c:'#f0b54a',name:'TTS'}]},
- {k:'stopt',lab:'Temps de palier',u:'min',has:S=>S.stopt.some((v,i)=>v&&S.deco[i]),lines:S=>[{v:S.stopt.map((v,i)=>S.deco[i]&&v!=null?v/60:null),c:'#f0b54a'}]}
+ {k:'stopt',lab:'Paliers restants (total)',u:'min',has:S=>(S.dtot||[]).some(v=>v),lines:S=>[{v:S.dtot.map(v=>v!=null?v/60:null),c:'#f0b54a'}]}
 ];
 const pfSel=load('scylio-pf-v3',{on:[]});// par défaut : profondeur seule
 let pfS=null,pfD=null,pfIdx=null;
@@ -1641,7 +1643,7 @@ function pfMark(i){
  const on=k=>pfSel.on.includes(k)&&PF_SER.some(s=>s.k===k&&s.has(S));
  const ndl=S.deco[i]?'en déco':S.ndl[i]!=null?Math.min(99,Math.round(S.ndl[i]/60))+"'":null;
  const pal=S.deco[i]&&(S.stop[i]||S.stopt[i])?`${S.stop[i]?fr(S.stop[i])+' m':''}${S.stop[i]&&S.stopt[i]?' · ':''}${S.stopt[i]?Math.round(S.stopt[i]/60)+"'":''}`:null;
- $('pf-tip').innerHTML=`<p>${Math.floor(t/60)}'${String(t%60).padStart(2,'0')}"</p>${row('Profondeur',fr(S.d[i],1)+' m')}${on('temp')?row('Température',S.temp[i]!=null?fr(S.temp[i],1)+' °C':null):''}${on('sac')?row('SAC',S.sac&&S.sac[i]!=null?fr(S.sac[i],1)+' L/min':null):''}${on('vs')?row('Vitesse',S.vs&&S.vs[i]!=null?(S.vs[i]>0.5?'↑ ':S.vs[i]<-0.5?'↓ ':'')+fr(Math.abs(S.vs[i]),1)+' m/min':null):''}${on('ndl')?row('NDL',ndl)+row('TTS',S.tts[i]?Math.round(S.tts[i]/60)+"'":null):''}${on('stopt')?row('Palier',pal):''}`;
+ $('pf-tip').innerHTML=`<p>${Math.floor(t/60)}'${String(t%60).padStart(2,'0')}"</p>${row('Profondeur',fr(S.d[i],1)+' m')}${on('temp')?row('Température',S.temp[i]!=null?fr(S.temp[i],1)+' °C':null):''}${on('sac')?row('SAC',S.sac&&S.sac[i]!=null?fr(S.sac[i],1)+' L/min':null):''}${on('vs')?row('Vitesse',S.vs&&S.vs[i]!=null?(S.vs[i]>0.5?'↑ ':S.vs[i]<-0.5?'↓ ':'')+fr(Math.abs(S.vs[i]),1)+' m/min':null):''}${on('ndl')?row('NDL',ndl)+row('TTS',S.tts[i]?Math.round(S.tts[i]/60)+"'":null):''}${on('stopt')?row('Palier',pal)+row('Paliers restants',S.dtot&&S.dtot[i]?Math.round(S.dtot[i]/60)+"'":null):''}`;
  const tip=$('pf-tip');tip.hidden=false;
  const right=x>G.W/2;tip.style.left=right?'':(x+14)+'px';tip.style.right=right?(G.W-x+14)+'px':'';
 }
