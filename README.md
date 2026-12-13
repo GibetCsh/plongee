@@ -23,8 +23,8 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
     calcul de SAC en un geste.
   - **Graphique plein écran**, en paysage (tourné automatiquement si le téléphone est tenu droit) : profil avec plafond
     de déco et changements de gaz ; courbes au choix, chacune dans sa bande sous le profil (température, SAC
-    instantanée, vitesse verticale, NDL / TTS, temps de palier) ; toucher ou glisser affiche les valeurs instantanées
-    à ce moment de la plongée (dont pression, gaz, PPO2 et CNS).
+    instantanée, vitesse verticale, NDL / TTS, temps de palier), aucune par défaut ; toucher ou glisser affiche la
+    profondeur et les infos choisies à ce moment de la plongée.
 - **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
 
 Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage) ; l'appli marche hors ligne une
