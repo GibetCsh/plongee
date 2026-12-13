@@ -7,6 +7,7 @@ Règle de numérotation (depuis la 2.0.0) :
 - **X.0.0 (majeure)** : refonte qui change la façon d'utiliser l'appli ou ses données enregistrées.
 Pas un numéro par PR : on change `VERSION` et on ajoute une ligne ici seulement quand une de ces règles s'applique.
 
+- **2.0.4** (13/12/2026) : temps fond max corrigé : le minimum gas doit rester dans le bloc fond jusqu'au bout de la remontée et des paliers faits au gaz fond (avant : seulement en quittant le fond). Alerte si les paliers entament le minimum gas.
 - **2.0.3** (13/12/2026) : facteur minimum gas × 2 par défaut (au lieu de × 1,5), y compris pour un réglage resté à l'ancien défaut.
 - **2.0.2** (12/12/2026) : à côté de la turn pressure, le moment où elle est atteinte selon la conso fond (ex. « 120 bar / 10' », temps depuis le début de la plongée).
 - **2.0.1** (12/12/2026) : la turn pressure est une pression de demi-tour : plus d'alerte quand la pression en quittant le fond est sous la turn pressure (seul le minimum gas déclenche l'alerte).
