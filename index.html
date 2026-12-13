@@ -353,7 +353,7 @@ td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.0.2'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.0.3'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -629,12 +629,14 @@ function planDive(o){
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v3'; // v3 : nouveaux réglages par défaut (air, sans gaz de déco, blocs à 200 bar, facteur MG 1,5)
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5',
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'2',
  dg:[{on:false,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 ps.open=ps.open||{plongee:true};
 ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
 const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','asc','ascs','surf','tank','pres','sacb','sacd','wf','strat','safe','mgf'];
-for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'1.5'}[k];
+for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',strat:'tout',safe:'0',mgf:'2'}[k];
+// 2.0.3 : facteur minimum gas × 2 par défaut ; un réglage enregistré à l'ancien défaut (× 1,5) passe à × 2 une seule fois
+if(ps.mgfv!==2){if(ps.mgf==='1.5')ps.mgf='2';ps.mgfv=2}
 const dgBox=$('decogases');
 dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
@@ -819,7 +821,7 @@ function gasTable(r,v,bottom,deco,warns,opts){
  // minimum gas : remontée sans paliers, de la profondeur max au 1er changement de gaz (ou à la surface), indépendante du temps fond
  const swD=Math.max(0,...deco.map(g=>g.sw).filter(x=>x<v.depth));
  const ascB=(v.depth-swD)/v.asc*(P(v.depth)+P(swD))/2;
- const mgf=v.mgf||1.5,mg=2*v.sacb*mgf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
+ const mgf=v.mgf||2,mg=2*v.sacb*mgf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
  const atTurn=bottom.pres-fond/bottom.vol;
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
@@ -860,7 +862,7 @@ function renderHyp(v){
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × facteur d'effort pendant la descente et le fond, SAC déco pendant la remontée.`,
-  `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||1.5,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
+  `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||2,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur / 10), sauf profondeur saisie. Le changement est instantané.`,
