@@ -12,3 +12,5 @@ Reconstruction :
     #   import LightningFS from '@isomorphic-git/lightning-fs';
     #   globalThis.ScylioGit = {git, http, LightningFS};
     npx esbuild entry.js --bundle --minify --format=iife --target=safari15 --legal-comments=eof --outfile=scylio-git.min.js
+
+`leaflet/` : Leaflet 1.9.4 (BSD-2-Clause), carte du carnet, chargée à la demande. Fonds de carte © OpenStreetMap.

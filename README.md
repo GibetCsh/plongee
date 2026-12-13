@@ -8,7 +8,7 @@ Outils du menu d'accueil :
 - **Planificateur déco** Bühlmann ZH-L16C avec gradient factors, nitrox ou trimix, jusqu'à deux gaz de déco. Aide à la planification seulement : ne remplace ni un ordinateur ni une formation.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.
 - **Calculateur de SAC** : consommation en surface à partir des pressions, du bloc, du temps et de la profondeur moyenne.
-- **Carnet de plongée** : chacun relie son propre cloud Subsurface (e-mail + mot de passe, gardés sur le téléphone) et consulte ses plongées en lecture seule (liste, profil, détails, SAC d'une plongée).
+- **Carnet de plongée** : chacun relie son propre cloud Subsurface (e-mail + mot de passe, gardés sur le téléphone) et consulte ses plongées en lecture seule : liste filtrable, carte, stats, fiche détaillée avec profil.
 
 Voir `verification/` pour la comparaison du moteur avec d'autres planificateurs.
 
