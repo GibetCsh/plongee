@@ -27,8 +27,8 @@ fois chargée (sauf synchro du carnet et fonds de carte).
 
 ## Carnet Subsurface : fonctionnement
 
-- Le carnet du cloud Subsurface est un dépôt git (`https://cloud.subsurface-divelog.org/git/<e-mail>`, branche =
-  e-mail). Scylio le clone dans le navigateur avec isomorphic-git (`lib/scylio-git.min.js`) et lit le format
+- Le carnet du cloud Subsurface est un dépôt git (`https://ssrf-cloud-eu.subsurface-divelog.org/git/<e-mail>`,
+  branche = e-mail en minuscules ; serveurs de secours e2, us, u2, comme l'appli Subsurface). Scylio le clone dans le navigateur avec isomorphic-git (`lib/scylio-git.min.js`) et lit le format
   Subsurface en JavaScript (fonction `ssDives` d'`index.html`).
 - Le cloud Subsurface n'autorise pas les appels directs depuis une page web (CORS) : les requêtes passent par un relais
   Cloudflare Worker (`relais/worker.js`), en lecture seule, limité aux hôtes Subsurface et à l'origine
@@ -38,6 +38,16 @@ fois chargée (sauf synchro du carnet et fonds de carte).
   à l'ouverture si la dernière date de plus de 6 h, ou bouton « Mettre à jour ».
 - SAC d'une plongée : gaz consommé dans les blocs dont Subsurface connaît volume et pressions, divisé par durée ×
   (1 + profondeur moyenne / 10). Paliers : d'après le passage en déco enregistré par l'ordinateur.
+
+## Dépannage du carnet
+
+- « Le cloud Subsurface refuse cet e-mail ou ce mot de passe (401) » : les identifiants sont faux. Les vérifier dans
+  Subsurface (Préférences > Cloud) ; l'e-mail est toujours utilisé en minuscules.
+- « Le compte existe mais le cloud ne contient encore aucune plongée » : enregistrer le carnet dans le cloud depuis
+  Subsurface, puis réessayer.
+- « Le relais a refusé la requête (403…) » : l'adresse du relais ou son code est en cause (voir `relais/README.md`).
+- Journaux du relais : tableau de bord Cloudflare > Workers & Pages > `scylio-relais` > **Logs** (activer, puis suivre
+  en direct). Chaque requête y apparaît avec son code de réponse ; le mot de passe n'y figure pas.
 
 ## Organisation du dépôt
 

@@ -438,7 +438,7 @@ table.rec td:first-child{color:var(--mute);padding-right:10px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.1.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.1.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1060,7 +1060,10 @@ sac();
 // Cloudflare (relais/worker.js), car le cloud Subsurface n'autorise pas les appels directs depuis une page web.
 const RELAIS='https://scylio-relais.jb-correge.workers.dev';// adresse du relais Cloudflare par défaut (modifiable dans l'écran de connexion)
 const CNV=3;// version du format lu : une synchro est relancée si le carnet enregistré est plus ancien
-const CKEY='scylio-carnet-v2',CLOUD='https://cloud.subsurface-divelog.org/git/';
+const CKEY='scylio-carnet-v2';
+// serveurs git du cloud Subsurface (core/git-access.h). cloud.subsurface-divelog.org n'est que le nom affiché :
+// l'appli Subsurface parle directement à ces serveurs. On garde le dernier qui a répondu.
+const CLOUDS=['eu','e2','us','u2'].map(h=>`https://ssrf-cloud-${h}.subsurface-divelog.org/git/`);
 try{localStorage.removeItem('scylio-carnet-v1')}catch(e){}
 let cn=null;try{cn=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
 let cnDives=[],cnCur=null,cnBusy=false;
@@ -1077,11 +1080,35 @@ let libs=null;
 // lib/scylio-git.min.js : isomorphic-git 1.45.11 + lightning-fs 4.10.5 + buffer 6.0.3 (voir lib/README.md), chargé à la demande
 const loadLibs=()=>libs||(libs=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/scylio-git.min.js';s.onload=()=>ok(window.ScylioGit);s.onerror=()=>{libs=null;ko(new Error('libs'))};document.head.appendChild(s)}));
 async function cnPull(c,progress){
- const L=await loadLibs();
- const fs=new L.LightningFS('scylio-carnet',{wipe:true}),dir='/carnet',g=L.git;
- await g.clone({fs,http:L.http,dir,url:CLOUD+c.email,ref:c.email,singleBranch:true,depth:1,noCheckout:true,
-  corsProxy:c.relais.replace(/\/+$/,''),onAuth:()=>({username:c.email,password:c.pw}),onAuthFailure:()=>({cancel:true}),
-  onProgress:p=>progress&&progress(p)});
+ const L=await loadLibs(),g=L.git,fs=new L.LightningFS('scylio-carnet',{wipe:true});let dir;
+ const email=ssEmail(c.email),corsProxy=c.relais.replace(/\/+$/,'');
+ // authentification envoyée d'emblée (sans attendre un 401), comme Subsurface : identifiant = e-mail
+ const basic='Basic '+btoa(String.fromCharCode(...new TextEncoder().encode(email+':'+c.pw)));
+ const auth={headers:{Authorization:basic},onAuth:()=>({username:email,password:c.pw}),onAuthFailure:()=>({cancel:true})};
+ const order=[c.host,...CLOUDS.filter(h=>h!==c.host)].filter(Boolean);
+ let ok=null,last=null;
+ for(const [i,host] of order.entries()){
+  try{
+   dir='/carnet'+i;// un dossier neuf par serveur essayé
+   await g.clone({fs,http:L.http,dir,url:host+email,ref:email,singleBranch:true,depth:1,noCheckout:true,corsProxy,...auth,
+    onProgress:p=>progress&&progress(p)});
+   ok=host;break;
+  }catch(e){
+   last=e;const st=e&&e.data&&e.data.statusCode;
+   if(e&&e.code==='UserCanceledError'||st===401||(st===403&&/Origine|Destination/.test(String(e.data.response||''))))throw e;
+  }
+ }
+ if(!ok){
+  // diagnostic : quelles branches le serveur connaît-il pour ce compte ?
+  let heads=null;
+  try{const info=await g.getRemoteInfo({http:L.http,url:CLOUDS[0]+email,corsProxy,...auth});heads=Object.keys((info.refs&&info.refs.heads)||{})}catch(e){}
+  if(heads){
+   const err=new Error(heads.length?`Le compte existe mais la branche « ${email} » est absente (branches trouvées : ${heads.slice(0,3).join(', ')}).`:"Le compte existe mais le cloud ne contient encore aucune plongée. Dans Subsurface, enregistre ton carnet dans le cloud, puis réessaie.");
+   err.scylio=true;throw err;
+  }
+  throw last;
+ }
+ c.host=ok;
  const oid=await g.resolveRef({fs,dir,ref:'HEAD'});
  const files={};
  async function walk(tree,path,depth){
@@ -1101,11 +1128,17 @@ async function cnPull(c,progress){
  for(const p of keys){const {blob}=await g.readBlob({fs,dir,oid:files[p]});text[p]=td.decode(blob);if(progress&&++k%50===0)progress({phase:'Lecture',loaded:k,total:keys.length})}
  return {v:CNV,source:oid,dives:ssDives(text)};
 }
+// même nettoyage que Subsurface (qthelper.cpp sanitize_email, e-mail en minuscules)
+const ssEmail=e=>String(e).trim().toLowerCase().replace(/[^a-z0-9@._+-]/g,'');
 function cnErr(e){
+ if(e&&e.scylio)return e.message;
+ const st=e&&e.data&&e.data.statusCode,body=String(e&&e.data&&e.data.response||'').slice(0,80);
+ if(e&&e.code==='UserCanceledError'||st===401)return 'Le cloud Subsurface refuse cet e-mail ou ce mot de passe (401). Vérifie-les dans Subsurface (Préférences > Cloud).';
+ if(st===403&&/Origine|Destination|Lecture seule|Méthode/.test(body))return `Le relais a refusé la requête (403 : ${body}).`;
+ if(st)return `Le cloud Subsurface a répondu ${st}${e.data.statusMessage?' '+e.data.statusMessage:''}${body?' : '+body:''}.`;
  const m=String(e&&(e.code||e.message)||e);
  if(e&&e.message==='libs')return "Impossible de charger le module de synchro (connexion ?).";
- if(/401|403|HttpError.*40[13]|UserCanceled/i.test(m+' '+(e.data&&e.data.statusCode)))return 'E-mail ou mot de passe Subsurface refusé.';
- if(/NotFound|404/i.test(m))return "Aucun carnet trouvé sur ce compte Subsurface.";
+ if(/NotFound|404/i.test(m))return `Aucun carnet trouvé sur ce compte Subsurface (${m}).`;
  if(!navigator.onLine)return 'Pas de connexion internet : carnet enregistré affiché.';
  return 'La synchro a échoué ('+m+'). Vérifie l\'adresse du relais.';
 }
@@ -1121,7 +1154,7 @@ async function cnSync(manual){
 }
 $('cn-form').onsubmit=async e=>{
  e.preventDefault();
- const c={email:$('cn-email').value.trim(),pw:$('cn-pw').value,relais:$('cn-relais').value.trim()};
+ const c={email:ssEmail($('cn-email').value),pw:$('cn-pw').value,relais:$('cn-relais').value.trim()};
  if(!c.email||!c.pw)return cnMsg('Renseigne ton e-mail et ton mot de passe Subsurface.');
  if(!/^(https:\/\/|http:\/\/localhost)/.test(c.relais))return cnMsg("Renseigne l'adresse du relais (https://…) dans « Options ».");
  cnMsg('');const b=$('cn-open');b.disabled=true;b.textContent='Connexion…';
