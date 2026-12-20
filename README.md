@@ -6,7 +6,8 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
 
 ## Outils du menu d'accueil
 
-- **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut), nitrox ou trimix, jusqu'à deux gaz
+- **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
+  librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
   de déco, gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.

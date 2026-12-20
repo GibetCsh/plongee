@@ -347,7 +347,7 @@ body.pf-on{overflow:hidden}
 <details class="card fold" data-k="gf"><summary><b>Gradient factors</b><span class="sum" id="s-gf"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-gfl">GF bas</label><div class="unit"><input id="p-gfl" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="p-gfh">GF haut</label><div class="unit"><input id="p-gfh" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
-</div><div class="chips" data-for="gf"><button data-g="60/80">60/80</button><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button></div></div></details>
+</div><p class="hint" style="margin:10px 0 0">Saisis n'importe quel couple (10 à 100 %, bas ≤ haut) ou choisis un couple courant :</p><div class="chips pick" data-for="gf" id="gf-chips"><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button><button data-g="perso">Autre…</button></div></div></details>
 
 <details class="card fold" data-k="conso"><summary><b>Consommation</b><span class="sum" id="s-conso"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-sacb">SAC fond</label><div class="unit"><input id="p-sacb" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
@@ -475,7 +475,7 @@ body.pf-on{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.2.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.2.2'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -791,6 +791,7 @@ function sums(v,deco){
  t('fond',`${gn(v.o2,v.he)} · ${TL[v.tank]||''} · ${isNaN(v.pres)?'—':fr(v.pres)} bar`);
  ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);t('g'+i,!g.on?'non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'à compléter')});
  t('gf',`${isNaN(v.gfl)?'—':v.gfl}/${isNaN(v.gfh)?'—':v.gfh}`);
+ {const cur=`${v.gfl}/${v.gfh}`,bs=[...$('gf-chips').children],hit=bs.some(b=>b.dataset.g===cur);for(const b of bs)b.setAttribute('aria-pressed',b.dataset.g===cur||(!hit&&b.dataset.g==='perso'))}
  t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} / ×${fr(v.wfd||1,(v.wfd||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout'}`);
  t('reglages',`${v.safe?`sécu ${v.safe} min · `:''}palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
 }
@@ -1025,6 +1026,7 @@ pv.addEventListener('click',e=>{
  if(b.dataset.m){const[o,h]=b.dataset.m.split('/');
   if(f==='b'){$('p-o2').value=o;$('p-he').value=h}
   else{$(f+'-o2').value=o;$(f+'-he').value=h;$(f+'-sw').value=''}}
+ if(b.dataset.g==='perso'){$('p-gfl').focus();$('p-gfl').select();return}
  if(b.dataset.g){const[l,h]=b.dataset.g.split('/');$('p-gfl').value=l;$('p-gfh').value=h}
  plan();
 });
