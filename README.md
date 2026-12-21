@@ -6,7 +6,8 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
 
 ## Outils du menu d'accueil
 
-- **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut), nitrox ou trimix, jusqu'à deux gaz
+- **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
+  librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
   de déco, gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.
@@ -25,10 +26,19 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
     de déco et changements de gaz ; courbes au choix, chacune dans sa bande sous le profil (température, SAC
     instantanée, vitesse verticale, NDL / TTS, paliers restants au total), aucune par défaut ; toucher ou glisser affiche la
     profondeur et les infos choisies à ce moment de la plongée.
+- **Organisation de plongée** : prévisions sur 7 jours pour un lieu au choix : port (recherche par nom), point au
+  large (touché sur la carte), site du carnet (ceux qui ont des coordonnées) ou lieu récent.
+  - Hauteur des vagues par modèle, au choix : ECMWF WAM, GFS Wave (NOAA), Météo-France MFWAM, DWD EWAM et GWAM.
+  - Vent moyen et rafales par modèle : ECMWF IFS, GFS, Météo-France (Arome/Arpege), ICON (DWD).
+  - Marée : hauteur d'eau prévue (modèle global, approchée près des côtes) et heures des pleines et basses mers,
+    avec lien vers les horaires officiels du SHOM (maree.shom.fr, pas d'API gratuite).
+  - Tableau toutes les 3 heures : vagues, houle, vent, air, pluie, température de l'eau.
+  - Source : API Open-Meteo (marine, forecast, geocoding), gratuite pour un usage non commercial, sans clé, données
+    CC BY 4.0. Lieu, lieux récents et modèles choisis restent sur le téléphone (`scylio-sortie-v1`).
 - **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
 
 Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage) ; l'appli marche hors ligne une
-fois chargée (sauf synchro du carnet et fonds de carte).
+fois chargée (sauf synchro du carnet, fonds de carte et prévisions).
 
 ## Carnet Subsurface : fonctionnement
 
