@@ -127,6 +127,11 @@ li.ei{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 6px}
 .sw input:checked::after{transform:translateX(20px)}
 .sw input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .fb .sw+div .grid{margin-top:10px}
+.lvl{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 38px;gap:8px;align-items:center;margin-top:10px}
+.lvl>b{font:700 20px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);text-align:center}
+.lvh{font-size:14px;color:var(--mute);margin:6px 0 -6px}
+.lvi{margin:4px 0 0 28px}
+#p-levels .addi{padding:0;margin-top:6px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif}
@@ -369,10 +374,15 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <div class="warnbox"><b>Outil d'aide à la planification uniquement.</b> Il ne remplace ni un ordinateur de plongée, ni une formation à la plongée en décompression, ni une table validée. Vérifiez chaque plan avec un autre outil et plongez dans les limites de votre formation.</div>
 
 <h2>Paramètres</h2>
-<details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><div class="grid">
+<details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><label class="sw"><span>Multi niveaux</span><input type="checkbox" id="p-multi"></label>
+<div id="p-simple"><div class="grid">
 <div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 <div class="f"><label for="p-time">Temps fond</label><div class="unit"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
-</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p>
+</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div>
+<div id="p-levels" hidden><div class="lvl lvh" aria-hidden="true"><span></span><span>Profondeur</span><span>Durée</span><span></span></div>
+<div id="lv-rows"></div>
+<button type="button" class="addi" id="lv-add">+ Ajouter un niveau</button>
+<p class="hint">Niveau 1 : durée depuis l'immersion, descente incluse. Niveaux suivants : temps passé au niveau, le trajet est calculé et ajouté. Tous les niveaux se font au mélange fond.</p></div>
 <p class="tmax" id="p-tmax"></p></div></details>
 
 <details class="card fold" data-k="fond"><summary><b>Mélange fond</b><span class="sum" id="s-fond"></span></summary><div class="fb"><div class="grid">
@@ -544,9 +554,10 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.3.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.4.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
+const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const load=(k,def)=>{try{const s=JSON.parse(localStorage.getItem(k));if(s&&typeof s==='object')return Object.assign(def,s)}catch(e){}return def};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -768,29 +779,50 @@ function planDive(o){
  let T=[n2,he],rt=0,gas=o.bottom;
  const segs=[]; // segments réels : gaz, prof. début, prof. fin, durée, phase
  const seg=(g,d0,d1,t,ph)=>{const l=segs[segs.length-1];if(l&&l.g===g&&l.d0===d0&&l.d1===d0&&d0===d1&&l.ph===ph)l.t+=t;else segs.push({g,d0,d1,t,ph})};
+ // niveaux : un seul (o.depth, o.time) ou plusieurs (o.levels), tous au gaz fond.
+ // Durée du 1er niveau : descente incluse. Durée des suivants : temps passé au niveau, trajet en plus.
+ const L=o.levels||[{depth:o.depth,time:o.time}],levels=[];
+ // remontée directe en surface possible (GF haut), au gaz fond (prudent)
+ const direct=(T,d)=>ceil(load(T,d,0,d/o.asc,gas),o.gfHi)<=o.surf+EPS;
  // descente
- const td=o.depth/o.desc;
- if(td>=o.time) return {error:'Le temps fond doit être supérieur au temps de descente ('+td.toFixed(1)+' min).'};
- T=load(T,0,o.depth,td,gas);rt+=td;seg(gas,0,o.depth,td,'fond');
- T=load(T,o.depth,o.depth,o.time-td,gas);rt=o.time;seg(gas,o.depth,o.depth,o.time-td,'fond');
+ let D=L[0].depth;
+ const td=D/o.desc;
+ if(td>=L[0].time) return {error:(L.length>1?'Niveau 1 : la durée doit être supérieure':'Le temps fond doit être supérieur')+' au temps de descente ('+td.toFixed(1).replace('.',',')+' min).'};
+ T=load(T,0,D,td,gas);rt+=td;seg(gas,0,D,td,'fond');
+ T=load(T,D,D,L[0].time-td,gas);rt=L[0].time;seg(gas,D,D,L[0].time-td,'fond');
+ levels.push({depth:D,move:td,arr:td,dep:rt});
+ for(let i=1;i<L.length;i++){
+  const to=L[i].depth,tt=travel(D,to);
+  if(to<D&&!direct(T,D)){
+   // des paliers sont dus : remontée de 3 m en 3 m, seulement si le plafond GF bas permet la profondeur suivante
+   for(let x=D,X=T;x>to+EPS;){
+    const nx=Math.max(to,Math.ceil(x/3-EPS)*3-3);
+    if(ceil(X,o.gfLo)>P(nx)+EPS) return {error:'ceiling',level:i,depth:to,blocked:x};
+    X=load(X,x,nx,travel(x,nx),gas);x=nx;
+   }
+  }
+  if(tt>0){T=load(T,D,to,tt,gas);rt+=tt;seg(gas,D,to,tt,'fond')}
+  T=load(T,to,to,L[i].time,gas);seg(gas,to,to,L[i].time,'fond');
+  levels.push({depth:to,move:tt,arr:rt,dep:rt+L[i].time});
+  rt+=L[i].time;D=to;
+ }
+ const bt=rt; // début de la remontée finale, depuis D (dernier niveau)
  // sans palier ?
  {
-  // remontée directe (avec changements de gaz éventuels? non : gaz fond, prudent)
-  const t=o.depth/o.asc;
-  const T2=load(T,o.depth,0,t,gas);
-  if(ceil(T2,o.gfHi)<=o.surf+EPS){
+  const t=D/o.asc;
+  if(direct(T,D)){
    // palier de sécurité optionnel à 5 m (plongée sans palier obligatoire uniquement)
-   if(o.safety>0&&o.depth>5){
-    const t1=(o.depth-5)/o.asc,t2=5/ascS;
-    seg(gas,o.depth,5,t1,'remontee');seg(gas,5,5,o.safety,'deco');seg(gas,5,0,t2,'deco');
+   if(o.safety>0&&D>5){
+    const t1=(D-5)/o.asc,t2=5/ascS;
+    seg(gas,D,5,t1,'remontee');seg(gas,5,5,o.safety,'deco');seg(gas,5,0,t2,'deco');
     const tts=t1+o.safety+t2;
-    return {ndl:true,stops:[{depth:5,time:o.safety,gas,rt:o.time+t1+o.safety,safety:true}],segs,runtime:o.time+tts,tts,firstStop:0};
+    return {ndl:true,stops:[{depth:5,time:o.safety,gas,rt:bt+t1+o.safety,safety:true}],segs,levels,bt,runtime:bt+tts,tts,firstStop:0};
    }
-   seg(gas,o.depth,0,t,'remontee');return {ndl:true,stops:[],segs,runtime:o.time+t,tts:t,firstStop:0};
+   seg(gas,D,0,t,'remontee');return {ndl:true,stops:[],segs,levels,bt,runtime:bt+t,tts:t,firstStop:0};
   }
  }
  // remontée libre par paliers de 3 m jusqu'au premier palier (GF bas)
- let d=o.depth;
+ let d=D;
  const stops=[],switches=[];
  const lastStop=o.last6?6:3;
  while(true){
@@ -819,12 +851,12 @@ function planDive(o){
   const tt=travel(d,nd);
   T=load(T,d,nd,tt,gas);rt+=tt;seg(gas,d,nd,tt,'deco');d=nd;
  }
- return {ndl:false,stops,switches,segs,runtime:rt,tts:rt-o.time,firstStop:first};
+ return {ndl:false,stops,switches,segs,levels,bt,runtime:rt,tts:rt-bt,firstStop:first};
 }
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v3'; // v3 : nouveaux réglages par défaut (air, sans gaz de déco, blocs à 200 bar, facteur MG 1,5)
-const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',wfd:'1',strat:'tout',safe:'0',mgf:'2',
+const ps=load(PKEY,{depth:'45',time:'25',o2:'21',he:'0',gfl:'70',gfh:'85',last:'3',ppo2d:'1.6',ppo2b:'1.4',desc:'20',asc:'9',ascs:'3',surf:'1.013',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',wfd:'1',strat:'tout',safe:'0',mgf:'2',multi:false,lv:null,
  dg:[{on:false,o2:'50',he:'0',sw:''},{on:false,o2:'100',he:'0',sw:''}]});
 ps.open=ps.open||{plongee:true};
 ps.dg.forEach(g=>{g.tank=g.tank||'7';g.pres=g.pres||'200'});
@@ -832,6 +864,24 @@ const PF=['depth','time','o2','he','gfl','gfh','last','ppo2d','ppo2b','desc','as
 for(const k of PF)if(ps[k]===undefined)ps[k]={ascs:'3',tank:'17',pres:'200',sacb:'20',sacd:'15',wf:'1',wfd:'1',strat:'tout',safe:'0',mgf:'2'}[k];
 // 2.0.3 : facteur minimum gas × 2 par défaut ; un réglage enregistré à l'ancien défaut (× 1,5) passe à × 2 une seule fois
 if(ps.mgfv!==2){if(ps.mgf==='1.5')ps.mgf='2';ps.mgfv=2}
+// multi-niveaux : au 1er passage, le niveau 1 reprend la plongée simple et le niveau 2 est à remplir
+const LVMAX=8;
+const lvClean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').slice(0,LVMAX).map(x=>({d:typeof x.d==='string'?x.d:'',t:typeof x.t==='string'?x.t:''}));
+ps.multi=ps.multi===true;ps.lv=lvClean(ps.lv);
+function lvRender(){
+ $('p-simple').hidden=ps.multi;$('p-levels').hidden=!ps.multi;
+ $('lv-rows').innerHTML=ps.lv.map((l,i)=>`<div class="lvl"><b>${i+1}</b><div class="f unit"><input id="lv-${i}-d" inputmode="decimal" autocomplete="off" aria-label="Profondeur du niveau ${i+1}"><em>m</em></div><div class="f unit"><input id="lv-${i}-t" inputmode="decimal" autocomplete="off" aria-label="Durée du niveau ${i+1}"><em>min</em></div><button type="button" class="ib" data-lvdel="${i}" aria-label="Supprimer le niveau ${i+1}"${ps.lv.length<2?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hint lvi" id="lv-${i}-h"></p>`).join('');
+ ps.lv.forEach((l,i)=>{$(`lv-${i}-d`).value=l.d;$(`lv-${i}-t`).value=l.t});
+ $('lv-add').hidden=ps.lv.length>=LVMAX;
+}
+$('p-multi').checked=ps.multi;lvRender();
+$('p-multi').addEventListener('change',e=>{
+ ps.multi=e.target.checked;
+ if(ps.multi&&!ps.lv.length)ps.lv=[{d:$('p-depth').value,t:$('p-time').value},{d:'',t:''}];
+ lvRender();
+});
+$('lv-add').onclick=()=>{ps.lv.push({d:'',t:''});lvRender();plan();$(`lv-${ps.lv.length-1}-d`).focus()};
+$('lv-rows').onclick=e=>{const b=e.target.closest('[data-lvdel]');if(!b||ps.lv.length<2)return;ps.lv.splice(+b.dataset.lvdel,1);lvRender();plan()};
 const dgBox=$('decogases');
 dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
@@ -858,7 +908,7 @@ document.querySelectorAll('#v-planificateur details.fold').forEach(d=>{d.open=!!
 function sums(v,deco){
  const t=(id,x)=>{$('s-'+id).textContent=x};
  const gn=(o,h)=>isNaN(o)?'—':gasName({o2:o/100,he:(h||0)/100});
- t('plongee',`${isNaN(v.depth)?'—':fr(v.depth)} m · ${isNaN(v.time)?'—':fr(v.time)} min`);
+ t('plongee',v.multi?`${v.levels.map(l=>isNaN(l.depth)?'—':frD(l.depth)).join(' → ')} m`:`${isNaN(v.depth)?'—':fr(v.depth)} m · ${isNaN(v.time)?'—':fr(v.time)} min`);
  t('fond',`${gn(v.o2,v.he)} · ${TL[v.tank]||''} · ${isNaN(v.pres)?'—':fr(v.pres)} bar`);
  ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);t('g'+i,!g.on?'non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'à compléter')});
  t('gf',`${isNaN(v.gfl)?'—':v.gfl}/${isNaN(v.gfh)?'—':v.gfh}`);
@@ -869,13 +919,29 @@ function sums(v,deco){
 function plan(){
  for(const k of PF)ps[k]=$('p-'+k).value;
  ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;g.tank=$(`g${i}-tank`).value;g.pres=$(`g${i}-pres`).value;$(`g${i}-f`).hidden=!g.on});
+ if(ps.multi)ps.lv.forEach((l,i)=>{l.d=$(`lv-${i}-d`).value;l.t=$(`lv-${i}-t`).value;$(`lv-${i}-h`).textContent=''});
  store(PKEY,ps);
  const v={};for(const k of PF)v[k]=num(ps[k]);v.strat=ps.strat;
+ // multi-niveaux : v.depth = niveau le plus profond (PPO2, END, densité, minimum gas) ; un niveau entièrement vide est ignoré
+ v.multi=ps.multi;
+ v.levels=v.multi?ps.lv.map((l,i)=>({i,depth:num(l.d),time:num(l.t),empty:!l.d.trim()&&!l.t.trim()})).filter(l=>!l.empty):[{depth:v.depth,time:v.time}];
+ if(v.multi){v.depth=Math.max(...v.levels.map(l=>l.depth));v.time=v.levels.reduce((a,l)=>a+l.time,0)}
+ const last=v.levels[v.levels.length-1]||{depth:NaN,time:NaN};v.lastD=last.depth;v.lastT=last.time;
  const errs=[],warns=[],infos=[];
  document.querySelectorAll('#v-planificateur input.err').forEach(x=>x.classList.remove('err'));
  const bad=(id,msg)=>{$(id).classList.add('err');errs.push(msg)};
+ if(v.multi){
+  if(!v.levels.length)errs.push('Saisis au moins un niveau (profondeur et durée).');
+  ps.lv.forEach((l,i)=>{if(!v.levels.some(x=>x.i===i))$(`lv-${i}-h`).textContent='À compléter (ignoré pour l\'instant).'});
+  for(const l of v.levels){
+   if(!(l.depth>=1&&l.depth<=150))bad(`lv-${l.i}-d`,`Niveau ${l.i+1} : profondeur entre 1 et 150 m.`);
+   if(!(l.time>=1&&l.time<=300))bad(`lv-${l.i}-t`,`Niveau ${l.i+1} : durée entre 1 et 300 min.`);
+  }
+  if(v.time>300)errs.push('La durée totale des niveaux ne peut pas dépasser 300 min.');
+ }else{
  if(!(v.depth>0&&v.depth<=150))bad('p-depth','Profondeur entre 1 et 150 m.');
  if(!(v.time>0&&v.time<=300))bad('p-time','Temps fond entre 1 et 300 min.');
+ }
  if(!(v.o2>=5&&v.o2<=100))bad('p-o2','Oxygène du mélange fond entre 5 et 100 %.');
  if(!(v.he>=0&&v.o2+v.he<=100))bad('p-he','Oxygène + hélium ne peut pas dépasser 100 %.');
  if(!(v.gfl>=10&&v.gfl<=100))bad('p-gfl','GF bas entre 10 et 100 %.');
@@ -904,7 +970,8 @@ function plan(){
   const pp=o2/100*(1+sw/10); // convention MOD classique, cohérente avec le calcul auto
   h.textContent=`Changement à ${sw} m, PPO2 ${fr(pp,2)} bar.`+(isNaN(num(g.sw))?' Profondeur calculée automatiquement.':'');
   if(pp>v.ppo2d+0.005)warns.push(`${gasName({o2:o2/100,he:he/100})} : PPO2 de ${fr(pp,2)} bar au changement à ${sw} m, au-dessus de la PPO2 max déco.`);
-  if(sw>=v.depth)dwarn.push(`${gasName({o2:o2/100,he:he/100})} : profondeur de changement (${sw} m) au-delà de la profondeur max, ce gaz servira dès le début de la remontée.`);
+  if(v.multi&&sw>=v.lastD)dwarn.push(`${gasName({o2:o2/100,he:he/100})} : changement (${sw} m) au niveau du dernier niveau (${frD(v.lastD)} m) ou plus profond. Tous les niveaux sont calculés au mélange fond, ce gaz ne sert qu'à partir de la remontée finale.`);
+  else if(sw>=v.depth)dwarn.push(`${gasName({o2:o2/100,he:he/100})} : profondeur de changement (${sw} m) au-delà de la profondeur max, ce gaz servira dès le début de la remontée.`);
   const pr=num(g.pres);
   if(!(pr>=50&&pr<=300)){bad(`g${i}-pres`,`Gaz de déco ${i+1} : pression entre 50 et 300 bar.`);return}
   deco.push({o2:o2/100,he:he/100,sw,vol:num(g.tank),pres:pr,i});
@@ -924,18 +991,42 @@ function plan(){
  const dens=(v.surf+v.depth/10)*(bottom.o2*1.429+(1-bottom.o2-bottom.he)*1.251+bottom.he*0.1786);
  if(dens>6.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà de la limite de 6,2 g/L, ajoutez de l'hélium.`);
  else if(dens>5.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà des 5,2 g/L recommandés.`);
- const opts={surf:v.surf,barPerM:0.1,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,depth:v.depth,time:v.time,bottom,deco};
+ const opts={surf:v.surf,barPerM:0.1,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,bottom,deco,...(v.multi?{levels:v.levels}:{depth:v.depth,time:v.time})};
  const r=planDive(opts);
- if(r.error){out.innerHTML=`<ul class="msgs"><li class="e">${r.error}</li></ul>`;return}
+ // numéro affiché d'un niveau (les niveaux vides sont ignorés dans le calcul)
+ const lvN=k=>v.levels[k].i+1;
+ if(r.error==='ceiling'){
+  const n=lvN(r.level);$(`lv-${n-1}-d`).classList.add('err');
+  r.error=`Niveau ${n} (${frD(r.depth)} m) : au-dessus du plafond de déco à ce moment de la plongée. Un palier est obligatoire dès ${frD(r.blocked)} m (GF bas ${fr(v.gfl)} %). Choisis un niveau à ${frD(r.blocked)} m ou plus profond, ou supprime ce niveau : les paliers de la remontée sont calculés automatiquement.`;
+ }
+ if(r.error){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs"><li class="e">${r.error}</li></ul>`;return}
  if(!r.ndl)warns.push(...dwarn);
+ if(v.multi){
+  $('s-plongee').textContent+=` · ${Math.round(r.bt)} min`;
+  // trajet, horaires (depuis l'immersion) et pression restante au départ de chaque niveau
+  r.levels.forEach((l,k)=>{
+   const dir=k===0?'Descente':l.depth<r.levels[k-1].depth?'Remontée':'Descente';
+   const move=!l.move?'':`${dir} ${fr(l.move,1)} min${k?'':' (incluse)'} · `;
+   const left=bottom.pres-fondAt(r,v,l.dep)/bottom.vol;
+   $(`lv-${lvN(k)-1}-h`).textContent=`${move}de ${Math.round(l.arr)}' à ${Math.round(l.dep)}' · ${left<=0?'bloc vide avant la fin':`reste ${Math.round(left)} bar`}`;
+  });
+  const inv=v.levels.findIndex((l,k)=>k&&l.depth>v.levels[k-1].depth);
+  if(inv>0)warns.push(`Niveau ${lvN(inv)} plus profond que le précédent : le calcul en tient compte, mais il est conseillé de commencer par le niveau le plus profond.`);
+  // plongée sans palier à la fin, mais avec paliers si l'on remonte plus tôt
+  if(r.ndl)for(let k=0;k<v.levels.length-1;k++){
+   const x=planDive({...opts,levels:v.levels.slice(0,k+1)});
+   if(!x.error&&!x.ndl)warns.push(`Remontée directe depuis la fin du niveau ${lvN(k)} (${frD(v.levels[k].depth)} m) : ${x.stops.reduce((a,s)=>a+s.time,0)} min de paliers obligatoires. Les niveaux suivants servent de décompression, ne les écourte pas.`);
+  }
+ }
  const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`;
  let h='';
  infos.push(`PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m, densité ${fr(dens,1)} g/L.`);
  if(r.ndl){
   // limite sans palier : plus long temps fond sans palier obligatoire
   let ndl=0;const td=v.depth/v.desc;
-  for(let t=Math.floor(td)+1;t<=300;t++){const x=planDive({...opts,time:t});if(x.ndl)ndl=t;else break}
-  h+=`<div class="ok"><b>Pas de palier obligatoire</b>Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min). ${r.stops.length?`Palier de sécurité de ${r.stops[0].time} min à 5 m (sortie du palier à ${Math.round(r.stops[0].rt)}'), compté dans la remontée et la durée totale.`:'Pas de palier de sécurité prévu (à activer dans les réglages).'}</div>`;
+  if(v.multi){ndl=v.lastT;for(let t=Math.floor(ndl)+1;t<=300&&planDive(withLast(opts,t)).ndl;t++)ndl=t}
+  else for(let t=Math.floor(td)+1;t<=300;t++){const x=planDive({...opts,time:t});if(x.ndl)ndl=t;else break}
+  h+=`<div class="ok"><b>Pas de palier obligatoire</b>${v.multi?`Limite sans palier en prolongeant le dernier niveau (${frD(v.lastD)} m) : ${ndl>=300?'plus de 300':frD(ndl)} min à ce niveau (encore ${frD(ndl-v.lastT)} min).`:`Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min).`} ${r.stops.length?`Palier de sécurité de ${r.stops[0].time} min à 5 m (sortie du palier à ${Math.round(r.stops[0].rt)}'), compté dans la remontée et la durée totale.`:'Pas de palier de sécurité prévu (à activer dans les réglages).'}</div>`;
   h+=`<div class="kpis" style="margin-top:8px">${kp('Remontée',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}${kp('GF',`${v.gfl}/${v.gfh}`)}</div>`;
  }else{
   const stopT=r.stops.reduce((a,s)=>a+s.time,0);
@@ -994,6 +1085,18 @@ function gasUse(r,v,bottom){
  }
  return {use,fond};
 }
+// gaz fond consommé depuis l'immersion jusqu'à l'instant t (descente, niveaux et trajets entre niveaux)
+function fondAt(r,v,t){
+ let l=0,c=0;
+ for(const s of r.segs){
+  if(s.ph!=='fond'||c>=t-1e-9)break;
+  const dt=Math.min(s.t,t-c),d1=s.d0+(s.d1-s.d0)*dt/s.t;
+  l+=v.sacb*v.wf*(v.surf+(s.d0+d1)/20)*dt;c+=s.t;
+ }
+ return l;
+}
+// même plongée avec une autre durée du dernier niveau (ou un autre temps fond en plongée simple)
+const withLast=(o,t)=>o.levels?{...o,levels:o.levels.map((l,i)=>i===o.levels.length-1?{...l,time:t}:l)}:{...o,time:t};
 function gasTable(r,v,bottom,deco,warns,opts){
  const P=d=>v.surf+d/10;
  const use=new Map();let fond=0;
@@ -1031,31 +1134,35 @@ function gasTable(r,v,bottom,deco,warns,opts){
  // avec gaz de déco, seul le second compte (décollage au minimum gas), et chaque bloc de déco doit suffire à sa part
  let tmaxD='';
  {const pB=x=>bottom.pres-x/bottom.vol;
-  const run=t=>{const x=planDive({...opts,time:t});if(x.error)return null;const g=gasUse(x,v,bottom);return {x,fond:g.fond,all:g.use.get(bottom)||0,use:g.use}};
+  const run=t=>{const x=planDive(withLast(opts,t));if(x.error)return null;const g=gasUse(x,v,bottom);return {x,fond:g.fond,all:g.use.get(bottom)||0,use:g.use}};
   const okBase=u=>u&&[bottom,...deco].every(gs=>(u.use.get(gs)||0)<=gs.vol*gs.pres);
   const okLeave=t=>{const u=run(t);return okBase(u)&&pB(u.fond)>=mgBar};
   const okStops=t=>{const u=run(t);return okBase(u)&&pB(u.all)>=mgBar};
-  const search=ok=>{const td=v.depth/v.desc;let lo=Math.floor(td)+1,hi=300,tm=0;
+  const search=ok=>{
+   // multi-niveaux : prolonger un niveau peu profond peut réduire les paliers, la condition n'est pas monotone :
+   // on essaie chaque minute tant que le bloc fond tient le minimum gas en quittant le dernier niveau
+   if(v.multi){let tm=0;for(let t=v.levels.length>1?1:Math.floor(v.depth/v.desc)+1;t<=300;t++){const u=run(t);if(!u||pB(u.fond)<mgBar)break;if(ok(t))tm=t}return tm}
+   const td=v.depth/v.desc;let lo=Math.floor(td)+1,hi=300,tm=0;
    if(ok(lo)){tm=lo;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(ok(m)){lo=m;tm=m}else hi=m-1}}return tm};
   const fm=t=>t>=300?'300+':t;
   const det=(t,stops)=>{const u=run(t);if(!u)return '';const asc=u.all-u.fond;
-   return `<p><b>${stops?'En comptant les paliers':deco.length?'Décollage au minimum gas':'Sans compter les paliers'}</b> : ${fm(t)} min de temps fond${u.x.ndl?' (sans palier obligatoire)':`, ${u.x.stops.reduce((a,s)=>a+s.time,0)} min de paliers`}<br>
-Descente + fond : ${fr(Math.ceil(u.fond))} L = ${fr(Math.round(u.fond/bottom.vol))} bar → ${fr(Math.round(pB(u.fond)))} bar en quittant le fond${stops?'':` (≥ ${mgBar} bar de minimum gas)`}<br>
+   return `<p><b>${stops?'En comptant les paliers':deco.length?'Décollage au minimum gas':'Sans compter les paliers'}</b> : ${fm(t)} min ${v.multi?'au dernier niveau':'de temps fond'}${u.x.ndl?' (sans palier obligatoire)':`, ${u.x.stops.reduce((a,s)=>a+s.time,0)} min de paliers`}<br>
+${v.multi?'Descente, niveaux et trajets':'Descente + fond'} : ${fr(Math.ceil(u.fond))} L = ${fr(Math.round(u.fond/bottom.vol))} bar → ${fr(Math.round(pB(u.fond)))} bar en quittant le fond${stops?'':` (≥ ${mgBar} bar de minimum gas)`}<br>
 ${deco.length?`Remontée au gaz fond jusqu'au changement de gaz`:`Remontée + paliers`} : ${fr(Math.ceil(asc))} L = ${fr(Math.round(asc/bottom.vol))} bar → ${fr(Math.round(pB(u.all)))} bar ${deco.length?'au changement de gaz':'en surface'}${stops?` (≥ ${mgBar} bar de minimum gas)`:''}<br>
 Une minute de plus ne respecte plus la condition.</p>`};
-  const tL=search(okLeave);
+  const tL=search(okLeave),tmL=v.multi?`Durée max du dernier niveau (${frD(v.lastD)} m) selon le gaz`:'Temps fond max selon le gaz',tmN=v.multi?'Gaz insuffisant pour ces niveaux':'Gaz insuffisant pour cette profondeur';
   if(deco.length){
-   $('p-tmax').innerHTML=tL<=0?`Gaz insuffisant pour cette profondeur avec ces blocs.`:`Temps fond max selon le gaz : <b>${fm(tL)} min</b> <span>(décollage du fond au minimum gas de ${mgBar} bar ; chaque bloc de déco suffit pour les paliers)</span>`;
-   $('p-tmax').classList.toggle('over',v.time>tL);
-   if(tL>0)tmaxD=`<p><b>Temps fond max</b> : plus long temps fond (plan complet recalculé minute par minute, déco comprise) pour lequel le bloc fond contient encore le minimum gas en quittant le fond, et chaque bloc de déco couvre sa part de remontée et de paliers.</p>`+det(tL,false);
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`${tmL} : <b>${fm(tL)} min</b> <span>(décollage du fond au minimum gas de ${mgBar} bar ; chaque bloc de déco suffit pour les paliers)</span>`;
+   $('p-tmax').classList.toggle('over',v.lastT>tL);
+   if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, déco comprise) pour lequel le bloc fond contient encore le minimum gas en quittant le fond, et chaque bloc de déco couvre sa part de remontée et de paliers.</p>`+det(tL,false);
   }else{
    const tS=search(okStops);
-   $('p-tmax').innerHTML=tL<=0?`Gaz insuffisant pour cette profondeur avec ce bloc.`:`Temps fond max selon le gaz :<br><b>${fm(tS)} min</b> en comptant les paliers <span>(il reste le minimum gas de ${mgBar} bar en surface)</span><br><b>${fm(tL)} min</b> sans compter les paliers <span>(minimum gas de ${mgBar} bar en quittant le fond, les paliers l'entament)</span>`;
-   $('p-tmax').classList.toggle('over',v.time>tS);
-   if(tL>0)tmaxD=`<p><b>Temps fond max</b> : plus long temps fond (plan complet recalculé minute par minute, paliers compris) pour chaque condition, sans bloc de déco.</p>`+(tS>0?det(tS,true):'<p><b>En comptant les paliers</b> : impossible avec ce bloc.</p>')+det(tL,false);
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ce bloc.`:`${tmL} :<br><b>${fm(tS)} min</b> en comptant les paliers <span>(il reste le minimum gas de ${mgBar} bar en surface)</span><br><b>${fm(tL)} min</b> sans compter les paliers <span>(minimum gas de ${mgBar} bar en quittant le fond, les paliers l'entament)</span>`;
+   $('p-tmax').classList.toggle('over',v.lastT>tS);
+   if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, paliers compris) pour chaque condition, sans bloc de déco.</p>`+(tS>0?det(tS,true):'<p><b>En comptant les paliers</b> : impossible avec ce bloc.</p>')+det(tL,false);
   }}
  const tA=(v.depth-swD)/v.asc,pm=(P(v.depth)+P(swD))/2;
- $('p-mgf-d').innerHTML=`<p><b>Minimum gas de ce plan</b></p>
+ $('p-mgf-d').innerHTML=`<p><b>Minimum gas de ce plan</b>${v.multi?' (calculé au niveau le plus profond)':''}</p>
 <p>MG = 2 plongeurs × SAC fond × facteur × [ 1 min × P(fond) + temps de remontée × P moyenne ]</p>
 <p>P(fond) = ${fr(v.surf,3)} + ${fr(v.depth)} / 10 = ${fr(P(v.depth),2)} bar<br>
 Remontée de ${fr(v.depth)} m à ${swD?`${swD} m (changement pour ${gasName(deco.find(g=>g.sw===swD))})`:'la surface (pas de gaz de déco)'}, sans paliers, à ${fr(v.asc)} m/min : ${fr(tA,2)} min, P moyenne = (${fr(P(v.depth),2)} + ${fr(P(swD),2)}) / 2 = ${fr(pm,2)} bar</p>
@@ -1067,10 +1174,10 @@ ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = 
  if(frac<1){const need=(bottom.pres-turn)*bottom.vol;let acc=0,t=0;
   for(const s of r.segs){if(s.ph!=='fond')break;const rate=v.sacb*v.wf*(P(s.d0)+P(s.d1))/2;
    if(acc+rate*s.t>=need){tTurn=t+(need-acc)/rate;break}acc+=rate*s.t;t+=s.t}
-  if(tTurn===null)tTurn=t+(need-acc)/(v.sacb*v.wf*P(v.depth));
+  if(tTurn===null)tTurn=t+(need-acc)/(v.sacb*v.wf*P(v.lastD));
   tTurn=Math.floor(tTurn);
   k.push(`<div class="kpi"><small>Turn pressure</small><b class="tp">${turn}<i>bar</i><i class="tt">/ ${tTurn}'</i></b></div>`);}
- k.push(`<div class="kpi"><small>En quittant le fond</small><b class="${atTurn<mgBar?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
+ k.push(`<div class="kpi"><small>${v.multi?'Fin du dernier niveau':'En quittant le fond'}</small><b class="${atTurn<mgBar?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
  const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : pression de demi-tour, faire demi-tour au plus tard à ${turn} bar, atteinte vers ${tTurn} min après le début de la plongée avec ta conso fond (descente comprise, arrondi à la minute inférieure). Ce n'est pas un seuil de fin de plongée : la pression en quittant le fond n'est comparée qu'au minimum gas. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour l'aller.</p>`:'';
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="kpis" style="margin-top:8px;grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
@@ -1079,6 +1186,7 @@ function renderHyp(v){
  const H=[
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
+  ...(v.multi?[`Multi niveaux : durée du niveau 1 descente incluse ; pour les suivants, trajet ajouté au temps passé au niveau, à la vitesse de remontée (${fr(v.asc||0)} m/min) ou de descente (${fr(v.desc||0)} m/min). Tous les niveaux et trajets au mélange fond et à la SAC fond × effort fond. Une remontée vers un niveau situé au-dessus du plafond de déco (GF bas) est refusée. PPO2, END, densité et minimum gas calculés au niveau le plus profond. Paliers calculés sur la saturation de tout le profil.`]:[]),
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × effort fond pendant la descente et le fond, SAC déco × effort déco pendant la remontée et les paliers (× ${fr(v.wf||1,1)} et × ${fr(v.wfd||1,1)}).`,
   `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||2,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
@@ -1941,7 +2049,7 @@ function svRead(text){
  if(!d||d.app!=='scylio')throw new Error("Ce fichier n'est pas une sauvegarde de Scylio.");
  if(d.format!==1)throw new Error("Cette sauvegarde vient d'une version plus récente de Scylio.");
  const lists=svLists(d.lists);if(!lists)throw new Error('Cette sauvegarde ne contient aucune check list.');
- const out={[LKEY]:lists,[PKEY]:{...svPick(ps,d.deco),open:ps.open,dg:ps.dg.map((g,i)=>svPick(g,svArr(svObj(d.deco).dg)[i]))},
+ const out={[LKEY]:lists,[PKEY]:{...svPick(ps,d.deco),open:ps.open,multi:svObj(d.deco).multi===true,lv:Array.isArray(svObj(d.deco).lv)?lvClean(d.deco.lv):ps.lv,dg:ps.dg.map((g,i)=>svPick(g,svArr(svObj(d.deco).dg)[i]))},
   [DKEY]:svPick(ds,d.dalton),[SKEY]:svPick(ss,d.sac),[SOKEY]:svSortie(d.sortie),
   'scylio-pf-v3':{on:svArr(svObj(d.profil).on).filter(k=>/^\w+$/.test(k))}};
  const email=svStr(svObj(d.carnet).email);

@@ -47,29 +47,50 @@ function planDive(o){
  let T=[n2,he],rt=0,gas=o.bottom;
  const segs=[]; // segments réels : gaz, prof. début, prof. fin, durée, phase
  const seg=(g,d0,d1,t,ph)=>{const l=segs[segs.length-1];if(l&&l.g===g&&l.d0===d0&&l.d1===d0&&d0===d1&&l.ph===ph)l.t+=t;else segs.push({g,d0,d1,t,ph})};
+ // niveaux : un seul (o.depth, o.time) ou plusieurs (o.levels), tous au gaz fond.
+ // Durée du 1er niveau : descente incluse. Durée des suivants : temps passé au niveau, trajet en plus.
+ const L=o.levels||[{depth:o.depth,time:o.time}],levels=[];
+ // remontée directe en surface possible (GF haut), au gaz fond (prudent)
+ const direct=(T,d)=>ceil(load(T,d,0,d/o.asc,gas),o.gfHi)<=o.surf+EPS;
  // descente
- const td=o.depth/o.desc;
- if(td>=o.time) return {error:'Le temps fond doit être supérieur au temps de descente ('+td.toFixed(1)+' min).'};
- T=load(T,0,o.depth,td,gas);rt+=td;seg(gas,0,o.depth,td,'fond');
- T=load(T,o.depth,o.depth,o.time-td,gas);rt=o.time;seg(gas,o.depth,o.depth,o.time-td,'fond');
+ let D=L[0].depth;
+ const td=D/o.desc;
+ if(td>=L[0].time) return {error:(L.length>1?'Niveau 1 : la durée doit être supérieure':'Le temps fond doit être supérieur')+' au temps de descente ('+td.toFixed(1).replace('.',',')+' min).'};
+ T=load(T,0,D,td,gas);rt+=td;seg(gas,0,D,td,'fond');
+ T=load(T,D,D,L[0].time-td,gas);rt=L[0].time;seg(gas,D,D,L[0].time-td,'fond');
+ levels.push({depth:D,move:td,arr:td,dep:rt});
+ for(let i=1;i<L.length;i++){
+  const to=L[i].depth,tt=travel(D,to);
+  if(to<D&&!direct(T,D)){
+   // des paliers sont dus : remontée de 3 m en 3 m, seulement si le plafond GF bas permet la profondeur suivante
+   for(let x=D,X=T;x>to+EPS;){
+    const nx=Math.max(to,Math.ceil(x/3-EPS)*3-3);
+    if(ceil(X,o.gfLo)>P(nx)+EPS) return {error:'ceiling',level:i,depth:to,blocked:x};
+    X=load(X,x,nx,travel(x,nx),gas);x=nx;
+   }
+  }
+  if(tt>0){T=load(T,D,to,tt,gas);rt+=tt;seg(gas,D,to,tt,'fond')}
+  T=load(T,to,to,L[i].time,gas);seg(gas,to,to,L[i].time,'fond');
+  levels.push({depth:to,move:tt,arr:rt,dep:rt+L[i].time});
+  rt+=L[i].time;D=to;
+ }
+ const bt=rt; // début de la remontée finale, depuis D (dernier niveau)
  // sans palier ?
  {
-  // remontée directe (avec changements de gaz éventuels? non : gaz fond, prudent)
-  const t=o.depth/o.asc;
-  const T2=load(T,o.depth,0,t,gas);
-  if(ceil(T2,o.gfHi)<=o.surf+EPS){
+  const t=D/o.asc;
+  if(direct(T,D)){
    // palier de sécurité optionnel à 5 m (plongée sans palier obligatoire uniquement)
-   if(o.safety>0&&o.depth>5){
-    const t1=(o.depth-5)/o.asc,t2=5/ascS;
-    seg(gas,o.depth,5,t1,'remontee');seg(gas,5,5,o.safety,'deco');seg(gas,5,0,t2,'deco');
+   if(o.safety>0&&D>5){
+    const t1=(D-5)/o.asc,t2=5/ascS;
+    seg(gas,D,5,t1,'remontee');seg(gas,5,5,o.safety,'deco');seg(gas,5,0,t2,'deco');
     const tts=t1+o.safety+t2;
-    return {ndl:true,stops:[{depth:5,time:o.safety,gas,rt:o.time+t1+o.safety,safety:true}],segs,runtime:o.time+tts,tts,firstStop:0};
+    return {ndl:true,stops:[{depth:5,time:o.safety,gas,rt:bt+t1+o.safety,safety:true}],segs,levels,bt,runtime:bt+tts,tts,firstStop:0};
    }
-   seg(gas,o.depth,0,t,'remontee');return {ndl:true,stops:[],segs,runtime:o.time+t,tts:t,firstStop:0};
+   seg(gas,D,0,t,'remontee');return {ndl:true,stops:[],segs,levels,bt,runtime:bt+t,tts:t,firstStop:0};
   }
  }
  // remontée libre par paliers de 3 m jusqu'au premier palier (GF bas)
- let d=o.depth;
+ let d=D;
  const stops=[],switches=[];
  const lastStop=o.last6?6:3;
  while(true){
@@ -98,6 +119,6 @@ function planDive(o){
   const tt=travel(d,nd);
   T=load(T,d,nd,tt,gas);rt+=tt;seg(gas,d,nd,tt,'deco');d=nd;
  }
- return {ndl:false,stops,switches,segs,runtime:rt,tts:rt-o.time,firstStop:first};
+ return {ndl:false,stops,switches,segs,levels,bt,runtime:rt,tts:rt-bt,firstStop:first};
 }
 if(typeof module!=='undefined') module.exports={planDive,ZHL16C};

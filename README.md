@@ -8,8 +8,13 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
 
 - **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
-  de déco, gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
+  de déco, plongée simple ou multi-niveaux, gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
+  - **Multi niveaux** (interrupteur dans la section Plongée) : jusqu'à 8 niveaux (profondeur + durée). Durée du
+    niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
+    calculés sur tout le profil, au mélange fond jusqu'à la remontée finale. Un niveau au-dessus du plafond de déco (GF
+    bas) est refusé. Minimum gas, PPO2, END et densité au niveau le plus profond ; la durée max selon le gaz et la limite
+    sans palier portent sur le dernier niveau.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.
 - **Calculateur de SAC** : consommation en surface à partir des pressions, du bloc, du temps et de la profondeur
   moyenne ; le résultat peut alimenter le planificateur.
@@ -86,4 +91,4 @@ réglages du téléphone, mais garde un carnet déjà relié.
 | `icons/` | icônes iPhone et Android (`icon-maskable-512.png` : roussette réduite pour les masques ronds d'Android), favicon |
 | `lib/` | bibliothèques embarquées (isomorphic-git, Leaflet), licences et reconstruction dans `lib/README.md` |
 | `relais/` | relais Cloudflare du carnet et son guide de déploiement |
-| `verification/` | comparaison du moteur de déco avec DecoTengu et Subsurface |
+| `verification/` | comparaison du moteur de déco avec DecoTengu (plongée simple et multi-niveaux) et Subsurface |
