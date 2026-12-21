@@ -1,7 +1,7 @@
 # Scylio
 
 Boîte à outils de plongée, en français, pensée pour l'iPhone. Appli web : ouvrir https://gibetcsh.github.io/plongee/
-dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en bas de l'appli, historique dans
+dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome, menu ⋮ > « Ajouter à l'écran d'accueil »). Version affichée en bas de l'appli, historique dans
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Outils du menu d'accueil
@@ -40,6 +40,11 @@ dans Safari, puis Partager > « Sur l'écran d'accueil ». Version affichée en 
 Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage) ; l'appli marche hors ligne une
 fois chargée (sauf synchro du carnet, fonds de carte et prévisions).
 
+**Sauvegarde** (en bas de l'accueil) : exporte dans un fichier JSON les check lists (cases cochées comprises), les
+réglages des outils, les lieux et l'e-mail du carnet, et les réimporte. Le mot de passe Subsurface, les plongées et une
+adresse de relais personnalisée n'y sont pas : le carnet est à relier après un import. L'import remplace les listes et
+réglages du téléphone, mais garde un carnet déjà relié.
+
 ## Carnet Subsurface : fonctionnement
 
 - Le carnet du cloud Subsurface est un dépôt git (`https://ssrf-cloud-eu.subsurface-divelog.org/git/<e-mail>`,
@@ -77,7 +82,8 @@ fois chargée (sauf synchro du carnet, fonds de carte et prévisions).
 |---|---|
 | `index.html` | toute l'appli (HTML, CSS, JS), constante `VERSION` |
 | `CHANGELOG.md` | historique des versions et règle de numérotation |
-| `icons/` | icône iPhone, favicon |
+| `manifest.webmanifest` | nom, icônes et affichage de l'appli installée (Android) ; chemins relatifs, indépendants du nom du dépôt |
+| `icons/` | icônes iPhone et Android (`icon-maskable-512.png` : roussette réduite pour les masques ronds d'Android), favicon |
 | `lib/` | bibliothèques embarquées (isomorphic-git, Leaflet), licences et reconstruction dans `lib/README.md` |
 | `relais/` | relais Cloudflare du carnet et son guide de déploiement |
 | `verification/` | comparaison du moteur de déco avec DecoTengu et Subsurface |

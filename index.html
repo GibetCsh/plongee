@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scylio">
 <meta name="theme-color" content="#0a2530">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -342,6 +343,14 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Tes listes de matériel, à créer et organiser</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 </nav>
 <p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
+<details class="card fold" id="sv" style="margin-top:14px"><summary><b>Sauvegarde</b><span class="sum">exporter, importer</span></summary><div class="fb">
+<p class="hint">Un fichier avec tes check lists, les réglages des outils et tes lieux. Il contient aussi l'e-mail du carnet, mais ni le mot de passe ni les plongées : après un import, relie ton carnet et il se recharge.</p>
+<button class="btn ok" id="sv-out">Exporter mes données</button>
+<button class="btn" id="sv-in" style="width:100%;margin-top:10px">Importer une sauvegarde</button>
+<input type="file" id="sv-file" hidden aria-label="Fichier de sauvegarde">
+<div class="lask" id="sv-ask" hidden><p id="sv-what"></p><button class="btn" id="sv-no">Annuler</button><button class="btn go" id="sv-yes">Remplacer</button></div>
+<p class="hint" id="sv-msg" role="status" hidden></p>
+</div></details>
 </section>
 
 <section id="v-checklist" hidden>
@@ -535,7 +544,7 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.3.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.3.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1885,6 +1894,85 @@ function soChart(id,labels,ser,unit,dec,signed){
  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pick(e)});svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)});
 }
 addEventListener('resize',()=>{if(!$('v-sortie').hidden&&soData)soRender()});
+
+/* ---------- sauvegarde : export et import des listes et réglages ---------- */
+// Jamais dans le fichier : le mot de passe Subsurface, les plongées (relues dans le cloud) et l'adresse du relais
+// (une sauvegarde trafiquée pourrait sinon envoyer le mot de passe ailleurs).
+const svMsg=t=>{$('sv-msg').textContent=t;$('sv-msg').hidden=!t};
+const svData=()=>({app:'scylio',format:1,version:VERSION,date:new Date().toISOString(),
+ lists:ls,deco:ps,dalton:ds,sac:ss,sortie:so,profil:pfSel,carnet:{email:(cn&&cn.email)||''}});
+$('sv-out').onclick=async()=>{
+ svMsg('');
+ const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ const f=new File([JSON.stringify(svData(),null,1)],`scylio-sauvegarde-${day}.json`,{type:'application/json'});
+ // iPhone : feuille de partage (« Enregistrer dans Fichiers ») ; ailleurs, ou si le partage échoue : téléchargement
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f]});return svMsg('Sauvegarde exportée.')}catch(e){if(e.name==='AbortError')return}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ svMsg(`Fichier ${f.name} téléchargé.`);
+};
+// Lecture d'une sauvegarde : on ne garde que ce que l'appli connaît, avec le bon type
+const svObj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const svArr=x=>Array.isArray(x)?x:[];
+const svStr=x=>typeof x==='string'?x:'';
+function svPick(ref,src){const o={};src=svObj(src);for(const k in ref)o[k]=typeof ref[k]!=='object'&&typeof src[k]===typeof ref[k]?src[k]:ref[k];return o}
+function svLists(x){
+ x=svObj(x);const id=i=>/^[\w-]{1,40}$/.test(i)?i:uid(),checked={};
+ const lists=svArr(x.lists).map(svObj).map(l=>{
+  const n={id:id(l.id),name:svStr(l.name),groups:svArr(l.groups).map(svObj).map(g=>({id:id(g.id),name:svStr(g.name),note:svStr(g.note),
+   items:svArr(g.items).map(svObj).map(i=>({id:id(i.id),label:svStr(i.label)}))}))};
+  const c=svObj(svObj(x.checked)[l.id]);checked[n.id]={};
+  for(const g of n.groups)for(const i of g.items)if(c[i.id])checked[n.id][i.id]=1;
+  return n;
+ });
+ return lists.length?{lists,cur:lists.some(l=>l.id===x.cur)?x.cur:lists[0].id,checked}:null;
+}
+function svSortie(x){
+ x=svObj(x);
+ const pl=p=>{p=svObj(p);return Number.isFinite(p.lat)&&Number.isFinite(p.lon)?{name:svStr(p.name),lat:p.lat,lon:p.lon,kind:['large','carnet'].includes(p.kind)?p.kind:'port'}:null};
+ const md=(all,v,def)=>{const k=svArr(v).filter(m=>all.some(a=>a[0]===m));return k.length?k:def};
+ return {place:pl(x.place),recent:svArr(x.recent).map(pl).filter(Boolean).slice(0,8),mw:md(SO_W,x.mw,so.mw),ma:md(SO_A,x.ma,so.ma),
+  tab:['port','large','carnet','rec'].includes(x.tab)?x.tab:'port'};
+}
+function svRead(text){
+ let d;try{d=JSON.parse(text)}catch(e){d=null}
+ if(!d||d.app!=='scylio')throw new Error("Ce fichier n'est pas une sauvegarde de Scylio.");
+ if(d.format!==1)throw new Error("Cette sauvegarde vient d'une version plus récente de Scylio.");
+ const lists=svLists(d.lists);if(!lists)throw new Error('Cette sauvegarde ne contient aucune check list.');
+ const out={[LKEY]:lists,[PKEY]:{...svPick(ps,d.deco),open:ps.open,dg:ps.dg.map((g,i)=>svPick(g,svArr(svObj(d.deco).dg)[i]))},
+  [DKEY]:svPick(ds,d.dalton),[SKEY]:svPick(ss,d.sac),[SOKEY]:svSortie(d.sortie),
+  'scylio-pf-v3':{on:svArr(svObj(d.profil).on).filter(k=>/^\w+$/.test(k))}};
+ const email=svStr(svObj(d.carnet).email);
+ if(email&&!(cn&&cn.pw))out[CKEY]={email};// un carnet déjà relié sur ce téléphone est conservé
+ return {out,date:new Date(d.date),names:lists.lists.map(l=>l.name||'Sans nom')};
+}
+let svNext=null;
+$('sv-in').onclick=()=>{svMsg('');$('sv-file').click()};
+$('sv-file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ svNext=null;$('sv-ask').hidden=true;
+ try{
+  const r=svRead(await f.text());svNext=r.out;
+  $('sv-what').textContent=`Sauvegarde${isNaN(r.date)?'':' du '+r.date.toLocaleDateString('fr-FR')} : ${r.names.length} check list${r.names.length>1?'s':''} (${r.names.join(', ')}). Remplacer les listes et réglages de ce téléphone ?`;
+  $('sv-ask').hidden=false;
+ }catch(err){svMsg(err.message)}
+ e.target.value='';
+};
+$('sv-no').onclick=()=>{svNext=null;$('sv-ask').hidden=true};
+$('sv-yes').onclick=()=>{
+ const old={};
+ try{
+  for(const k in svNext){old[k]=localStorage.getItem(k);localStorage.setItem(k,JSON.stringify(svNext[k]))}
+  sessionStorage.setItem('scylio-import','1');
+ }catch(e){
+  for(const k in old)try{old[k]===null?localStorage.removeItem(k):localStorage.setItem(k,old[k])}catch(e){}
+  return svMsg("L'import a échoué, rien n'a été modifié.");
+ }
+ location.reload();
+};
+try{if(sessionStorage.getItem('scylio-import')){sessionStorage.removeItem('scylio-import');$('sv').open=true;svMsg('Sauvegarde importée. Si tu utilises le carnet, ouvre-le pour le relier.')}}catch(e){}
 
 route();
 }
