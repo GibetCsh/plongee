@@ -273,6 +273,38 @@ body.pf-on{overflow:hidden}
 .pf-tip div{display:flex;justify-content:space-between;gap:14px}.pf-tip span{color:var(--mute)}
 .ver{margin:40px 0 0;text-align:center;color:#557380;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.so-place{display:flex;align-items:center;gap:12px}
+.so-place>div{flex:1;min-width:0}.so-place b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-place .hint{display:block;margin:2px 0 0}
+.so-place .btn{min-height:44px;padding:0 14px;font-size:15px;flex:none}
+.so-list{list-style:none;margin:10px 0 0;padding:0}
+.so-res{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 16px Barlow,sans-serif}
+.so-res:active{background:var(--card2)}
+.so-res span{display:block;font-size:14px;color:var(--mute)}
+#so-map{height:52vh;min-height:300px}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.so-m button{display:inline-flex;align-items:center;opacity:.55}
+.so-m button[aria-pressed=true]{opacity:1;border-color:var(--acc)}
+.so-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:14px}
+.so-days button{flex:none;min-width:0;font-size:15px}
+.so-ch{position:relative;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0;touch-action:pan-y}
+.so-ch svg{display:block;user-select:none;-webkit-user-select:none}
+.so-ch text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
+.so-ch .gl{stroke:#1b333d}.so-ch .cx{stroke:#e8f7fa;stroke-opacity:.6}
+.so-ch .hint{margin:8px 14px}
+.so-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 12px 4px;font-size:14px;color:var(--ink)}
+.so-tip{position:absolute;top:8px;min-width:140px;padding:8px 10px;background:rgba(7,17,22,.94);border:1px solid var(--line);border-radius:10px;font-size:14px;pointer-events:none}
+.so-tip p{margin:0 0 4px;color:var(--mute)}
+.so-tip div{display:flex;justify-content:space-between;gap:12px}
+.so-tip small{color:var(--mute);font-weight:500}
+.so-tides{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tide{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:15px}
+.tide.pm b{color:var(--acc)}.tide.bm b{color:var(--mute)}
+.so-tw{overflow-x:auto}
+.so-t td small{color:var(--mute)}
+table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t th:first-child,table.so-t td:first-child{padding-left:10px}table.so-t th:last-child,table.so-t td:last-child{padding-right:10px}
+.hint a,.note a{color:var(--acc)}
+.arr{display:inline-block;font-style:normal;color:var(--acc)}
 </style>
 </head>
 <body class="home">
@@ -306,6 +338,7 @@ body.pf-on{overflow:hidden}
 <a class="tile" href="#dalton"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><div><b>Triangle de Dalton</b><span>MOD, best mix et PPO2 d'un mélange</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#sac"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="16" rx="4"/><path d="M10 6V3h4v3M12 11v4l2 2"/></svg><div><b>Calculateur de SAC</b><span>Ta consommation en surface à partir d'une plongée réelle</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#carnet"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6" opacity=".6"/></svg><div><b>Carnet de plongée</b><span>Ton carnet du cloud Subsurface, en lecture seule</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="tile" href="#sortie"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" opacity=".6"/><circle cx="16" cy="6" r="3"/></svg><div><b>Organisation de plongée</b><span>Météo, vagues et marées d'un port, du large ou d'un site</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 <a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Tes listes de matériel, à créer et organiser</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
 </nav>
 <p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
@@ -466,6 +499,33 @@ body.pf-on{overflow:hidden}
 </div>
 <p class="note" id="cn-note">Carnet lu sur ton cloud Subsurface. Lecture seule : les modifications se font dans Subsurface.</p>
 </section>
+<section id="v-sortie" hidden>
+<div class="card so-place" style="margin-top:16px">
+<div><b id="so-name"></b><span class="hint" id="so-coord"></span></div>
+<button class="btn" id="so-change" type="button"></button>
+</div>
+<div id="so-pick" hidden>
+<div class="seg cn-tabs" id="so-ptabs" role="group" aria-label="Type de lieu"><button data-t="port">Port</button><button data-t="large">Large</button><button data-t="carnet">Carnet</button><button data-t="rec">Récents</button></div>
+<div id="so-p-port"><input class="cn-search" id="so-q" type="search" placeholder="Chercher un port, une ville côtière…" autocomplete="off"><ul class="so-list" id="so-res"></ul></div>
+<div id="so-p-large" hidden><div id="so-map" class="dmap"></div><p class="hint" id="so-maphint">Touche la carte pour placer le point.</p><button class="btn ok" id="so-use" type="button" disabled>Utiliser ce point</button></div>
+<div id="so-p-carnet" hidden><ul class="so-list" id="so-sites"></ul></div>
+<div id="so-p-rec" hidden><ul class="so-list" id="so-rec"></ul></div>
+</div>
+<div id="so-main" hidden>
+<details class="card fold" style="margin-top:12px"><summary><b>Modèles</b><span class="sum">vagues et météo</span></summary><div class="fb">
+<label class="hint">Vagues et houle</label><div class="chips so-m" id="so-mw" role="group" aria-label="Modèles de vagues"></div>
+<label class="hint" style="display:block;margin-top:12px">Vent et météo</label><div class="chips so-m" id="so-ma" role="group" aria-label="Modèles météo"></div>
+<p class="hint">Touche un modèle pour l'ajouter ou le retirer des courbes.</p></div></details>
+<div class="chips pick so-days" id="so-days" role="group" aria-label="Jour"></div>
+<p class="hint" id="so-status" hidden></p>
+<h2>Hauteur des vagues</h2><div class="so-ch" id="so-cw"></div>
+<h2>Vent moyen</h2><div class="so-ch" id="so-cv"></div>
+<div id="so-tide" hidden><h2>Marée</h2><div class="so-tides" id="so-tides"></div><div class="so-ch" id="so-ct"></div>
+<p class="hint">Hauteur d'eau prévue par rapport au niveau moyen, modèle global : horaires approchés (à quelques dizaines de minutes près), peu fiables dans les ports abrités et les estuaires. Horaires officiels sur <a href="https://maree.shom.fr" target="_blank" rel="noopener">maree.shom.fr</a>.</p></div>
+<h2>Détail toutes les 3 heures</h2><div class="so-tw" id="so-table"></div>
+</div>
+<p class="note">Prévisions <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), modèles ECMWF, NOAA, Météo-France et DWD. À croiser avec le bulletin météo marine officiel avant de partir.</p>
+</section>
 <footer class="ver">Scylio · version <span id="ver"></span></footer>
 </div></main>
 <div id="pf" class="pf" hidden role="dialog" aria-label="Profil de la plongée en plein écran"><div class="pf-in">
@@ -475,7 +535,7 @@ body.pf-on{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.2.2'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.3.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const fr=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -489,7 +549,8 @@ const VIEWS={
  planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
  dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'},
  sac:{kick:'Consommation en surface',title:'Calculateur de SAC'},
- carnet:{kick:'Cloud Subsurface',title:'Carnet'}
+ carnet:{kick:'Cloud Subsurface',title:'Carnet'},
+ sortie:{kick:'Météo, vagues, marées',title:'Organisation'}
 };
 function route(){
  let v=location.hash.slice(1);if(!(v in VIEWS))v='';
@@ -502,6 +563,7 @@ function route(){
  document.title=v?`${c.title} · Scylio`:'Scylio';
  scrollTo(0,0);
  if(v==='carnet'&&typeof carnetOpen==='function')carnetOpen();
+ if(v==='sortie'&&typeof soOpen==='function')soOpen();
 }
 addEventListener('hashchange',route);
 $('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
@@ -1662,6 +1724,167 @@ $('pf-ser').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=
 $('pf-close').onclick=pfClose;
 addEventListener('resize',()=>{if(!$('pf').hidden)setTimeout(pfDraw,50)});
 addEventListener('hashchange',()=>{if(!$('pf').hidden)pfClose()});
+
+/* ---------- organisation de plongée : météo, vagues, marées (Open-Meteo) ---------- */
+const SOKEY='scylio-sortie-v1';
+const so=load(SOKEY,{place:null,recent:[],mw:['ecmwf_wam','ncep_gfswave025'],ma:['ecmwf_ifs025','gfs_seamless'],tab:'port'});
+// modèles : couleur fixe par modèle (la couleur suit le modèle, jamais son rang)
+const SO_W=[['ecmwf_wam','ECMWF WAM','#338ced'],['ncep_gfswave025','GFS Wave','#e76624'],['meteofrance_wave','Météo-France MFWAM','#00a888'],['dwd_ewam','DWD EWAM','#d28e05'],['dwd_gwam','DWD GWAM','#e24d8b']];
+const SO_A=[['ecmwf_ifs025','ECMWF','#338ced'],['gfs_seamless','GFS','#e76624'],['meteofrance_seamless','Météo-France','#00a888'],['icon_seamless','ICON (DWD)','#d28e05']];
+const soSave=()=>store(SOKEY,so);
+let soData=null,soDay=null,soReq=0;
+function soOpen(){soChips();soPlace();if(so.place&&!soData)soFetch()}
+function soChips(){
+ const mk=(id,list,sel)=>{$(id).innerHTML=list.map(([k,l,c])=>`<button data-k="${k}" aria-pressed="${sel.includes(k)}"><i class="mdot" style="background:${c}"></i>${l}</button>`).join('')};
+ mk('so-mw',SO_W,so.mw);mk('so-ma',SO_A,so.ma);
+}
+function soPlace(){
+ const p=so.place;
+ $('so-name').textContent=p?p.name:'Aucun lieu choisi';
+ $('so-coord').textContent=p?`${p.kind==='large'?'Au large · ':p.kind==='carnet'?'Site du carnet · ':'Port · '}${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`:'Choisis un port, un point au large ou un site de ton carnet.';
+ $('so-main').hidden=!p;$('so-change').textContent=p?'Changer de lieu':'Choisir un lieu';
+ if(!p)soPicker(true);
+}
+function soPicker(show){
+ $('so-pick').hidden=!show;if(!show)return;
+ for(const b of $('so-ptabs').children)b.setAttribute('aria-pressed',b.dataset.t===so.tab);
+ for(const t of['port','large','carnet','rec'])$('so-p-'+t).hidden=t!==so.tab;
+ if(so.tab==='large')soMapInit();
+ if(so.tab==='carnet')soCarnet();
+ if(so.tab==='rec')$('so-rec').innerHTML=so.recent.length?so.recent.map((p,i)=>`<li><button class="so-res" data-r="${i}"><b>${esc(p.name)}</b><span>${p.kind==='large'?'Au large':p.kind==='carnet'?'Site du carnet':'Port'} · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</span></button></li>`).join(''):'<li class="empty">Aucun lieu récent.</li>';
+}
+$('so-change').onclick=()=>soPicker($('so-pick').hidden);
+$('so-ptabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;so.tab=b.dataset.t;soSave();soPicker(true)};
+function soUse(p){
+ so.place=p;so.recent=[p,...so.recent.filter(r=>!(Math.abs(r.lat-p.lat)<1e-4&&Math.abs(r.lon-p.lon)<1e-4))].slice(0,8);soSave();
+ soData=null;soDay=null;soPicker(false);soPlace();soFetch();scrollTo(0,0);
+}
+// ports et villes côtières : recherche Open-Meteo (GeoNames)
+let soQT=0;
+$('so-q').addEventListener('input',()=>{clearTimeout(soQT);soQT=setTimeout(soSearch,350)});
+async function soSearch(){
+ const q=$('so-q').value.trim(),ul=$('so-res');if(q.length<2){ul.innerHTML='';return}
+ try{
+  const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=fr&format=json`);
+  const j=await r.json(),res=j.results||[];
+  soResults=res;
+  ul.innerHTML=res.length?res.map((x,i)=>`<li><button class="so-res" data-g="${i}"><b>${esc(x.name)}</b><span>${esc([x.admin2||x.admin1,x.country].filter(Boolean).join(', '))}</span></button></li>`).join(''):'<li class="empty">Aucun résultat.</li>';
+ }catch(e){ul.innerHTML='<li class="empty">Recherche impossible (connexion ?).</li>'}
+}
+let soResults=[];
+$('so-pick').addEventListener('click',e=>{
+ const b=e.target.closest('.so-res');if(!b)return;
+ if(b.dataset.g!=null){const x=soResults[+b.dataset.g];soUse({name:x.name,lat:x.latitude,lon:x.longitude,kind:'port'})}
+ else if(b.dataset.c!=null){const x=soSites[+b.dataset.c];soUse({name:x.site,lat:x.gps[0],lon:x.gps[1],kind:'carnet'})}
+ else if(b.dataset.r!=null)soUse(so.recent[+b.dataset.r]);
+});
+// point au large : toucher la carte
+let soMap=null,soMk=null,soPt=null;
+async function soMapInit(){
+ let L;try{L=await loadLeaflet()}catch(e){$('so-maphint').textContent='Carte indisponible hors ligne.';return}
+ const c=so.place?[so.place.lat,so.place.lon]:[43.2,5.4];
+ if(!soMap){
+  soMap=L.map('so-map',{scrollWheelZoom:false}).setView(c,so.place?10:7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(soMap);
+  soMap.on('click',e=>{soPt=e.latlng;if(soMk)soMk.setLatLng(soPt);else soMk=L.circleMarker(soPt,{radius:9,color:'#071116',weight:2,fillColor:'#2ec4d6',fillOpacity:.9}).addTo(soMap);
+   $('so-use').disabled=false;$('so-maphint').textContent=`Point choisi : ${soPt.lat.toFixed(3)}, ${soPt.lng.toFixed(3)}`});
+ }
+ setTimeout(()=>soMap.invalidateSize(),0);
+}
+$('so-use').onclick=()=>{if(soPt)soUse({name:`Au large (${soPt.lat.toFixed(2)}, ${soPt.lng.toFixed(2)})`,lat:+soPt.lat.toFixed(4),lon:+soPt.lng.toFixed(4),kind:'large'})};
+// sites du carnet ayant des coordonnées
+let soSites=[];
+function soCarnet(){
+ const m={};for(const d of(cn&&cn.data&&cn.data.dives)||[])if(d.site&&d.gps){(m[d.site]=m[d.site]||{site:d.site,gps:d.gps,n:0}).n++}
+ soSites=Object.values(m).sort((a,b)=>b.n-a.n||a.site.localeCompare(b.site,'fr'));
+ $('so-sites').innerHTML=soSites.length?soSites.map((x,i)=>`<li><button class="so-res" data-c="${i}"><b>${esc(x.site)}</b><span>${x.n} plongée${x.n>1?'s':''} · ${x.gps[0].toFixed(3)}, ${x.gps[1].toFixed(3)}</span></button></li>`).join(''):'<li class="empty">Aucun site avec coordonnées : relie ton carnet Subsurface dans l\'outil Carnet.</li>';
+}
+// choix des modèles
+function soToggle(list,k){const i=list.indexOf(k);if(i<0)list.push(k);else if(list.length>1)list.splice(i,1)}
+$('so-mw').onclick=e=>{const b=e.target.closest('button');if(!b)return;soToggle(so.mw,b.dataset.k);soSave();soChips();soData=null;soFetch()};
+$('so-ma').onclick=e=>{const b=e.target.closest('button');if(!b)return;soToggle(so.ma,b.dataset.k);soSave();soChips();soData=null;soFetch()};
+async function soFetch(){
+ const p=so.place;if(!p)return;const id=++soReq;
+ $('so-status').textContent='Chargement des prévisions…';$('so-status').hidden=false;
+ const ll=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto&forecast_days=7`;
+ const get=u=>fetch(u).then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.reason||r.status)}));
+ const order=(all,sel)=>all.map(m=>m[0]).filter(k=>sel.includes(k));
+ const mw=order(SO_W,so.mw),ma=order(SO_A,so.ma);
+ try{
+  const [w,a,t]=await Promise.all([
+   get(`https://marine-api.open-meteo.com/v1/marine?${ll}&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction&models=${mw.join(',')}`),
+   get(`https://api.open-meteo.com/v1/forecast?${ll}&wind_speed_unit=kn&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation&models=${ma.join(',')}`),
+   get(`https://marine-api.open-meteo.com/v1/marine?${ll}&cell_selection=sea&hourly=sea_level_height_msl,sea_surface_temperature`).catch(()=>null)
+  ]);
+  if(id!==soReq)return;
+  soData={w,a,t,mw,ma};$('so-status').hidden=true;soRender();
+ }catch(e){if(id===soReq)$('so-status').textContent=`Prévisions indisponibles (${e.message}). Vérifie la connexion.`}
+}
+// valeur d'une variable pour un modèle (suffixe _modèle quand plusieurs modèles sont demandés)
+const soV=(h,v,m,n)=>h[v+'_'+m]||(n===1?h[v]:null)||[];
+const JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+function soRender(){
+ const D=soData;if(!D)return;
+ const times=D.a.hourly.time,days=[...new Set(times.map(t=>t.slice(0,10)))];
+ if(!soDay||!days.includes(soDay))soDay=days[0];
+ $('so-days').innerHTML=days.map(d=>{const dt=new Date(d+'T12:00');return `<button data-d="${d}" aria-pressed="${d===soDay}">${JOURS[dt.getDay()]} ${dt.getDate()}</button>`}).join('');
+ const idx=(T)=>T.map((t,i)=>t.startsWith(soDay)?i:-1).filter(i=>i>=0);
+ const wi=idx(D.w.hourly.time),ai=idx(times);
+ const hr=t=>t.slice(11,16);
+ // vagues
+ const wser=D.mw.map(m=>{const c=SO_W.find(x=>x[0]===m);return{name:c[1],c:c[2],v:wi.map(i=>soV(D.w.hourly,'wave_height',m,D.mw.length)[i])}});
+ soChart('so-cw',wi.map(i=>hr(D.w.hourly.time[i])),wser,'m',1);
+ const aser=D.ma.map(m=>{const c=SO_A.find(x=>x[0]===m);return{name:c[1],c:c[2],v:ai.map(i=>soV(D.a.hourly,'wind_speed_10m',m,D.ma.length)[i]),g:ai.map(i=>soV(D.a.hourly,'wind_gusts_10m',m,D.ma.length)[i])}});
+ soChart('so-cv',ai.map(i=>hr(times[i])),aser,'nds',0);
+ // marée
+ if(D.t&&D.t.hourly&&D.t.hourly.sea_level_height_msl&&D.t.hourly.sea_level_height_msl.some(v=>v!=null)){
+  const T=D.t.hourly.time,H=D.t.hourly.sea_level_height_msl,ti=idx(T);
+  soChart('so-ct',ti.map(i=>hr(T[i])),[{name:'Hauteur d\'eau',c:'#2ec4d6',v:ti.map(i=>H[i])}],'m',2,true);
+  const ex=[];for(let i=1;i<H.length-1;i++){const a=H[i-1],b=H[i],c=H[i+1];if(a==null||b==null||c==null)continue;
+   if((b>a&&b>=c)||(b<a&&b<=c)){const den=a-2*b+c,off=den?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0;const ts=new Date(T[i]).getTime()+off*3600e3;ex.push({hi:b>a,t:ts,h:b-(a-c)*off/4})}}
+  const day=ex.filter(e=>{const d=new Date(e.t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`===soDay});
+  const hm=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  $('so-tides').innerHTML=day.length?day.map(e=>`<span class="tide ${e.hi?'pm':'bm'}"><b>${e.hi?'PM':'BM'}</b> ${hm(e.t)} · ${fr(e.h,2)} m</span>`).join(''):'<span class="hint">Pas de pleine ou basse mer nette ce jour (marnage faible).</span>';
+  $('so-tide').hidden=false;
+ }else $('so-tide').hidden=true;
+ // tableau détaillé : premier modèle de vagues et premier modèle météo choisis
+ const m0=D.mw[0],a0=D.ma[0],nw=D.mw.length,na=D.ma.length,W=D.w.hourly,A=D.a.hourly;
+ const arrow=d=>d==null?'':`<i class="arr" style="transform:rotate(${(d+180)%360}deg)">↑</i>`;
+ const sst=D.t&&D.t.hourly&&D.t.hourly.sea_surface_temperature;
+ const rows=[];for(let h=0;h<24;h+=3){const ts=`${soDay}T${String(h).padStart(2,'0')}:00`,i=W.time.indexOf(ts),j=A.time.indexOf(ts),k=D.t?D.t.hourly.time.indexOf(ts):-1;
+  const g=(arr,x)=>x>=0&&arr[x]!=null?arr[x]:null;
+  const wh=g(soV(W,'wave_height',m0,nw),i),wp=g(soV(W,'wave_period',m0,nw),i),wd=g(soV(W,'wave_direction',m0,nw),i);
+  const sh=g(soV(W,'swell_wave_height',m0,nw),i),sp=g(soV(W,'swell_wave_period',m0,nw),i),sd=g(soV(W,'swell_wave_direction',m0,nw),i);
+  const ws=g(soV(A,'wind_speed_10m',a0,na),j),wg=g(soV(A,'wind_gusts_10m',a0,na),j),wdd=g(soV(A,'wind_direction_10m',a0,na),j),ta=g(soV(A,'temperature_2m',a0,na),j),pr=g(soV(A,'precipitation',a0,na),j);
+  rows.push(`<tr><td>${h}h</td><td class="r">${wh!=null?fr(wh,1)+' m':'—'}${wp!=null?` <small>${fr(wp)} s</small>`:''} ${arrow(wd)}</td><td class="r">${sh!=null?fr(sh,1)+' m':'—'}${sp!=null?` <small>${fr(sp)} s</small>`:''} ${arrow(sd)}</td><td class="r">${ws!=null?fr(ws):'—'}${wg!=null?`<small>/${fr(wg)}</small>`:''} ${arrow(wdd)}</td><td class="r">${ta!=null?fr(ta)+'°':''}</td><td class="r">${pr?fr(pr,1):''}</td></tr>`)}
+ const sv=sst?sst.filter((v,i)=>v!=null&&D.t.hourly.time[i].startsWith(soDay)):[];
+ $('so-table').innerHTML=`<table class="cnt so-t"><thead><tr><th>Heure</th><th class="r">Vagues</th><th class="r">Houle</th><th class="r">Vent <small>nds</small></th><th class="r">Air</th><th class="r">Pluie <small>mm</small></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+<p class="hint">Vagues et houle : ${SO_W.find(x=>x[0]===m0)[1]} ; vent (moyen/rafales), air et pluie : ${SO_A.find(x=>x[0]===a0)[1]}. Les flèches indiquent où vont les vagues et le vent.${sv.length?` Eau en surface : ${fr(Math.min(...sv),0)} à ${fr(Math.max(...sv),0)} °C.`:''}</p>`;
+}
+$('so-days').onclick=e=>{const b=e.target.closest('button');if(!b)return;soDay=b.dataset.d;soRender()};
+// courbe : un seul axe, une ligne par modèle, infobulle au toucher
+function soChart(id,labels,ser,unit,dec,signed){
+ const box=$(id),W=box.clientWidth||340,H=170,L=34,R=8,T=10,B=22,n=labels.length;if(!n){box.innerHTML='<p class="hint">Pas de données.</p>';return}
+ const all=ser.flatMap(s=>s.v).filter(v=>v!=null);
+ if(!all.length){box.innerHTML='<p class="hint">Pas de données pour ce lieu (point trop près de la terre ?).</p>';return}
+ let lo=signed?Math.min(...all):0,hi=Math.max(...all);if(hi-lo<(signed?.2:1))hi=lo+(signed?.2:1);
+ const pad=(hi-lo)*.08;hi+=pad;if(signed)lo-=pad;
+ const X=i=>L+(W-L-R)*(n>1?i/(n-1):.5),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ const raw=(hi-lo)/4,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(f=>f*mag).find(x=>x>=raw);let g='';
+ const sd=step<1?(step*10%1?2:1):0;
+ for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${fr(v,sd)}</text>`}
+ labels.forEach((l,i)=>{if(i%3===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${l.slice(0,2)}h</text>`});
+ for(const s of ser){let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+  g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}<g class="x"></g></svg><div class="so-tip" hidden></div>${ser.length>1?`<div class="so-leg">${ser.map(s=>`<span><i class="mdot" style="background:${s.c}"></i>${s.name}</span>`).join('')}</div>`:''}`;
+ const svg=box.querySelector('svg'),tip=box.querySelector('.so-tip'),xg=box.querySelector('.x');
+ const pick=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left,i=Math.max(0,Math.min(n-1,Math.round((x-L)/(W-L-R)*(n-1))));
+  xg.innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" class="cx"/>`+ser.map(s=>s.v[i]!=null?`<circle cx="${X(i)}" cy="${Y(s.v[i])}" r="4" fill="${s.c}" stroke="#071116" stroke-width="2"/>`:'').join('');
+  tip.innerHTML=`<p>${labels[i]}</p>`+ser.map(s=>`<div><span><i class="mdot" style="background:${s.c}"></i>${s.name}</span><b>${s.v[i]!=null?fr(s.v[i],dec)+' '+unit:'—'}${s.g&&s.g[i]!=null?` <small>raf. ${fr(s.g[i])}</small>`:''}</b></div>`).join('');
+  tip.hidden=false;const right=X(i)>W/2;tip.style.left=right?'':(X(i)+10)+'px';tip.style.right=right?(W-X(i)+10)+'px':''};
+ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pick(e)});svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)});
+}
+addEventListener('resize',()=>{if(!$('v-sortie').hidden&&soData)soRender()});
 
 route();
 }
