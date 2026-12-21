@@ -1,6 +1,6 @@
 # Scylio
 
-Boîte à outils de plongée, en français, pensée pour l'iPhone. Appli web : ouvrir https://gibetcsh.github.io/plongee/
+Boîte à outils de plongée, en français, pensée pour l'iPhone. Appli web : ouvrir https://gibetcsh.github.io/scylio/
 dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome, menu ⋮ > « Ajouter à l'écran d'accueil »). Version affichée en bas de l'appli, historique dans
 [CHANGELOG.md](CHANGELOG.md).
 
