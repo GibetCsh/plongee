@@ -130,7 +130,7 @@ li.ei{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 6px}
 .lvl{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 38px;gap:8px;align-items:center;margin-top:10px}
 .lvl>b{font:700 20px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);text-align:center}
 .lvh{font-size:14px;color:var(--mute);margin:6px 0 -6px}
-.lvi{margin:4px 0 0 28px}
+.lvi{margin:4px 0 0 28px}.lvi.bad{color:var(--bad)}
 #p-levels .addi{padding:0;margin-top:6px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -554,7 +554,7 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.4.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.4.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
@@ -916,15 +916,16 @@ function sums(v,deco){
  t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} / ×${fr(v.wfd||1,(v.wfd||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout'}`);
  t('reglages',`${v.safe?`sécu ${v.safe} min · `:''}palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
 }
-function plan(){
+// cut (multi-niveaux) : niveau refusé {i, msg} ; le plan est alors calculé sur les seuls niveaux qui le précèdent
+function plan(ev,cut){
  for(const k of PF)ps[k]=$('p-'+k).value;
  ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;g.tank=$(`g${i}-tank`).value;g.pres=$(`g${i}-pres`).value;$(`g${i}-f`).hidden=!g.on});
  if(ps.multi)ps.lv.forEach((l,i)=>{l.d=$(`lv-${i}-d`).value;l.t=$(`lv-${i}-t`).value;$(`lv-${i}-h`).textContent=''});
  store(PKEY,ps);
  const v={};for(const k of PF)v[k]=num(ps[k]);v.strat=ps.strat;
- // multi-niveaux : v.depth = niveau le plus profond (PPO2, END, densité, minimum gas prudent) ; un niveau entièrement vide est ignoré
+ // multi-niveaux : v.depth = niveau le plus profond (PPO2, END, densité, minimum gas prudent) ; un niveau vide ou incomplet est ignoré
  v.multi=ps.multi;
- v.levels=v.multi?ps.lv.map((l,i)=>({i,depth:num(l.d),time:num(l.t),empty:!l.d.trim()&&!l.t.trim()})).filter(l=>!l.empty):[{depth:v.depth,time:v.time}];
+ v.levels=v.multi?ps.lv.map((l,i)=>({i,depth:num(l.d),time:num(l.t),skip:!l.d.trim()||!l.t.trim()||!!(cut&&i>=cut.i)})).filter(l=>!l.skip):[{depth:v.depth,time:v.time}];
  if(v.multi){v.depth=Math.max(...v.levels.map(l=>l.depth));v.time=v.levels.reduce((a,l)=>a+l.time,0)}
  const last=v.levels[v.levels.length-1]||{depth:NaN,time:NaN};v.lastD=last.depth;v.lastT=last.time;
  const errs=[],warns=[],infos=[];v.crit=[];
@@ -932,11 +933,24 @@ function plan(){
  const bad=(id,msg)=>{$(id).classList.add('err');errs.push(msg)};
  if(v.multi){
   if(!v.levels.length)errs.push('Saisis au moins un niveau (profondeur et durée).');
-  ps.lv.forEach((l,i)=>{if(!v.levels.some(x=>x.i===i))$(`lv-${i}-h`).textContent='À compléter (ignoré pour l\'instant).'});
+  // niveaux non pris en compte : dit sous le niveau et en tête des résultats, les paliers restent affichés pour les autres
+  ps.lv.forEach((l,i)=>{
+   const h=$(`lv-${i}-h`),d=!l.d.trim(),t=!l.t.trim();h.classList.remove('bad');
+   if(cut&&i>=cut.i){
+    h.textContent=i===cut.i?cut.msg:`Non pris en compte (après le niveau ${cut.i+1}).`;h.classList.add('bad');
+    if(i===cut.i)$(`lv-${i}-d`).classList.add('err');
+   }else if(d&&t)h.textContent='À compléter (ignoré pour l\'instant).';
+   else if(d||t){h.textContent=`${d?'Profondeur':'Durée'} à saisir : niveau ignoré pour l'instant.`;h.classList.add('bad');v.crit.push(`Plan sans le niveau ${i+1} : ${d?'profondeur':'durée'} à saisir.`)}
+  });
+  if(cut)v.crit.push(`Plan calculé jusqu'au niveau ${cut.i} seulement. ${cut.msg}`);
+  const lvBad=(l,f,msg)=>{bad(`lv-${l.i}-${f}`,`Niveau ${l.i+1} : ${msg}`);const h=$(`lv-${l.i}-h`);h.textContent=msg[0].toUpperCase()+msg.slice(1);h.classList.add('bad')};
   for(const l of v.levels){
-   if(!(l.depth>=1&&l.depth<=150))bad(`lv-${l.i}-d`,`Niveau ${l.i+1} : profondeur entre 1 et 150 m.`);
-   if(!(l.time>=1&&l.time<=300))bad(`lv-${l.i}-t`,`Niveau ${l.i+1} : durée entre 1 et 300 min.`);
+   if(!(l.depth>=1&&l.depth<=150))lvBad(l,'d','profondeur entre 1 et 150 m.');
+   if(!(l.time>=1&&l.time<=300))lvBad(l,'t','durée entre 1 et 300 min.');
   }
+  // 1er niveau plus court que la descente : aucun plan possible, dit sous le niveau et pas seulement dans les résultats
+  const l0=v.levels[0],td0=l0?l0.depth/v.desc:0;
+  if(l0&&l0.time>=1&&l0.depth>=1&&l0.depth<=150&&v.desc>=3&&v.desc<=40&&td0>=l0.time)lvBad(l0,'t',`durée trop courte : la descente à ${frD(l0.depth)} m prend déjà ${fr(td0,1)} min, et elle est incluse dans cette durée. Allonge-la pour afficher les paliers et les gaz.`);
   if(v.time>300)errs.push('La durée totale des niveaux ne peut pas dépasser 300 min.');
  }else{
  if(!(v.depth>0&&v.depth<=150))bad('p-depth','Profondeur entre 1 et 150 m.');
@@ -996,8 +1010,8 @@ function plan(){
  // numéro affiché d'un niveau (les niveaux vides sont ignorés dans le calcul)
  const lvN=k=>v.levels[k].i+1;
  if(r.error==='ceiling'){
-  const n=lvN(r.level);$(`lv-${n-1}-d`).classList.add('err');
-  r.error=`Niveau ${n} (${frD(r.depth)} m) : au-dessus du plafond de déco à ce moment de la plongée. Un palier est obligatoire dès ${frD(r.blocked)} m (GF bas ${fr(v.gfl)} %). Choisis un niveau à ${frD(r.blocked)} m ou plus profond, ou supprime ce niveau : les paliers de la remontée sont calculés automatiquement.`;
+  const n=lvN(r.level),b=frD(r.blocked);
+  return plan(null,{i:n-1,msg:`Niveau ${n} (${frD(r.depth)} m) impossible : au-dessus du plafond de déco, un palier est obligatoire dès ${b} m. Choisis ${b} m ou plus profond, ou supprime ce niveau (les paliers sont calculés automatiquement).`});
  }
  if(r.error){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs"><li class="e">${r.error}</li></ul>`;return}
  if(!r.ndl)warns.push(...dwarn);
@@ -1019,7 +1033,8 @@ function plan(){
   }
  }
  const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`;
- let h='';
+ const head=v.crit.splice(0);
+ let h=head.length?`<ul class="msgs" style="margin:0 0 10px">${head.map(w=>`<li class="e">${w}</li>`).join('')}</ul>`:'';
  infos.push(`PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m, densité ${fr(dens,1)} g/L.`);
  if(r.ndl){
   // limite sans palier : plus long temps fond sans palier obligatoire
@@ -1199,7 +1214,7 @@ function renderHyp(v){
  const H=[
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
-  ...(v.multi?[`Multi niveaux : durée du niveau 1 descente incluse ; pour les suivants, trajet ajouté au temps passé au niveau, à la vitesse de remontée (${fr(v.asc||0)} m/min) ou de descente (${fr(v.desc||0)} m/min). Tous les niveaux et trajets au mélange fond et à la SAC fond × effort fond. Une remontée vers un niveau situé au-dessus du plafond de déco (GF bas) est refusée. PPO2, END, et densité calculés au niveau le plus profond. Minimum gas calculé au niveau le plus profond et à chaque niveau : alerte rouge si un niveau est quitté sous son propre minimum gas, orange si la fin du dernier niveau est seulement sous celui du plus profond. La durée max du dernier niveau respecte le minimum gas de chaque niveau ; la turn pressure utilise celui du plus profond. Paliers calculés sur la saturation de tout le profil.`]:[]),
+  ...(v.multi?[`Multi niveaux : durée du niveau 1 descente incluse ; pour les suivants, trajet ajouté au temps passé au niveau, à la vitesse de remontée (${fr(v.asc||0)} m/min) ou de descente (${fr(v.desc||0)} m/min). Tous les niveaux et trajets au mélange fond et à la SAC fond × effort fond. Un niveau situé au-dessus du plafond de déco (GF bas) est refusé : le plan s'arrête au niveau précédent. PPO2, END, et densité calculés au niveau le plus profond. Minimum gas calculé au niveau le plus profond et à chaque niveau : alerte rouge si un niveau est quitté sous son propre minimum gas, orange si la fin du dernier niveau est seulement sous celui du plus profond. La durée max du dernier niveau respecte le minimum gas de chaque niveau ; la turn pressure utilise celui du plus profond. Paliers calculés sur la saturation de tout le profil.`]:[]),
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × effort fond pendant la descente et le fond, SAC déco × effort déco pendant la remontée et les paliers (× ${fr(v.wf||1,1)} et × ${fr(v.wfd||1,1)}).`,
   `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||2,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
