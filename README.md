@@ -13,7 +13,7 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
   - **Multi niveaux** (interrupteur dans la section Plongée) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
     calculés sur tout le profil, au mélange fond jusqu'à la remontée finale. Un niveau au-dessus du plafond de déco (GF
-    bas) est refusé. PPO2, END et densité au niveau le plus profond. Minimum gas donné au niveau le
+    bas) est refusé et le plan s'arrête au niveau précédent ; un niveau incomplet est ignoré. C'est signalé en tête des résultats. PPO2, END et densité au niveau le plus profond. Minimum gas donné au niveau le
     plus profond et pour chaque niveau (tableau reste / minimum gas / marge dans Gaz). La durée max selon le gaz et la limite
     sans palier portent sur le dernier niveau.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.
