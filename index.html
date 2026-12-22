@@ -943,10 +943,14 @@ function plan(ev,cut){
    else if(d||t){h.textContent=`${d?'Profondeur':'Durée'} à saisir : niveau ignoré pour l'instant.`;h.classList.add('bad');v.crit.push(`Plan sans le niveau ${i+1} : ${d?'profondeur':'durée'} à saisir.`)}
   });
   if(cut)v.crit.push(`Plan calculé jusqu'au niveau ${cut.i} seulement. ${cut.msg}`);
+  const lvBad=(l,f,msg)=>{bad(`lv-${l.i}-${f}`,`Niveau ${l.i+1} : ${msg}`);const h=$(`lv-${l.i}-h`);h.textContent=msg[0].toUpperCase()+msg.slice(1);h.classList.add('bad')};
   for(const l of v.levels){
-   if(!(l.depth>=1&&l.depth<=150))bad(`lv-${l.i}-d`,`Niveau ${l.i+1} : profondeur entre 1 et 150 m.`);
-   if(!(l.time>=1&&l.time<=300))bad(`lv-${l.i}-t`,`Niveau ${l.i+1} : durée entre 1 et 300 min.`);
+   if(!(l.depth>=1&&l.depth<=150))lvBad(l,'d','profondeur entre 1 et 150 m.');
+   if(!(l.time>=1&&l.time<=300))lvBad(l,'t','durée entre 1 et 300 min.');
   }
+  // 1er niveau plus court que la descente : aucun plan possible, dit sous le niveau et pas seulement dans les résultats
+  const l0=v.levels[0],td0=l0?l0.depth/v.desc:0;
+  if(l0&&l0.time>=1&&l0.depth>=1&&l0.depth<=150&&v.desc>=3&&v.desc<=40&&td0>=l0.time)lvBad(l0,'t',`durée trop courte : la descente à ${frD(l0.depth)} m prend déjà ${fr(td0,1)} min, et elle est incluse dans cette durée. Allonge-la pour afficher les paliers et les gaz.`);
   if(v.time>300)errs.push('La durée totale des niveaux ne peut pas dépasser 300 min.');
  }else{
  if(!(v.depth>0&&v.depth<=150))bad('p-depth','Profondeur entre 1 et 150 m.');
