@@ -167,7 +167,7 @@ td.d{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc2)}
 td.t{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}
 
 .gt td+td{white-space:nowrap;padding-left:6px;padding-right:6px}.gt td.t{font-size:19px}
-td.bad,b.bad{color:var(--bad)}td.warn{color:var(--warn)}
+td.bad,td.t.bad,b.bad{color:var(--bad)}.mgt{margin-top:0}td.warn,b.warn{color:var(--warn)}
 td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
 .gas{display:inline-block;padding:1px 8px;border-radius:999px;background:#0f3a47;color:var(--acc2);font-size:14px;font-weight:600;white-space:nowrap}
 .gas.o2{background:#e8f7fa;color:#04161b}
@@ -922,12 +922,12 @@ function plan(){
  if(ps.multi)ps.lv.forEach((l,i)=>{l.d=$(`lv-${i}-d`).value;l.t=$(`lv-${i}-t`).value;$(`lv-${i}-h`).textContent=''});
  store(PKEY,ps);
  const v={};for(const k of PF)v[k]=num(ps[k]);v.strat=ps.strat;
- // multi-niveaux : v.depth = niveau le plus profond (PPO2, END, densité, minimum gas) ; un niveau entièrement vide est ignoré
+ // multi-niveaux : v.depth = niveau le plus profond (PPO2, END, densité, minimum gas prudent) ; un niveau entièrement vide est ignoré
  v.multi=ps.multi;
  v.levels=v.multi?ps.lv.map((l,i)=>({i,depth:num(l.d),time:num(l.t),empty:!l.d.trim()&&!l.t.trim()})).filter(l=>!l.empty):[{depth:v.depth,time:v.time}];
  if(v.multi){v.depth=Math.max(...v.levels.map(l=>l.depth));v.time=v.levels.reduce((a,l)=>a+l.time,0)}
  const last=v.levels[v.levels.length-1]||{depth:NaN,time:NaN};v.lastD=last.depth;v.lastT=last.time;
- const errs=[],warns=[],infos=[];
+ const errs=[],warns=[],infos=[];v.crit=[];
  document.querySelectorAll('#v-planificateur input.err').forEach(x=>x.classList.remove('err'));
  const bad=(id,msg)=>{$(id).classList.add('err');errs.push(msg)};
  if(v.multi){
@@ -1044,7 +1044,7 @@ function plan(){
  }
  h+=toxKpis(r,v,warns);
  h+=gasTable(r,v,bottom,deco,warns,opts);
- h+=`<ul class="msgs">${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+ h+=`<ul class="msgs">${v.crit.map(w=>`<li class="e">${w}</li>`).join('')}${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
  out.innerHTML=h;
 }
 // Toxicité de l'oxygène : CNS (limites NOAA d'exposition unique) et OTU (Lambertsen), intégrées pas à pas
@@ -1108,26 +1108,37 @@ function gasTable(r,v,bottom,deco,warns,opts){
  }
  const tl={12:'12 L',15:'15 L',17:'2 x 8,5 L',24:'2 x 12 L',7:'7 L',11:'11 L'};
  let rows='';
- // minimum gas du gaz fond
- // minimum gas : remontée sans paliers, de la profondeur max au 1er changement de gaz (ou à la surface), indépendante du temps fond
- const swD=Math.max(0,...deco.map(g=>g.sw).filter(x=>x<v.depth));
- const ascB=(v.depth-swD)/v.asc*(P(v.depth)+P(swD))/2;
- const mgf=v.mgf||2,mg=2*v.sacb*mgf*(P(v.depth)*1+ascB),mgRaw=Math.ceil(mg/bottom.vol),mgBar=Math.max(40,Math.ceil(mgRaw/10)*10);
+ // minimum gas du gaz fond : 1 min à la profondeur d puis remontée sans paliers jusqu'au 1er changement de gaz
+ // plus haut que d (ou jusqu'à la surface), indépendante du temps fond
+ const mgf=v.mgf||2;
+ const mgAt=d=>{
+  const sw=Math.max(0,...deco.map(g=>g.sw).filter(x=>x<d)),t=(d-sw)/v.asc,pm=(P(d)+P(sw))/2;
+  const L=2*v.sacb*mgf*(P(d)*1+t*pm),raw=Math.ceil(L/bottom.vol);
+  return {sw,t,pm,L,raw,bar:Math.max(40,Math.ceil(raw/10)*10)};
+ };
+ // mgBar : au niveau le plus profond ; mgL : au dernier niveau (identiques en plongée simple)
+ const {sw:swD,t:tA,pm,L:mg,raw:mgRaw,bar:mgBar}=mgAt(v.depth),mgL=v.multi?mgAt(v.lastD).bar:mgBar;
+ // multi-niveaux : pression en quittant chaque niveau, comparée au minimum gas de ce niveau
+ const lvG=v.multi?r.levels.map((l,k)=>{const m=mgAt(l.depth),left=bottom.pres-fondAt(r,v,l.dep)/bottom.vol;return {n:v.levels[k].i+1,d:l.depth,m,left,ok:left>=m.bar}}):[];
  for(const g of [bottom,...deco]){
   const need=use.get(g)||0;if(g!==bottom&&!need)continue;
   const avail=g.vol*g.pres,left=g.pres-need/g.vol;
   const short=left<0,third=g!==bottom&&left<g.pres/3;
   if(short)warns.unshift(`${gasName(g)} : il manque ${Math.ceil(-left*g.vol)} L (${Math.ceil(-left)} bar) dans le bloc de ${tl[g.vol]||g.vol+' L'}.`);
   else if(third)warns.push(`${gasName(g)} : il ne reste que ${Math.round(left)} bar en fin de plongée, sous le tiers de réserve.`);
-  rows+=`<tr><td>${gasTag(g)}<br><small style="color:var(--mute)">${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(Math.round(need/g.vol))} bar</td><td class="${short||(g===bottom&&left<mgBar)?'bad':third?'warn':''}">${short?'manque':fr(Math.round(left))+' bar'}</td></tr>`;
+  rows+=`<tr><td>${gasTag(g)}<br><small style="color:var(--mute)">${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(Math.round(need/g.vol))} bar</td><td class="${short||(g===bottom&&left<mgL)?'bad':third?'warn':''}">${short?'manque':fr(Math.round(left))+' bar'}</td></tr>`;
  }
  const atTurn=bottom.pres-fond/bottom.vol;
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
  // la turn pressure est un repère de demi-tour, pas un seuil de fin de plongée : seule l'alerte minimum gas s'applique
  const endB=bottom.pres-(use.get(bottom)||0)/bottom.vol;
- if(!deco.length&&atTurn>=mgBar&&endB>=0&&endB<mgBar)warns.unshift(`Gaz fond : ${Math.round(endB)} bar ${deco.length?'au changement de gaz':'en surface'}, paliers compris : la remontée et les paliers entament le minimum gas de ${mgBar} bar. Réduisez le temps fond, prenez un plus gros bloc ou un gaz de déco.`);
- if(atTurn<mgBar)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous le minimum gas de ${mgBar} bar. Réduisez le temps fond ou prenez un plus gros bloc.`);
+ if(!deco.length&&atTurn>=mgL&&endB>=0&&endB<mgL)warns.unshift(`Gaz fond : ${Math.round(endB)} bar ${deco.length?'au changement de gaz':'en surface'}, paliers compris : la remontée et les paliers entament le minimum gas ${v.multi?'du dernier niveau ':''}de ${mgL} bar. Réduisez le temps fond, prenez un plus gros bloc ou un gaz de déco.`);
+ if(v.multi){
+  // rouge : un niveau quitté sous son propre minimum gas ; orange : seulement sous celui du niveau le plus profond
+  for(const x of lvG)if(!x.ok)v.crit.push(x.left<=0?`Niveau ${x.n} (${frD(x.d)} m) : le bloc est vide avant la fin de ce niveau.`:`Niveau ${x.n} (${frD(x.d)} m) : ${Math.round(x.left)} bar prévus en le quittant, sous son minimum gas de ${x.m.bar} bar. Réduisez les durées ou prenez un plus gros bloc.`);
+  if(!v.crit.length&&atTurn<mgBar)warns.unshift(`Fin du dernier niveau à ${Math.round(atTurn)} bar : suffisant pour remonter de ${frD(v.lastD)} m (${mgL} bar), mais sous le minimum gas du niveau le plus profond (${mgBar} bar).`);
+ }else if(atTurn<mgBar)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous le minimum gas de ${mgBar} bar. Réduisez le temps fond ou prenez un plus gros bloc.`);
  // temps fond max (dichotomie sur le plan complet, déco comprise) :
  //  « paliers compris » : le bloc fond contient encore le minimum gas en surface, après la remontée et les paliers
  //  « en quittant le fond » : le bloc fond contient le minimum gas au décollage (les paliers peuvent l'entamer)
@@ -1136,39 +1147,39 @@ function gasTable(r,v,bottom,deco,warns,opts){
  {const pB=x=>bottom.pres-x/bottom.vol;
   const run=t=>{const x=planDive(withLast(opts,t));if(x.error)return null;const g=gasUse(x,v,bottom);return {x,fond:g.fond,all:g.use.get(bottom)||0,use:g.use}};
   const okBase=u=>u&&[bottom,...deco].every(gs=>(u.use.get(gs)||0)<=gs.vol*gs.pres);
-  const okLeave=t=>{const u=run(t);return okBase(u)&&pB(u.fond)>=mgBar};
-  const okStops=t=>{const u=run(t);return okBase(u)&&pB(u.all)>=mgBar};
+  const okPrev=lvG.slice(0,-1).every(x=>x.ok); // niveaux précédents quittés au-dessus de leur minimum gas
+  const okLeave=t=>{const u=run(t);return okPrev&&okBase(u)&&pB(u.fond)>=mgL};
+  const okStops=t=>{const u=run(t);return okPrev&&okBase(u)&&pB(u.all)>=mgL};
   const search=ok=>{
    // multi-niveaux : prolonger un niveau peu profond peut réduire les paliers, la condition n'est pas monotone :
    // on essaie chaque minute tant que le bloc fond tient le minimum gas en quittant le dernier niveau
-   if(v.multi){let tm=0;for(let t=v.levels.length>1?1:Math.floor(v.depth/v.desc)+1;t<=300;t++){const u=run(t);if(!u||pB(u.fond)<mgBar)break;if(ok(t))tm=t}return tm}
+   if(v.multi){let tm=0;for(let t=v.levels.length>1?1:Math.floor(v.depth/v.desc)+1;t<=300;t++){const u=run(t);if(!u||pB(u.fond)<mgL)break;if(ok(t))tm=t}return tm}
    const td=v.depth/v.desc;let lo=Math.floor(td)+1,hi=300,tm=0;
    if(ok(lo)){tm=lo;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(ok(m)){lo=m;tm=m}else hi=m-1}}return tm};
   const fm=t=>t>=300?'300+':t;
   const det=(t,stops)=>{const u=run(t);if(!u)return '';const asc=u.all-u.fond;
    return `<p><b>${stops?'En comptant les paliers':deco.length?'Décollage au minimum gas':'Sans compter les paliers'}</b> : ${fm(t)} min ${v.multi?'au dernier niveau':'de temps fond'}${u.x.ndl?' (sans palier obligatoire)':`, ${u.x.stops.reduce((a,s)=>a+s.time,0)} min de paliers`}<br>
-${v.multi?'Descente, niveaux et trajets':'Descente + fond'} : ${fr(Math.ceil(u.fond))} L = ${fr(Math.round(u.fond/bottom.vol))} bar → ${fr(Math.round(pB(u.fond)))} bar en quittant le fond${stops?'':` (≥ ${mgBar} bar de minimum gas)`}<br>
-${deco.length?`Remontée au gaz fond jusqu'au changement de gaz`:`Remontée + paliers`} : ${fr(Math.ceil(asc))} L = ${fr(Math.round(asc/bottom.vol))} bar → ${fr(Math.round(pB(u.all)))} bar ${deco.length?'au changement de gaz':'en surface'}${stops?` (≥ ${mgBar} bar de minimum gas)`:''}<br>
+${v.multi?'Descente, niveaux et trajets':'Descente + fond'} : ${fr(Math.ceil(u.fond))} L = ${fr(Math.round(u.fond/bottom.vol))} bar → ${fr(Math.round(pB(u.fond)))} bar en quittant le fond${stops?'':` (≥ ${mgL} bar de minimum gas${v.multi?' du dernier niveau':''})`}<br>
+${deco.length?`Remontée au gaz fond jusqu'au changement de gaz`:`Remontée + paliers`} : ${fr(Math.ceil(asc))} L = ${fr(Math.round(asc/bottom.vol))} bar → ${fr(Math.round(pB(u.all)))} bar ${deco.length?'au changement de gaz':'en surface'}${stops?` (≥ ${mgL} bar de minimum gas${v.multi?' du dernier niveau':''})`:''}<br>
 Une minute de plus ne respecte plus la condition.</p>`};
   const tL=search(okLeave),tmL=v.multi?`Durée max du dernier niveau (${frD(v.lastD)} m) selon le gaz`:'Temps fond max selon le gaz',tmN=v.multi?'Gaz insuffisant pour ces niveaux':'Gaz insuffisant pour cette profondeur';
   if(deco.length){
-   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`${tmL} : <b>${fm(tL)} min</b> <span>(décollage du fond au minimum gas de ${mgBar} bar ; chaque bloc de déco suffit pour les paliers)</span>`;
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`${tmL} : <b>${fm(tL)} min</b> <span>(${v.multi?'fin du dernier niveau à son':'décollage du fond au'} minimum gas de ${mgL} bar ; chaque bloc de déco suffit pour les paliers)</span>`;
    $('p-tmax').classList.toggle('over',v.lastT>tL);
    if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, déco comprise) pour lequel le bloc fond contient encore le minimum gas en quittant le fond, et chaque bloc de déco couvre sa part de remontée et de paliers.</p>`+det(tL,false);
   }else{
    const tS=search(okStops);
-   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ce bloc.`:`${tmL} :<br><b>${fm(tS)} min</b> en comptant les paliers <span>(il reste le minimum gas de ${mgBar} bar en surface)</span><br><b>${fm(tL)} min</b> sans compter les paliers <span>(minimum gas de ${mgBar} bar en quittant le fond, les paliers l'entament)</span>`;
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ce bloc.`:`${tmL} :<br><b>${fm(tS)} min</b> en comptant les paliers <span>(il reste le minimum gas de ${mgL} bar en surface)</span><br><b>${fm(tL)} min</b> sans compter les paliers <span>(minimum gas de ${mgL} bar en quittant le fond, les paliers l'entament)</span>`;
    $('p-tmax').classList.toggle('over',v.lastT>tS);
    if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, paliers compris) pour chaque condition, sans bloc de déco.</p>`+(tS>0?det(tS,true):'<p><b>En comptant les paliers</b> : impossible avec ce bloc.</p>')+det(tL,false);
   }}
- const tA=(v.depth-swD)/v.asc,pm=(P(v.depth)+P(swD))/2;
  $('p-mgf-d').innerHTML=`<p><b>Minimum gas de ce plan</b>${v.multi?' (calculé au niveau le plus profond)':''}</p>
 <p>MG = 2 plongeurs × SAC fond × facteur × [ 1 min × P(fond) + temps de remontée × P moyenne ]</p>
 <p>P(fond) = ${fr(v.surf,3)} + ${fr(v.depth)} / 10 = ${fr(P(v.depth),2)} bar<br>
 Remontée de ${fr(v.depth)} m à ${swD?`${swD} m (changement pour ${gasName(deco.find(g=>g.sw===swD))})`:'la surface (pas de gaz de déco)'}, sans paliers, à ${fr(v.asc)} m/min : ${fr(tA,2)} min, P moyenne = (${fr(P(v.depth),2)} + ${fr(P(swD),2)}) / 2 = ${fr(pm,2)} bar</p>
 <p>MG = 2 × ${fr(v.sacb)} × ${fr(mgf,1)} × [ 1 × ${fr(P(v.depth),2)} + ${fr(tA,2)} × ${fr(pm,2)} ] = ${fr(Math.ceil(mg))} L<br>
-${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = ${mgRaw} bar → arrondi aux 10 bar supérieurs${mgRaw<40?', plancher de 40 bar':''} : <b>${mgBar} bar</b></p>`+tmaxD;
- const k=[`<div class="kpi"><small>Minimum gas</small><b>${mgBar}<i>bar</i>${mgRaw<40?`<i class="raw">(${mgRaw} bar)</i>`:''}</b></div>`];
+${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = ${mgRaw} bar → arrondi aux 10 bar supérieurs${mgRaw<40?', plancher de 40 bar':''} : <b>${mgBar} bar</b></p>`+(v.multi?`<p><b>Minimum gas de chaque niveau</b>, même formule à la profondeur du niveau :<br>${lvG.map(x=>`${frD(x.d)} m, remontée jusqu'à ${x.m.sw?x.m.sw+' m':'la surface'} : ${fr(Math.ceil(x.m.L))} L = ${x.m.raw} bar → ${x.m.bar} bar`).join('<br>')}</p>`:'')+tmaxD;
+ const k=[`<div class="kpi"><small>${v.multi?`MG au plus profond (${frD(v.depth)} m)`:'Minimum gas'}</small><b>${mgBar}<i>bar</i>${mgRaw<40?`<i class="raw">(${mgRaw} bar)</i>`:''}</b></div>`];
  // moment où la turn pressure est atteinte : conso fond cumulée depuis le début de la plongée (descente comprise)
  let tTurn=null;
  if(frac<1){const need=(bottom.pres-turn)*bottom.vol;let acc=0,t=0;
@@ -1177,16 +1188,18 @@ ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = 
   if(tTurn===null)tTurn=t+(need-acc)/(v.sacb*v.wf*P(v.lastD));
   tTurn=Math.floor(tTurn);
   k.push(`<div class="kpi"><small>Turn pressure</small><b class="tp">${turn}<i>bar</i><i class="tt">/ ${tTurn}'</i></b></div>`);}
- k.push(`<div class="kpi"><small>${v.multi?'Fin du dernier niveau':'En quittant le fond'}</small><b class="${atTurn<mgBar?'bad':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
+ k.push(`<div class="kpi"><small>${v.multi?'Fin du dernier niveau':'En quittant le fond'}</small><b class="${atTurn<mgL?'bad':atTurn<mgBar?'warn':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
  const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : pression de demi-tour, faire demi-tour au plus tard à ${turn} bar, atteinte vers ${tTurn} min après le début de la plongée avec ta conso fond (descente comprise, arrondi à la minute inférieure). Ce n'est pas un seuil de fin de plongée : la pression en quittant le fond n'est comparée qu'au minimum gas. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour l'aller.</p>`:'';
- return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>
+ const sg=x=>(x<0?'−':'+')+Math.abs(x);
+ const mgT=v.multi?`<h2>Minimum gas</h2><table class="gt mgt"><thead><tr><th>En quittant</th><th>Reste</th><th>MG du niveau</th><th>Marge</th></tr></thead><tbody>${lvG.map(x=>{const l=Math.round(x.left),c=x.ok?'':' bad';return `<tr><td class="d">${frD(x.d)} m</td><td class="t${c}">${l<=0?'vide':l+' bar'}</td><td>${x.m.bar} bar</td><td class="${c}">${sg(x.ok?l-x.m.bar:Math.min(-1,l-x.m.bar))} bar</td></tr>`}).join('')}</tbody></table>`:'';
+ return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>${mgT}
 <div class="kpis" style="margin-top:8px;grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
 }
 function renderHyp(v){
  const H=[
   'Modèle Bühlmann ZH-L16C (compartiment 1b de 5 min), azote et hélium, avec gradient factors (Baker) : GF bas au premier palier, GF haut en surface, interpolation linéaire entre les deux.',
   `Descente à ${fr(v.desc||0)} m/min, remontée à ${fr(v.asc||0)} m/min jusqu'au premier palier, puis à ${fr(v.ascs||0)} m/min entre les paliers et jusqu'en surface (sans palier obligatoire : ${fr(v.asc||0)} m/min jusqu'en surface).`,
-  ...(v.multi?[`Multi niveaux : durée du niveau 1 descente incluse ; pour les suivants, trajet ajouté au temps passé au niveau, à la vitesse de remontée (${fr(v.asc||0)} m/min) ou de descente (${fr(v.desc||0)} m/min). Tous les niveaux et trajets au mélange fond et à la SAC fond × effort fond. Une remontée vers un niveau situé au-dessus du plafond de déco (GF bas) est refusée. PPO2, END, densité et minimum gas calculés au niveau le plus profond. Paliers calculés sur la saturation de tout le profil.`]:[]),
+  ...(v.multi?[`Multi niveaux : durée du niveau 1 descente incluse ; pour les suivants, trajet ajouté au temps passé au niveau, à la vitesse de remontée (${fr(v.asc||0)} m/min) ou de descente (${fr(v.desc||0)} m/min). Tous les niveaux et trajets au mélange fond et à la SAC fond × effort fond. Une remontée vers un niveau situé au-dessus du plafond de déco (GF bas) est refusée. PPO2, END, et densité calculés au niveau le plus profond. Minimum gas calculé au niveau le plus profond et à chaque niveau : alerte rouge si un niveau est quitté sous son propre minimum gas, orange si la fin du dernier niveau est seulement sous celui du plus profond. La durée max du dernier niveau respecte le minimum gas de chaque niveau ; la turn pressure utilise celui du plus profond. Paliers calculés sur la saturation de tout le profil.`]:[]),
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. SAC fond × effort fond pendant la descente et le fond, SAC déco × effort déco pendant la remontée et les paliers (× ${fr(v.wf||1,1)} et × ${fr(v.wfd||1,1)}).`,
   `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||2,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
