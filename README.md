@@ -7,7 +7,7 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
 ## Affichage
 
 - Téléphone : une colonne, barre du haut fine qui reprend le titre au défilement ; zones de l'encoche et de la Dynamic
-  Island respectées. À partir de 900 px de large : menu des outils en haut et contenu sur plusieurs colonnes ; tablette
+  Island respectées (la roussette de l'accueil reste en dessous). À partir de 900 px de large : menu des outils en haut et contenu sur plusieurs colonnes ; tablette
   (600 à 899 px) : check lists sur deux colonnes.
 - Tuiles de l'accueil : profil du dernier plan, nombre de plongées du carnet, dernier lieu, avancement de la check list.
 - Couleurs et tailles : variables CSS en tête d'`index.html` (`:root`). Graphiques dessinés en SVG à la largeur réelle.
