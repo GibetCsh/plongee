@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Scylio</title>
-<meta name="claude:search" content="Scylio, boîte à outils de plongée sous-marine pour iPhone : planificateur de décompression Bühlmann ZH-L16C avec gradient factors, gestion du gaz et turn pressure, calculateur de Dalton (MOD, best mix, PPO2), calculateur de SAC et check list du matériel. Ambiance plongée technique : fond bleu abyssal avec une roussette vue de dessus en filigrane dans l'en-tête, titres condensés en capitales, accents turquoise.">
+<meta name="claude:search" content="Scylio, boîte à outils de plongée sous-marine pour iPhone : planificateur de décompression Bühlmann ZH-L16C avec gradient factors, gestion du gaz et turn pressure, calculateur de Dalton (MOD, best mix, PPO2), calculateur de SAC et check list du matériel. Ambiance plongée technique : fond qui passe de la surface éclairée aux profondeurs, roussette vue de dessus qui nage en haut de l'accueil, titres condensés, accents turquoise.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scylio">
-<meta name="theme-color" content="#0a2530">
+<meta name="theme-color" content="#10495a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -17,337 +17,462 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#071116;--card:#0d1c23;--card2:#10232c;--ink:#e9f1f4;--mute:#8aa3ad;--line:#1b333d;--acc:#2ec4d6;--acc2:#e8f7fa;--done:#4d6670;--warn:#f0b54a;--bad:#ef6b5e}
+/* ---------- base ----------
+   Le fond va de la surface éclairée (haut de page) vers les profondeurs. Les cartes sont des voiles translucides posés dessus. */
+:root{color-scheme:dark;--deep:#061218;--card:rgba(150,220,235,.075);--card2:rgba(150,220,235,.15);--solid:#0f2932;--field:rgba(2,10,14,.5);--ink:#eef6f8;--mute:#9ab4be;--line:rgba(150,220,235,.13);--grid:#1d3a45;--acc:#2ec4d6;--on:#04161b;--done:#7e99a4;--warn:#f0b54a;--bad:#f5857a;
+--bh:44px;--top:env(safe-area-inset-top,0px);--l:max(18px,env(safe-area-inset-left,0px));--rr:max(18px,env(safe-area-inset-right,0px));--cond:'Barlow Condensed','Arial Narrow',Barlow,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
-header{position:sticky;top:0;z-index:5;color:#fff;padding:calc(env(safe-area-inset-top) + 22px) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:
-radial-gradient(120% 90% at 70% -20%,rgba(120,220,235,.35),transparent 55%),
-linear-gradient(115deg,transparent 40%,rgba(255,255,255,.06) 48%,transparent 56%),
-linear-gradient(80deg,transparent 55%,rgba(255,255,255,.05) 60%,transparent 66%),
-linear-gradient(180deg,#0f3a47 0%,#0a2530 55%,#071116 100%);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.wrap{max-width:640px;margin:0 auto}
-header .wrap{position:relative;z-index:1}
-.shark{position:absolute;z-index:0;top:calc(env(safe-area-inset-top) + 4px);right:6px;width:min(50vw,230px);height:auto;color:var(--acc);opacity:.3;transform:rotate(-6deg);pointer-events:none}
-body.home .shark{top:calc(env(safe-area-inset-top) + 34px);width:min(60vw,300px);opacity:.38}
-.top{display:flex;align-items:center;gap:10px;min-height:28px;margin:0 0 2px}
-.back{display:none;align-items:center;gap:4px;min-height:44px;margin:-10px 0 -10px -6px;padding:0 10px 0 6px;border:0;background:none;color:var(--acc);font:600 15px Barlow,sans-serif}
-.back svg{width:18px;height:18px}
-body:not(.home) .back{display:flex}
-.kick{font:600 13px Barlow,sans-serif;color:var(--acc);margin:0}
-h1{font:700 40px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 6px;text-transform:uppercase}
-#count{color:#b7ccd4;font-size:15px;margin:0 0 12px}
-.sub{color:#b7ccd4;font-size:15px;margin:0}
-.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d9fb3,var(--acc));transition:width .25s}
-.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:16px}
-.seg button{min-height:46px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(7,17,22,.35);color:#fff;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
-.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
-main{padding:6px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 36px) max(18px,env(safe-area-inset-left))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--deep) linear-gradient(180deg,#10495a 0,#0b3340 230px,#08222c 620px,#061218 1300px) no-repeat;color:var(--ink);font:17px/1.45 Barlow,system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+button,select,summary,label.ck,.sw{cursor:pointer}
+button{font-family:inherit;touch-action:manipulation}
 [hidden]{display:none!important}
-h2{font:700 19px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc2);margin:26px 2px 10px;display:flex;align-items:baseline;gap:8px}
-h2::before{content:"";width:18px;height:2px;background:var(--acc);align-self:center;flex:none}
-h2 small{font:500 14px Barlow,sans-serif;text-transform:none;color:var(--mute)}
-h2.trip{color:var(--acc)}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:660px;margin:0 auto}
+main{position:relative;z-index:1;padding:0 var(--rr) calc(env(safe-area-inset-bottom) + 36px) var(--l)}
+main section[id^=v-]{padding-top:14px}
+/* barre du haut : fixe, fine ; elle prend un fond quand la page défile */
+.bar{position:sticky;top:0;z-index:20;padding:var(--top) var(--rr) 0 var(--l)}
+.bar::before,#hd-check::before{content:"";position:absolute;inset:0;background:#0a2c38;opacity:0;transition:opacity .18s}
+.sc .bar::before,.sc #hd-check::before{opacity:1}
+.sc:not(.home,.pg-ck) .bar,.sc.pg-ck #hd-check{box-shadow:0 1px 0 var(--line)}
+.bar-in{position:relative;display:flex;align-items:center;height:var(--bh)}
+.home .bar-in{height:0;overflow:hidden}
+.back{display:flex;align-items:center;gap:3px;min-height:44px;margin-left:-8px;padding:0 10px 0 4px;border:0;background:none;color:var(--acc);font:600 17px Barlow,sans-serif}
+.back svg{width:20px;height:20px}
+#btitle{position:absolute;left:96px;right:96px;text-align:center;font:700 20px/1 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+.sc #btitle{opacity:1;transform:none}
+.nav{display:none}
+/* titre de page */
+.hero{position:relative;overflow-x:clip;padding:2px var(--rr) 14px var(--l)}
+.hero .wrap{position:relative}
+h1{font:700 42px/1 var(--cond);margin:0;text-wrap:balance}
+#kick{margin:6px 0 0;color:#b9d3db;font-size:16px}
+.rays{position:absolute;left:0;right:0;top:calc(-1*var(--top) - var(--bh));width:100%;height:420px;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.shark{position:absolute;overflow:visible;pointer-events:none;width:min(48vw,230px);height:auto;right:-6px;top:-40px;color:#7fdbe8;opacity:.32;transform:rotate(-6deg)}
+.shark .o{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.shark .f{fill:currentColor;fill-opacity:.06}
+.shark .p{fill:currentColor;fill-opacity:.55}
+.shark .sd{display:none}
+.home .hero{height:calc(264px - var(--top)*.35);display:flex;align-items:flex-end;padding-bottom:22px}
+.home .hero .wrap{width:100%}
+.home h1{font-size:68px;line-height:.9;letter-spacing:-.5px}
+.home #kick{max-width:230px;font-size:17px;line-height:1.3;margin-top:10px}
+.home .shark{width:min(82vw,360px);right:-4px;top:calc(27px - var(--top)*.35);opacity:1;transform:rotate(160deg)}
+.home .shark .o{stroke:#3d2f22;stroke-opacity:.35;stroke-width:.8}
+.home .shark .b{fill:url(#sk)}.home .shark .f{fill:#c8ae88;fill-opacity:1}.home .shark .k{fill:#b89a72}
+.home .shark .p{fill:#4a3727;fill-opacity:.8}
+.home .shark .sd{display:block;fill:#04161b;fill-opacity:.3}
+.home .swim{animation:swim 9s ease-in-out infinite alternate;transform-origin:center}
+@keyframes swim{from{transform:translate(5px,-2px) rotate(-1.2deg)}to{transform:translate(-9px,3px) rotate(1.4deg)}}
+/* ---------- éléments communs ---------- */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--field)}
+.seg button{min-height:42px;padding:0 4px;border:0;border-radius:11px;background:none;color:#c4dae1;font:600 16px Barlow,sans-serif;white-space:nowrap;transition:background .15s}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+h2{font:700 23px/1.15 var(--cond);color:var(--ink);margin:32px 2px 12px;display:flex;align-items:baseline;gap:8px}
+h2 small{font:500 15px Barlow,sans-serif;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
 li+li{border-top:1px solid var(--line)}
-label.ck{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;cursor:pointer;user-select:none}
-label.ck:active{background:var(--card2)}
-.ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #4f6f7b;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
-.ck input:checked{background:var(--acc);border-color:var(--acc)}
-.ck input:checked::after{content:"";width:7px;height:13px;border:solid #04161b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.ck input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.ck input:checked+span{color:var(--done);text-decoration:line-through}
+.btn{min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--card2);color:var(--ink);font:600 17px Barlow,sans-serif;transition:background .15s}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.go{background:#c9443a;color:#fff}
+.btn.ok{width:100%;margin-top:14px;background:var(--acc);color:var(--on)}
+.btn.quiet{background:none;color:var(--bad)}
 .foot{display:grid;gap:10px;margin-top:30px}
-.btn{min-height:52px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
-.btn:disabled{opacity:.4}
-.btn.go{background:#d2453a;border-color:#d2453a;color:#fff}
-#ask{display:none;gap:10px;grid-template-columns:1fr 1fr}
-#ask.on{display:grid}
-#ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
-#ready{display:none;margin:20px 0 0;padding:16px;border-radius:14px;background:var(--acc);color:#04161b;font:700 22px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;text-align:center}
-#ready.on{display:block}
-/* check lists */
-.lists{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 12px;padding:2px 18px;scrollbar-width:none}
-.lists::-webkit-scrollbar{display:none}
-.lists button{flex:none;min-height:42px;padding:0 16px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(7,17,22,.35);color:#fff;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lists button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
-.lists button.add{width:42px;padding:0;font:600 24px/1 Barlow,sans-serif}
+.note,.hint{color:var(--mute);font-size:14px;text-wrap:pretty}
+.note{margin:22px 2px 0}.hint{margin:9px 0 0}
+.hint a,.note a{color:var(--acc)}
+.ver{margin:44px 0 0;text-align:center;color:var(--mute);font-size:13px}
 .empty{color:var(--mute);text-align:center;margin:30px 10px}
-.edl{margin-top:18px}
-.edl .chips button.danger{border-color:#6b2f2a;color:#f3a097}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:#e8f7fa;color:var(--on);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:15px}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--on);color:#e8f7fa;font:700 15px Barlow,sans-serif}
+.lask,#ask{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lask{margin-top:12px}
+#ask{display:none}#ask.on{display:grid}
+.lask p,#ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
+/* ---------- accueil ---------- */
+#v-home{padding-top:0!important}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;min-height:146px;padding:16px;border-radius:22px;background:var(--card);color:var(--ink);text-decoration:none;overflow:hidden;transition:background .15s}
+.tile:active{background:var(--card2)}
+.tile .ic{width:34px;height:34px;margin-bottom:14px;color:var(--acc)}
+.tile b{display:block;margin-top:auto;font:700 23px/1.05 var(--cond)}
+.tile .ds{display:block;color:var(--mute);font-size:14px;line-height:1.35;margin-top:5px;overflow:hidden;text-overflow:ellipsis}
+.t-plan,.t-check{grid-column:1/-1}
+.t-plan{min-height:190px;background:linear-gradient(160deg,rgba(46,196,214,.26),rgba(46,196,214,.07) 70%)}
+.t-plan b{margin:0;font-size:30px}
+.t-plan .mini{display:flex;align-items:flex-end;gap:16px;margin:auto -16px -16px 0}
+#hm-plan{flex:1;height:92px;margin-left:-16px}
+#hm-plan svg{display:block}
+.t-plan .sm{flex:none;padding:0 16px 14px 0;text-align:right;font:700 24px/1.1 var(--cond)}
+.t-plan .sm i{display:block;font:500 14px/1.3 Barlow,sans-serif;color:var(--mute);margin-bottom:2px}
+.t-check{min-height:0;flex-direction:row;align-items:center;gap:14px}
+.t-check .ic{margin:0;flex:none}.t-check>div{flex:1}.t-check b{margin:0}
+.pb{height:6px;border-radius:3px;background:rgba(150,220,235,.16);overflow:hidden}
+.pb i{display:block;height:100%;width:0;border-radius:3px;background:var(--acc);transition:width .25s}
+.t-check .pb{margin-top:10px}
+/* ---------- check lists ---------- */
+#hd-check{position:sticky;top:calc(var(--top) + var(--bh));z-index:15;padding:2px var(--rr) 12px var(--l)}
+#hd-check .wrap{position:relative}
+#hd-dalton{position:relative;z-index:1;padding:0 var(--rr) 0 var(--l)}
+.lists{display:flex;gap:6px;overflow-x:auto;margin:0 calc(-1*var(--rr)) 12px calc(-1*var(--l));padding:3px var(--rr) 3px var(--l);scrollbar-width:none}
+.lists::-webkit-scrollbar{display:none}
+.lists button{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--card2);color:var(--ink);font:600 16px Barlow,sans-serif;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lists button[aria-selected=true]{background:var(--acc);color:var(--on)}
+.lists button.add{width:42px;padding:0;font:500 24px/1 Barlow,sans-serif;color:var(--acc)}
+.prog{display:flex;align-items:center;gap:12px}.prog .pb{flex:1}
+#count{flex:none;margin:0;color:#cfe2e8;font-size:15px;font-variant-numeric:tabular-nums}
+#v-checklist{padding-top:0!important}
+#list h2{margin-top:24px}
+#list section:first-child h2{margin-top:12px}
+.gc{margin-left:auto;font:600 15px Barlow,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.gc.on{color:var(--acc)}
+label.ck{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 16px;user-select:none;-webkit-user-select:none;transition:background .15s}
+label.ck:active{background:var(--card2)}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #5d8290;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ck input:checked{background:var(--acc);border-color:var(--acc)}
+.ck input:checked::after{content:"";width:7px;height:13px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck span{transition:color .15s}
+.ck input:checked+span{color:var(--done)}
+#ready{display:none;margin:20px 0 0;padding:18px;border-radius:18px;background:var(--acc);color:var(--on);font:700 24px var(--cond);text-align:center}
+#ready.on{display:block}
+.edl{margin-top:12px}
+.edl .chips button.danger{color:var(--bad)}
 .edl .chips button:disabled{opacity:.4}
-.lask{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.lask[hidden]{display:none}
-.lask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
-.eg{margin-top:22px}
+.eg{margin-top:26px}
 .egh{display:flex;align-items:center;gap:4px}
 .egh input,li.ei input{flex:1 1 0;min-width:0}
 .eg input{min-height:44px;border:1.5px solid transparent;border-radius:10px;background:transparent;color:var(--ink);padding:6px 10px;font:500 17px Barlow,sans-serif;flex:1;width:100%}
-.eg input:focus{outline:none;border-color:var(--acc);background:#071116}
-.eg input::placeholder{color:#557380}
-.eg .gname{font:700 20px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc2);background:var(--card2)}
-.eg .gnote{min-height:36px;font-size:14px;color:var(--mute);margin:2px 0 8px;width:auto}
-.eg .gnote:not(:focus):placeholder-shown{opacity:.7}
+.eg input:focus{outline:none;border-color:var(--acc);background:var(--field)}
+.eg input::placeholder{color:#7893a0;opacity:1}
+.eg .gname{font:700 21px var(--cond);background:var(--card)}
+.eg .gnote{min-height:38px;font-size:16px;color:var(--mute);margin:2px 0 8px}
 li.ei{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 6px}
 .ib{flex:none;width:38px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--mute);padding:0}
-.ib:active{background:var(--card2)}.ib:disabled{opacity:.25}
+.ib:active{background:var(--card2)}.ib:disabled{opacity:.25;cursor:default}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ib[data-a$=del]{color:#e58a80}
+.ib[data-a$=del]{color:var(--bad)}
 .addi{width:100%;min-height:48px;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif;text-align:left;padding:0 16px}
-.addg{width:100%;margin-top:22px;border-style:dashed;color:var(--acc)}
-.btn.ok{width:100%;margin-top:14px;background:var(--acc);border-color:var(--acc);color:#04161b}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:9;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:#e8f7fa;color:#04161b;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:15px}
-.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#04161b;color:#e8f7fa;font:700 15px Barlow,sans-serif}
-/* accueil */
-.tiles{display:grid;gap:12px;margin-top:22px}
-.tile{display:grid;grid-template-columns:56px minmax(0,1fr) 16px;align-items:center;gap:16px;padding:18px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
-.tile:active{background:var(--card2)}
-.tile svg.ic{width:56px;height:56px;border-radius:14px;background:#0f3a47;padding:12px;color:var(--acc)}
-.tile b{display:block;font:700 23px/1.1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
-.tile span{display:block;color:var(--mute);font-size:15px;margin-top:3px}
-.tile .chev{width:16px;height:16px;color:var(--mute)}
-.note{color:var(--mute);font-size:14px;margin:22px 2px 0}
-/* formulaires */
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.addg{width:100%;margin-top:22px;color:var(--acc)}
+/* ---------- formulaires ---------- */
+.card{background:var(--card);border-radius:18px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.f label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}
-.f input,.f select{width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#071116;color:var(--ink);font:600 19px Barlow,sans-serif}
-.f input:focus,.f select:focus{outline:none;border-color:var(--acc)}
-.f input::placeholder{color:#557380}
+.fw{grid-column:1/-1}
+.cols>div:first-child>h2:first-child{margin-top:8px}
+.f label{display:block;font-size:14px;color:var(--mute);margin:0 0 5px}
+.f input,.f select,.cn-search{width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 19px Barlow,sans-serif;transition:border-color .15s}
+.f input[type=email],.f input[type=password],.f input[type=url]{font-weight:500;font-size:17px}
+.f select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232ec4d6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/18px}
+.f select option{background:#0f2932;color:var(--ink)}
+.f input:focus,.f select:focus,.cn-search:focus{outline:none;border-color:var(--acc)}
+.f input::placeholder,.cn-search::placeholder{color:#7893a0;opacity:1}
 .f input.err{border-color:var(--bad)}
 .unit{position:relative}
 .unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:15px;pointer-events:none}
 .unit input{padding-right:44px}
-.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}
-.sw span,.sw b{font:600 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
-.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:#2a4550;position:relative;transition:background .15s}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sw span,.sw b{font:500 17px Barlow,sans-serif}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:#36545f;position:relative;transition:background .15s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--acc)}
 .sw input:checked::after{transform:translateX(20px)}
-.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .fb .sw+div .grid{margin-top:10px}
 .lvl{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 38px;gap:8px;align-items:center;margin-top:10px}
-.lvl>b{font:700 20px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);text-align:center}
+.lvl>b{font:700 21px var(--cond);color:var(--acc);text-align:center}
 .lvh{font-size:14px;color:var(--mute);margin:6px 0 -6px}
 .lvi{margin:4px 0 0 28px}.lvi.bad{color:var(--bad)}
 #p-levels .addi{padding:0;margin-top:6px}
-.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif}
-.chips button:active{background:var(--card2)}
-.chips.pick button{min-height:44px;min-width:64px;font-size:17px}
-.chips.pick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04161b}
-details.card summary{cursor:pointer;min-height:44px;margin:-8px 0;list-style:none;display:flex;gap:10px;align-items:center}
-details.card summary b{flex:none;font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:38px;padding:0 13px;border-radius:999px;border:0;background:var(--card2);color:var(--ink);font:600 15px Barlow,sans-serif;transition:background .15s}
+.chips.pick button{min-height:44px;min-width:58px;font-size:16px}
+.chips.pick button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.chips.even{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.chips.even button{min-width:0;padding:0;font-size:15px}
+/* sections repliables : seules, ou réunies dans un groupe .folds */
+details.card summary{min-height:52px;margin:-14px -16px;padding:0 16px;list-style:none;display:flex;gap:10px;align-items:center;border-radius:18px}
+details[open].card summary{margin-bottom:0}
+details.card summary b{flex:none;font:600 17px Barlow,sans-serif}
+summary:focus-visible{outline-offset:-3px}
 .sum{margin-left:auto;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fold+.fold,#decogases .fold,#decogases+.fold{margin-top:10px}
-.fb{margin-top:14px}
-summary:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
+details[open].card .sum{opacity:.75}
 details.card summary::-webkit-details-marker{display:none}
-details.card summary::after{content:"+";flex:none;color:var(--acc);font:600 26px/1 Barlow,sans-serif;width:16px;text-align:center}
-details[open].card summary::after{content:"–"}
-
-.warnbox{border:1.5px solid var(--warn);background:rgba(240,181,74,.08);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:16px}
+details.card summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 4px;border:solid var(--acc);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);transition:transform .15s}
+details[open].card summary::after{transform:translateY(4px) rotate(225deg)}
+.fold{padding:14px 16px}
+.fold[open]{padding-bottom:18px}
+.fb{margin-top:2px}
+.folds{background:var(--card);border-radius:18px;overflow:hidden}
+.folds .fold{background:none;border-radius:0}
+.folds .fold+.fold,#decogases .fold,#decogases+.fold{border-top:1px solid var(--line)}
+/* avertissements et messages */
+.warnbox{position:relative;margin-bottom:26px;padding:0 0 0 30px;font-size:14px;color:#c3d6dd;text-wrap:pretty}
 .warnbox b{color:var(--warn)}
-/* résultats */
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.kpi small{display:block;font-size:13px;color:var(--mute)}
-.kpi b{font:700 30px/1.1 'Barlow Condensed',Barlow,sans-serif}
-.kpi b i{font-style:normal;font-size:17px;color:var(--mute);margin-left:2px}
-.kpi b.tp{white-space:nowrap;letter-spacing:-.3px}.kpi b i.tt{font-size:22px;color:var(--ink);margin-left:5px}
-.kpi b i.raw{font:500 13px Barlow,sans-serif;margin-left:6px;white-space:nowrap}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.warnbox::before,.msgs li::before{content:"!";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--warn);color:var(--on);font:700 14px/20px Barlow,sans-serif;text-align:center}
+.msgs{margin:14px 0 0;padding:4px 16px;list-style:none;background:var(--card);border-radius:18px}
+.msgs li{position:relative;padding:11px 0 11px 32px;font-size:15px;text-wrap:pretty}
+.msgs li::before{top:12px;content:"i";background:var(--card2);color:var(--ink)}
+.msgs li.w::before{content:"!";background:var(--warn);color:var(--on)}
+.msgs li.e::before{content:"!";background:var(--bad);color:var(--on)}
+/* ---------- résultats ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:18px;overflow:hidden}
+.kpi{display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:13px 6px 13px 16px}
+@supports(grid-template-rows:subgrid){.kpis{grid-template-rows:auto auto}.kpi{display:grid;grid-row:span 2;grid-template-rows:subgrid}}
+.kpi+.kpi{border-left:1px solid var(--line);padding-left:14px}
+.kpi small{display:block;font-size:14px;line-height:1.25;color:var(--mute)}
+.kpi b{font:700 34px/1.05 var(--cond);white-space:nowrap}
+.kpi b i{font-style:normal;font-size:18px;color:var(--mute);margin-left:3px}
+.kpi b i.tt{display:block;margin:3px 0 0;font:500 14px/1.2 Barlow,sans-serif;color:var(--mute)}
+.kpi b i.raw{display:block;margin:3px 0 0;font:500 14px/1.2 Barlow,sans-serif}
+#p-out .kpis+.kpis,#p-out table+.kpis,#p-out .ok+.kpis,.pl+.kpis,.pl{margin-top:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;margin-top:12px}
 th,td{padding:10px 12px;text-align:left;font-variant-numeric:tabular-nums}
-th{font:600 13px Barlow,sans-serif;color:var(--mute);border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{padding-left:16px}
+th{font:500 14px Barlow,sans-serif;color:var(--mute)}
 td{border-top:1px solid var(--line)}
-tr:first-child td{border-top:0}
-td.d{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc2)}
-td.t{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}
-
-.gt td+td{white-space:nowrap;padding-left:6px;padding-right:6px}.gt td.t{font-size:19px}
+tbody:first-child tr:first-child td{border-top:0}
+td.d,td.t{font:700 23px var(--cond)}
+td.t{color:var(--acc)}
+.gt td+td{white-space:nowrap;padding-left:6px;padding-right:6px}.gt td.t{font-size:20px}
 td.bad,td.t.bad,b.bad{color:var(--bad)}.mgt{margin-top:0}td.warn,b.warn{color:var(--warn)}
-td.sw-row{color:var(--warn);font-size:14px;padding:6px 12px}
-.gas{display:inline-block;padding:1px 8px;border-radius:999px;background:#0f3a47;color:var(--acc2);font-size:14px;font-weight:600;white-space:nowrap}
-.gas.o2{background:#e8f7fa;color:#04161b}
-.msgs{margin:12px 0 0;padding:0;list-style:none;background:none;border:0;border-radius:0}
-.msgs li{border:0;padding:8px 12px;border-radius:10px;font-size:15px;margin-top:6px;background:var(--card);border-left:4px solid var(--mute)}
-.msgs li.w{border-left-color:var(--warn)}
-.msgs li.e{border-left-color:var(--bad)}
-.ok{margin-top:10px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.ok b{display:block;font:700 24px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:var(--acc)}
-.hyp{font-size:14px;color:var(--mute);margin:12px 0 0;padding:0 0 0 18px;list-style:disc;background:none;border:0;border-radius:0}
-.tmax{margin:10px 0 0;font-size:15px}.tmax b{color:var(--acc)}.tmax span{color:var(--mute);font-size:13px}.tmax.over b{color:var(--bad)}
-.mgf{font-size:14px;color:var(--ink);background:#071116;border:1px solid var(--line);border-radius:10px;padding:4px 12px}
-.mgf p{margin:8px 0}
-.hyp li{margin:3px 0}
-/* Dalton */
-.tri{display:block;width:100%;max-width:300px;margin:6px auto 0}
-.tri text{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;fill:var(--acc2)}
-.tri .lab{font-family:Barlow,sans-serif;font-weight:500;fill:var(--mute)}
-.tri .on circle{fill:var(--acc)}
-.tri .on text.k{fill:#04161b}
-.big{margin-top:12px;padding:18px 16px;border-radius:14px;background:linear-gradient(180deg,#0f3a47,#0a2530);border:1px solid #1d5363;text-align:center}
-.big small{display:block;color:#b7ccd4;font-size:14px}
-.big b{display:block;font:700 54px/1.05 'Barlow Condensed',Barlow,sans-serif;color:#fff}
-.big span{display:block;color:#b7ccd4;font-size:15px}
+td.sw-row{color:#c3d6dd;font-size:15px;padding-top:7px;padding-bottom:7px;background:rgba(150,220,235,.05)}
+.gas{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;white-space:nowrap}
+/* pastille : couleur du gaz, la même dans le profil et les tableaux */
+.gas i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--g,var(--acc))}
+.ok{padding:18px 16px;border-radius:18px;background:var(--card)}
+.ok b{display:block;font:700 27px/1.1 var(--cond);color:var(--acc);margin-bottom:5px}
+.hyp{font-size:14px;color:var(--mute);margin:12px 0 0;padding:0 0 0 18px;list-style:disc;background:none;border-radius:0;overflow:visible}
+.hyp li{margin:5px 0;border:0}
+.tmax{margin:12px 0 0;font-size:15px}.tmax b{color:var(--acc)}.tmax span{color:var(--mute);font-size:14px}.tmax.over b{color:var(--bad)}
+.mgf{font-size:14px;color:var(--ink);background:var(--field);border-radius:12px;padding:4px 14px}
+.mgf p{margin:9px 0}
+/* graphiques : profil du plan, vagues, vent, marée */
+.ch{position:relative;background:var(--card);border-radius:18px;padding:8px 0;touch-action:pan-y}
+.ch svg,.pl svg{display:block;user-select:none;-webkit-user-select:none}
+.ch text,.prof text,#pf-chart text{font:500 12px Barlow,sans-serif;fill:var(--mute)}
+.ch text.v,.prof text.v{font:700 16px var(--cond);fill:var(--ink)}
+.gl{stroke:var(--grid)}.cx{stroke:#e8f7fa;stroke-opacity:.6}
+.ch .hint{margin:8px 16px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;padding:4px 16px 6px;font-size:14px}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.tip{position:absolute;z-index:2;top:8px;min-width:140px;padding:8px 11px;background:var(--solid);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px;pointer-events:none}
+.tip p{margin:0 0 3px;color:var(--mute)}
+.tip div{display:flex;justify-content:space-between;gap:14px}
+.tip small{color:var(--mute);font-weight:500}
+/* ---------- Dalton et SAC ---------- */
+.tri{display:block;width:100%;max-width:340px;margin:12px auto 0;overflow:visible}
+.tri path{fill:#1d5465;stroke:#1d5465;stroke-width:10;stroke-linejoin:round;cursor:pointer;transition:fill .15s,stroke .15s}
+.tri text{font:700 27px var(--cond);fill:var(--ink);text-anchor:middle;pointer-events:none}
+.tri .on path{fill:var(--acc);stroke:var(--acc)}
+.tri .on text{fill:var(--on)}
+.formula{text-align:center;color:#c3d6dd;font-size:17px;margin:14px 0 0}
+.big{margin-top:12px;padding:20px 16px;border-radius:18px;background:linear-gradient(160deg,rgba(46,196,214,.3),rgba(46,196,214,.1));text-align:center}
+.big small{display:block;color:#c3d6dd;font-size:15px}
+.big b{display:block;font:700 68px/1.05 var(--cond);color:#fff}
+.big span{display:block;color:#c3d6dd;font-size:15px;text-wrap:balance}
 .big.w b{color:var(--warn)}
 .big.e b{color:var(--bad)}
-.formula{text-align:center;color:var(--mute);font-size:15px;margin:10px 0 0}
-@media(max-width:380px){.kpi b{font-size:26px}h1{font-size:36px}}
-/* carnet */
-.cn-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
-.cn-row:active{background:var(--card2)}
-.cn-row .nr{font:700 17px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);text-align:center}
-.cn-row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cn-row span{display:block;font-size:14px;color:var(--mute)}
-.cn-row .m{text-align:right;font:700 19px/1.1 'Barlow Condensed',Barlow,sans-serif;white-space:nowrap}
-.cn-row .m i{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);font-style:normal}
-.cn-search{width:100%;min-height:48px;margin-top:16px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#071116;color:var(--ink);font:500 17px Barlow,sans-serif}
-.cn-search:focus{outline:none;border-color:var(--acc)}
+/* ---------- carnet ---------- */
+.cn-search{margin-top:12px;font-weight:500;font-size:17px}
 .cn-err{color:var(--bad);font-size:15px;margin:10px 0 0}
-.prof{display:block;width:100%;height:auto;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.prof text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
-dl.dv{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-dl.dv div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px 14px}
-dl.dv div+div{border-top:1px solid var(--line)}
-dl.dv dt{color:var(--mute);font-size:15px}
-dl.dv dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
-dl.dv a{color:var(--acc)}
-.cn-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif}
-.cn-tabs{margin-top:16px}
-.cn-tabs button{border-color:var(--line);background:transparent}
-#cn-years{margin-top:12px}
-#cn-years button{min-width:0;min-height:38px;font-size:15px}
+#cn-years,.so-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*var(--rr)) 12px calc(-1*var(--l));padding:3px var(--rr) 3px var(--l)}
+#cn-years::-webkit-scrollbar,.so-days::-webkit-scrollbar{display:none}
+#cn-years button,.so-days button{flex:none;min-width:0;min-height:40px;font-size:15px}
 table.cnt{font-size:15px;table-layout:auto}
-table.cnt th,table.cnt td{padding:9px 6px;white-space:nowrap}
-table.cnt th:first-child,table.cnt td:first-child{padding-left:12px}
-table.cnt th:last-child,table.cnt td:last-child{padding-right:12px}
-table.cnt th[data-s]{cursor:pointer;user-select:none}
+table.cnt th,table.cnt td{padding:10px 6px;white-space:nowrap}
+table.cnt th:first-child,table.cnt td:first-child{padding-left:16px}
+table.cnt th:last-child,table.cnt td:last-child{padding-right:16px}
+table.cnt th[data-s]{cursor:pointer;user-select:none;-webkit-user-select:none}
 table.cnt th[aria-sort=ascending],table.cnt th[aria-sort=descending]{color:var(--acc)}
 table.cnt .r{text-align:right}
 table.cnt td.l{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
 table.cnt th.l{width:100%}
 table.cnt td.nr{color:var(--acc);font-weight:600}
+table.cnt td.l b{font-weight:600}
 table.cnt tr[data-i],table.cnt tr[data-site]{cursor:pointer}
-table.cnt tbody tr[data-i]:active{background:var(--card2)}
-table.st td:first-child{color:var(--mute)}
-table.rec td:first-child{color:var(--mute);padding-right:10px}
-#cn-map{height:62vh;min-height:320px;margin-top:14px;border-radius:14px;border:1px solid var(--line);background:#0d1c23;overflow:hidden}
-#cn-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.6)}
-#cn-map .leaflet-popup-content-wrapper,#cn-map .leaflet-popup-tip{background:var(--card2);color:var(--ink)}
-#cn-map .leaflet-control-attribution{background:rgba(7,17,22,.7);color:var(--mute)}
-#cn-map .leaflet-control-attribution a{color:var(--acc)}
-.cn-pop b{display:block;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}
+table.cnt tbody tr[data-i]:active,table.cnt tbody tr[data-site]:active{background:var(--card2)}
+#cn-rows .cnt td:nth-child(2){color:var(--mute)}
+#cn-rows .cnt td.l{font-weight:600}
+table.st td:first-child,table.rec td:first-child{color:var(--mute)}
+table.rec td:first-child{padding-right:10px}
+.sites td.l{width:50%!important}.st .hb{width:34%;padding-left:10px!important}
+table.rec small{display:block;color:var(--mute);font-size:14px}
+.sw-row .gas{margin:0 3px;font-size:15px}
+.hb i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--acc)}
+.prof{display:block;width:100%;height:auto;background:var(--card);border-radius:18px}
+dl.dv{margin:12px 0 0;background:var(--card);border-radius:18px;overflow:hidden}
+dl.dv div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:11px 16px}
+dl.dv div+div{border-top:1px solid var(--line)}
+dl.dv dt{color:var(--mute);font-size:15px;line-height:24.6px}
+dl.dv dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+dl.dv a,.stars{color:var(--acc)}.stars s{text-decoration:none;color:#36545f}
+.dhd{margin:6px 2px 16px}
+.dhd h2{margin:0;font-size:34px;line-height:1.05}
+.dhd p{margin:5px 0 0;color:var(--mute);font-size:16px}
+.cn-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif}
+#cn-map,.dmap{border-radius:18px;overflow:hidden;isolation:isolate}
+#cn-map{height:62vh;min-height:320px}
+.dmap{height:190px;margin-top:12px}
+#cn-map.leaflet-container,.dmap.leaflet-container{background:#0d252e;font-family:Barlow,sans-serif}
+#cn-map .leaflet-tile-pane,.dmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) saturate(.6)}
+#cn-map .leaflet-popup-content-wrapper,#cn-map .leaflet-popup-tip{background:var(--solid);color:var(--ink)}
+main .leaflet-container .leaflet-control-attribution{background:rgba(6,18,24,.7);color:var(--mute);font-size:11px}
+main .leaflet-container .leaflet-control-attribution a{color:var(--acc)}
+main .leaflet-container .leaflet-bar{border:0;border-radius:12px;overflow:hidden}
+main .leaflet-container .leaflet-bar a{width:38px;height:38px;line-height:38px;background:var(--solid);color:var(--acc);border-color:var(--line)}
+.cn-pop b{display:block;font:700 19px var(--cond)}
 .cn-pop small{display:block;color:var(--mute);margin:0 0 6px}
-.cn-pop button{display:block;width:100%;min-height:36px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc);font:600 14px Barlow,sans-serif;text-align:left}
-.bars text{font:500 22px Barlow,sans-serif;fill:var(--mute)}
-.bars text.v{font:700 26px 'Barlow Condensed',Barlow,sans-serif;fill:var(--ink)}
-/* fiche : carte et plein écran */
-.dmap{height:180px;margin-top:12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0d1c23}
-.dmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.6)}
-.dmap .leaflet-control-attribution{background:rgba(7,17,22,.7);color:var(--mute);font-size:10px}.dmap .leaflet-control-attribution a{color:var(--acc)}
-.pf-open{display:block;width:100%;padding:0;border:0;background:none;color:var(--acc);font:600 14px Barlow,sans-serif;text-align:center;cursor:pointer}
-.pf-open span{display:block;margin-top:6px}
+.cn-pop button{display:block;width:100%;min-height:38px;margin-top:4px;padding:0 10px;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font:600 14px Barlow,sans-serif;text-align:left}
+.pf-open{display:block;width:100%;margin-top:12px;padding:0;border:0;background:none;color:var(--acc);font:600 15px Barlow,sans-serif;text-align:center}
+.pf-open span{display:block;margin-top:8px}
+/* graphique plein écran */
 body.pf-on{overflow:hidden}
-.pf{position:fixed;inset:0;z-index:2000;background:var(--bg)}
+.pf{position:fixed;inset:0;z-index:2000;background:linear-gradient(180deg,#0b3340,#061218)}
 .pf-in{position:absolute;top:0;left:0;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 /* téléphone tenu droit : le graphique est tourné pour s'afficher en paysage */
-@media (orientation:portrait){.pf-in{width:100vh;width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:top left;padding:10px max(14px,env(safe-area-inset-bottom)) 10px max(14px,env(safe-area-inset-top))}}
-.pf-bar{display:flex;align-items:center;gap:10px;min-height:40px}
-.pf-bar b{flex:0 1 auto;font:700 17px 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+@media (orientation:portrait) and (max-width:899px){.pf-in{width:100vh;width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:top left;padding:10px max(14px,env(safe-area-inset-bottom)) 10px max(14px,env(safe-area-inset-top))}}
+.pf-bar{display:flex;align-items:center;gap:12px;min-height:40px}
+.pf-bar b{flex:0 1 auto;font:700 20px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
 .pf-bar .chips{flex:1;flex-wrap:nowrap;overflow-x:auto;margin:0;scrollbar-width:none}
-.pf-bar .chips button{flex:none;min-height:34px;min-width:0;font-size:14px}
-.pf-x{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:18px}
+.pf-bar .chips button{flex:none;min-height:36px;min-width:0;font-size:14px}
+.pf-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font-size:17px}
 .pf-wrap{position:relative;flex:1;min-height:0}
 #pf-chart{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
-#pf-chart text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
-#pf-chart .u{font-size:10px}
-#pf-chart .gl{stroke:#1b333d}
-#pf-chart .dl{fill:none;stroke:#2ec4d6;stroke-width:2;stroke-linejoin:round}
+#pf-chart .u{font-size:11px}
+#pf-chart .dl{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
 #pf-chart .ceil{fill:rgba(240,181,74,.16)}
 #pf-chart .gc{stroke:var(--warn);stroke-dasharray:4 4}
 #pf-chart text.gct{fill:var(--warn);font-weight:600}
-#pf-chart .band{fill:#0b1a20}
-#pf-chart text.bl{fill:var(--ink);font-weight:600;font-size:12px}
+#pf-chart .band{fill:rgba(2,10,14,.3)}
+#pf-chart text.bl{fill:var(--ink);font-weight:600}
 #pf-chart .lim{stroke:var(--bad);stroke-dasharray:3 4}
-#pf-chart .cx{stroke:#e8f7fa;stroke-opacity:.6}
-#pf-chart .dot{fill:#e8f7fa;stroke:#071116;stroke-width:2}
-.pf-tip{position:absolute;top:6px;min-width:160px;padding:6px 10px;border-radius:10px;background:rgba(13,28,35,.95);border:1px solid var(--line);font-size:13px;line-height:1.35;pointer-events:none}
+#pf-chart .dot{fill:#e8f7fa;stroke:var(--on);stroke-width:2}
+.pf-tip{position:absolute;top:6px;min-width:160px;padding:7px 11px;border-radius:12px;background:var(--solid);font-size:14px;line-height:1.35;pointer-events:none}
 .pf-tip p{margin:0 0 3px;font-weight:700;color:var(--acc)}
 .pf-tip div{display:flex;justify-content:space-between;gap:14px}.pf-tip span{color:var(--mute)}
-.ver{margin:40px 0 0;text-align:center;color:#557380;font-size:13px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- organisation ---------- */
 .so-place{display:flex;align-items:center;gap:12px}
-.so-place>div{flex:1;min-width:0}.so-place b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.so-place .hint{display:block;margin:2px 0 0}
+.so-place>div{flex:1;min-width:0}.so-place b{display:block;font:700 26px/1.1 var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-place .hint{display:block;margin:3px 0 0}
 .so-place .btn{min-height:44px;padding:0 14px;font-size:15px;flex:none}
-.so-list{list-style:none;margin:10px 0 0;padding:0}
-.so-res{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 16px Barlow,sans-serif}
+#so-pick{margin-top:12px}
+.so-list{margin-top:12px}.so-list:empty{display:none}
+.so-res{display:block;width:100%;text-align:left;padding:11px 16px;border:0;background:none;color:var(--ink);font:500 17px Barlow,sans-serif}
+.so-res b{font-weight:600}
 .so-res:active{background:var(--card2)}
 .so-res span{display:block;font-size:14px;color:var(--mute)}
 #so-map{height:52vh;min-height:300px}
-.mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 .so-m button{display:inline-flex;align-items:center;opacity:.55}
-.so-m button[aria-pressed=true]{opacity:1;border-color:var(--acc)}
-.so-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:14px}
-.so-days button{flex:none;min-width:0;font-size:15px}
-.so-ch{position:relative;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0;touch-action:pan-y}
-.so-ch svg{display:block;user-select:none;-webkit-user-select:none}
-.so-ch text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
-.so-ch .gl{stroke:#1b333d}.so-ch .cx{stroke:#e8f7fa;stroke-opacity:.6}
-.so-ch .hint{margin:8px 14px}
-.so-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 12px 4px;font-size:14px;color:var(--ink)}
-.so-tip{position:absolute;top:8px;min-width:140px;padding:8px 10px;background:rgba(7,17,22,.94);border:1px solid var(--line);border-radius:10px;font-size:14px;pointer-events:none}
-.so-tip p{margin:0 0 4px;color:var(--mute)}
-.so-tip div{display:flex;justify-content:space-between;gap:12px}
-.so-tip small{color:var(--mute);font-weight:500}
-.so-tides{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tide{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:15px}
-.tide.pm b{color:var(--acc)}.tide.bm b{color:var(--mute)}
+.so-m button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.so-tides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:18px;margin-bottom:12px}
+.tide{padding:11px 4px 11px 14px;font-size:14px;color:var(--mute);line-height:1.3}
+.tide+.tide{border-left:1px solid var(--line)}
+.tide b{display:block;font:700 23px/1.1 var(--cond);color:var(--ink)}
+.so-tides .hint{grid-column:1/-1;margin:12px 16px}
 .so-tw{overflow-x:auto}
 .so-t td small{color:var(--mute)}
-table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t th:first-child,table.so-t td:first-child{padding-left:10px}table.so-t th:last-child,table.so-t td:last-child{padding-right:10px}
-.hint a,.note a{color:var(--acc)}
+table.so-t{font-size:14px;margin-top:0}table.so-t th,table.so-t td{padding:9px 4px}table.so-t th{font-size:13px}table.so-t th:first-child,table.so-t td:first-child{padding-left:14px}table.so-t th:last-child,table.so-t td:last-child{padding-right:12px}
 .arr{display:inline-block;font-style:normal;color:var(--acc)}
+/* ---------- petits écrans, puis tablettes et ordinateurs ---------- */
+@media(max-width:374px){.kpi b{font-size:28px}.kpi{padding-left:12px}h1{font-size:36px}.home h1{font-size:58px}.tile:not(.t-plan) b{font-size:20px}}
+@media(hover:hover){
+.tile:hover,.btn:not(:disabled,.ok,.go,.quiet):hover,.chips button:not([aria-pressed=true]):hover,.lists button:not([aria-selected=true]):hover{background:rgba(150,220,235,.2)}
+.t-plan:hover{background:linear-gradient(160deg,rgba(46,196,214,.36),rgba(46,196,214,.13) 70%)}
+.btn.ok:hover{background:#53d3e2}
+.seg button:not([aria-pressed=true]):hover,label.ck:hover,details.card summary:hover,table.cnt tr[data-i]:hover,table.cnt tr[data-site]:hover,.so-res:hover,.ib:not(:disabled):hover{background:rgba(150,220,235,.07)}
+.tri g:not(.on) path:hover{fill:#27687c;stroke:#27687c}
+.nav a:hover{color:#fff}
+}
+@media(min-width:900px){
+:root{--bh:60px;--l:32px;--rr:32px}
+.wrap{max-width:1120px}
+.back,#btitle{display:none}
+.bar-in{max-width:1120px;margin:0 auto}
+body:not(.home) .nav{display:flex;align-items:center;gap:4px;width:100%}
+.nav a{padding:9px 13px;border-radius:10px;color:#b9d3db;text-decoration:none;font-weight:500;font-size:16px;white-space:nowrap}
+.nav a:first-child{margin:0 auto 0 -13px;font:700 26px/1 var(--cond);color:var(--ink)}
+.nav a[aria-current]{background:var(--card2);color:#fff}
+.hero{padding-top:22px;padding-bottom:22px}
+h1{font-size:52px}#kick{font-size:17px}
+.shark{width:330px;right:max(32px,calc(50vw - 560px));top:-6px}
+.home .hero{height:330px;padding-bottom:36px}
+.home h1{font-size:112px}
+.home #kick{font-size:21px;max-width:none}
+.home .shark{width:620px;right:max(20px,calc(50vw - 570px));top:78px;transform:rotate(163deg)}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{padding:20px;min-height:176px}
+.t-plan{grid-column:span 2;grid-row:span 2}
+.t-plan b{font-size:40px}.t-plan .ds{font-size:16px}
+.t-plan .mini{margin:auto -20px -20px 0}
+#hm-plan{height:200px;margin-left:-20px}
+.t-plan .sm{padding:0 22px 20px 0;font-size:34px}.t-plan .sm i{font-size:16px}
+.t-check{min-height:0}
+#sv{max-width:552px}
+.cols{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;align-items:start}
+.cols.half{grid-template-columns:repeat(2,minmax(0,1fr))}
+main .cols>div>h2:first-child,main .cols>div>div>h2:first-child{margin-top:4px}
+.cols dl.dv{margin-top:0}
+.warnbox{max-width:900px}
+#hd-dalton .seg{max-width:400px}
+.tri{max-width:380px;margin-top:24px}
+.big{padding:30px 20px}.big b{font-size:88px}
+#list{columns:3;column-gap:20px}
+#list section{break-inside:avoid;padding-bottom:22px}
+#list h2,#list section:first-child h2{margin-top:0;padding-top:6px}
+#ed{max-width:720px}
+#ck-foot,#cn-foot{display:flex;flex-wrap:wrap}
+#cn-lock,#so-pick{max-width:560px}
+#cn-tabs{max-width:420px}
+.ctl{display:grid;grid-template-columns:420px minmax(0,1fr);gap:0 20px;align-items:center}
+#cn-years,.so-days{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+table.cnt{font-size:16px}
+#cn-rows .cnt th,#cn-rows .cnt td{padding-left:16px;padding-right:16px}
+.stats{columns:2;column-gap:24px;margin-top:30px}
+.stats .bl{break-inside:avoid;padding-bottom:28px}
+.stats .bl h2{margin-top:0}
+.dmap{height:260px}
+.so-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start}
+table.so-t{font-size:15px}
+}
+@media(min-width:600px) and (max-width:899px){#list{columns:2;column-gap:16px}#list section{break-inside:avoid;padding-bottom:20px}#list h2,#list section:first-child h2{margin-top:0;padding-top:6px}#ck-foot:not(:has(.on)){grid-template-columns:1fr 1fr}.home .shark{right:4vw;width:460px}.home #kick{max-width:none}.home .hero{height:290px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="home">
-<header><svg class="shark" viewBox="-6 20 330 82" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
-<path d="M0.0 60.5 L2.5 64.4 L5.0 66.0 L7.5 67.2 L10.0 68.3 L12.5 69.2 L15.0 70.0 L17.4 70.8 L19.9 71.6 L22.4 71.7 L24.9 71.8 L27.3 71.9 L29.8 72.0 L32.3 72.1 L34.8 72.3 L37.2 72.4 L39.7 72.5 L42.2 72.7 L44.7 72.8 L47.2 72.9 L49.6 73.1 L52.1 73.2 L54.6 73.3 L57.1 73.5 L59.6 73.6 L62.1 73.7 L64.6 73.9 L67.1 74.0 L69.5 74.1 L72.0 74.2 L74.5 74.3 L77.0 74.5 L79.5 74.6 L82.0 74.7 L84.5 74.8 L87.0 74.9 L89.6 75.0 L92.1 74.8 L94.6 74.7 L97.1 74.6 L99.6 74.5 L102.2 74.3 L104.7 74.2 L107.2 74.1 L109.7 73.9 L112.2 73.8 L114.8 73.6 L117.3 73.5 L119.8 73.3 L122.4 73.2 L124.9 73.0 L127.4 72.8 L129.9 72.7 L132.5 72.5 L135.0 72.3 L137.5 72.1 L140.0 71.9 L142.6 71.7 L145.1 71.5 L147.6 71.3 L150.1 71.1 L152.7 70.8 L155.2 70.6 L157.7 70.3 L160.2 70.1 L162.7 69.8 L165.3 69.6 L167.8 69.3 L170.3 69.0 L172.8 68.7 L175.3 68.4 L177.8 68.1 L180.3 67.8 L182.8 67.5 L185.3 67.2 L187.9 66.9 L190.4 66.6 L192.9 66.2 L195.4 65.9 L197.9 65.5 L200.4 65.2 L202.9 64.8 L205.4 64.5 L207.9 64.1 L210.3 63.8 L212.8 63.4 L215.3 63.0 L217.8 62.6 L220.3 62.3 L222.8 61.9 L225.3 61.5 L227.8 61.2 L230.3 60.8 L232.8 60.4 L235.2 60.0 L237.7 59.7 L240.2 59.3 L242.7 59.0 L245.2 58.6 L247.7 58.2 L250.2 57.9 L252.6 57.6 L255.1 57.2 L257.6 56.9 L260.1 56.6 L262.6 56.3 L265.1 56.0 L267.6 55.7 L270.1 55.4 L272.6 55.3 L275.1 55.1 L277.6 54.9 L280.1 54.8 L282.6 54.7 L285.0 54.5 L287.5 54.4 L290.0 54.3 L292.5 54.2 L295.0 54.1 L297.5 54.1 L300.0 54.0 L300.0 52.0 L297.5 52.1 L295.0 52.1 L292.5 52.2 L290.0 52.3 L287.5 52.4 L285.0 52.5 L282.4 52.7 L279.9 52.8 L277.4 52.9 L274.9 53.1 L272.4 53.3 L269.9 53.4 L267.4 53.6 L264.9 53.6 L262.4 53.7 L259.9 53.8 L257.4 53.9 L254.9 54.0 L252.4 54.1 L249.8 54.2 L247.3 54.3 L244.8 54.4 L242.3 54.5 L239.8 54.5 L237.3 54.6 L234.8 54.7 L232.2 54.8 L229.7 54.9 L227.2 55.0 L224.7 55.1 L222.2 55.2 L219.7 55.2 L217.2 55.3 L214.7 55.4 L212.2 55.4 L209.7 55.5 L207.1 55.5 L204.6 55.6 L202.1 55.6 L199.6 55.7 L197.1 55.7 L194.6 55.7 L192.1 55.7 L189.6 55.7 L187.1 55.7 L184.7 55.7 L182.2 55.7 L179.7 55.6 L177.2 55.6 L174.7 55.5 L172.2 55.5 L169.7 55.4 L167.2 55.3 L164.7 55.3 L162.3 55.2 L159.8 55.1 L157.3 54.9 L154.8 54.8 L152.3 54.7 L149.9 54.5 L147.4 54.4 L144.9 54.2 L142.4 54.1 L140.0 53.9 L137.5 53.7 L135.0 53.5 L132.5 53.3 L130.1 53.1 L127.6 52.9 L125.1 52.7 L122.6 52.5 L120.2 52.2 L117.7 52.0 L115.2 51.7 L112.8 51.5 L110.3 51.2 L107.8 50.9 L105.3 50.7 L102.8 50.4 L100.4 50.1 L97.9 49.8 L95.4 49.6 L92.9 49.3 L90.4 49.0 L88.0 48.9 L85.5 48.8 L83.0 48.7 L80.5 48.7 L78.0 48.6 L75.5 48.5 L73.0 48.5 L70.5 48.4 L67.9 48.3 L65.4 48.3 L62.9 48.3 L60.4 48.2 L57.9 48.2 L55.4 48.2 L52.9 48.2 L50.4 48.1 L47.8 48.1 L45.3 48.1 L42.8 48.1 L40.3 48.1 L37.8 48.2 L35.2 48.2 L32.7 48.2 L30.2 48.3 L27.7 48.3 L25.1 48.3 L22.6 48.4 L20.1 48.5 L17.6 49.2 L15.0 49.9 L12.5 50.8 L10.0 51.7 L7.5 52.7 L5.0 54.0 L2.5 55.6 L-0.0 59.5 Z" fill="currentColor" fill-opacity=".07"/>
-<path d="M44.7 72.2 C41.3 87.7 54.8 94.1 83.6 90.6 S87.4 83.8 71.6 73.6" fill="currentColor" fill-opacity=".05"/><path d="M45.3 48.7 C42.7 33.1 56.8 27.5 85.6 32.9 S89.0 40.0 72.4 49.1" fill="currentColor" fill-opacity=".05"/><path d="M125.9 72.4 C122.8 79.7 133.1 82.4 152.7 78.7 S155.1 75.5 144.1 71.1" fill="currentColor" fill-opacity=".05"/><path d="M126.1 53.3 C123.2 46.0 133.3 43.4 152.1 46.9 S154.5 50.0 143.9 54.6" fill="currentColor" fill-opacity=".05"/>
-<path d="M258.1 56.8 Q304.0 62.0 314.0 56.0 Q306.0 50.0 257.9 53.9" fill="currentColor" fill-opacity=".05"/>
-<path d="M156.0 62.7 L157.5 63.0 L159.0 63.3 L160.5 63.6 L162.0 63.8 L163.6 64.0 L165.1 64.2 L166.6 64.3 L168.1 64.4 L169.6 64.4 L171.1 64.4 L172.6 64.3 L174.1 64.1 L175.6 63.9 L177.1 63.7 L178.6 63.4 L180.1 63.0 L181.6 62.6 L183.0 62.2 L184.5 61.8 L186.0 61.4 L186.0 61.4 L184.5 61.3 L183.0 61.2 L181.5 61.1 L180.0 61.0 L178.5 60.9 L176.9 60.8 L175.4 60.8 L173.9 60.8 L172.4 60.8 L170.9 60.9 L169.4 60.9 L168.0 61.0 L166.5 61.2 L165.0 61.3 L163.5 61.5 L162.0 61.7 L160.5 62.0 L159.0 62.2 L157.5 62.4 L156.0 62.7 Z" stroke-width=".9"/><path d="M198.0 60.6 L199.1 60.7 L200.1 60.9 L201.2 61.1 L202.3 61.2 L203.3 61.3 L204.4 61.4 L205.5 61.4 L206.5 61.4 L207.6 61.4 L208.6 61.3 L209.7 61.2 L210.7 61.1 L211.8 60.9 L212.8 60.7 L213.8 60.4 L214.9 60.2 L215.9 59.8 L216.9 59.5 L218.0 59.2 L219.0 58.8 L219.0 58.8 L217.9 58.8 L216.9 58.7 L215.8 58.7 L214.8 58.7 L213.7 58.6 L212.6 58.6 L211.6 58.6 L210.5 58.7 L209.5 58.7 L208.4 58.8 L207.4 58.9 L206.3 59.0 L205.3 59.2 L204.2 59.3 L203.2 59.5 L202.2 59.7 L201.1 59.9 L200.1 60.1 L199.0 60.3 L198.0 60.6 Z" stroke-width=".9"/>
-</g><g fill="currentColor" fill-opacity=".55"><circle cx="78.9" cy="62.5" r="1.2"/><circle cx="235.6" cy="57.2" r="0.8"/><circle cx="164.1" cy="67.2" r="1.5"/><circle cx="84.1" cy="56.2" r="1.5"/><circle cx="149.0" cy="63.5" r="1.5"/><circle cx="171.5" cy="58.4" r="1.0"/><circle cx="224.5" cy="58.5" r="0.8"/><circle cx="178.9" cy="57.5" r="0.8"/><circle cx="93.9" cy="52.6" r="1.2"/><circle cx="133.2" cy="66.2" r="1.5"/><circle cx="189.2" cy="64.9" r="1.5"/><circle cx="192.2" cy="61.6" r="1.0"/><circle cx="226.8" cy="56.1" r="1.0"/><circle cx="138.3" cy="59.4" r="1.5"/><circle cx="204.1" cy="62.7" r="1.5"/><circle cx="141.2" cy="61.3" r="1.2"/><circle cx="147.4" cy="61.6" r="1.0"/><circle cx="232.9" cy="58.4" r="0.8"/><circle cx="222.1" cy="61.3" r="1.0"/><circle cx="185.3" cy="59.8" r="0.8"/><circle cx="188.7" cy="58.7" r="1.2"/><circle cx="90.1" cy="52.9" r="1.5"/><circle cx="44.3" cy="66.4" r="1.5"/><circle cx="231.0" cy="55.5" r="1.5"/><circle cx="201.8" cy="63.1" r="0.8"/><circle cx="163.9" cy="65.5" r="1.5"/><circle cx="189.9" cy="59.7" r="1.2"/><circle cx="140.8" cy="70.0" r="1.2"/><circle cx="25.8" cy="52.7" r="0.8"/><circle cx="243.3" cy="58.3" r="1.2"/><circle cx="164.9" cy="58.5" r="0.8"/><circle cx="250.3" cy="55.5" r="1.2"/><circle cx="245.6" cy="57.8" r="1.5"/><circle cx="110.9" cy="69.3" r="1.5"/><circle cx="172.8" cy="63.1" r="0.8"/><circle cx="167.4" cy="67.3" r="1.2"/><circle cx="123.6" cy="66.4" r="1.0"/><circle cx="240.3" cy="56.7" r="1.2"/><circle cx="144.4" cy="63.5" r="0.8"/><circle cx="206.4" cy="63.4" r="1.2"/><circle cx="28.6" cy="62.3" r="1.0"/><circle cx="37.8" cy="62.8" r="1.5"/><circle cx="105.3" cy="70.3" r="1.2"/><circle cx="194.2" cy="56.9" r="0.8"/><circle cx="244.4" cy="54.9" r="1.2"/><circle cx="82.0" cy="60.8" r="1.2"/><circle cx="65.2" cy="54.6" r="1.2"/><circle cx="218.8" cy="57.5" r="1.5"/><circle cx="48.1" cy="66.8" r="1.0"/><circle cx="95.8" cy="56.6" r="1.2"/><circle cx="79.4" cy="55.1" r="1.5"/><circle cx="173.8" cy="57.8" r="1.2"/><circle cx="243.3" cy="57.3" r="1.0"/><circle cx="125.2" cy="68.6" r="1.0"/><circle cx="42.4" cy="65.1" r="1.0"/><circle cx="228.4" cy="57.8" r="1.0"/><circle cx="205.5" cy="56.7" r="1.0"/><circle cx="96.6" cy="68.9" r="1.0"/><circle cx="223.4" cy="57.6" r="0.8"/><circle cx="210.2" cy="58.6" r="1.0"/><circle cx="121.3" cy="63.1" r="1.2"/><circle cx="131.3" cy="65.0" r="1.2"/><circle cx="121.0" cy="61.3" r="1.5"/><circle cx="60.4" cy="50.9" r="1.5"/><circle cx="153.2" cy="69.0" r="1.0"/><circle cx="31.5" cy="59.3" r="1.2"/><circle cx="149.7" cy="68.0" r="0.8"/><circle cx="222.4" cy="61.1" r="0.8"/><circle cx="210.9" cy="56.6" r="1.0"/><circle cx="231.3" cy="59.6" r="0.8"/><circle cx="27.0" cy="64.7" r="1.0"/><circle cx="140.2" cy="59.2" r="0.8"/><circle cx="145.3" cy="61.7" r="0.8"/><circle cx="103.0" cy="57.6" r="1.5"/><circle cx="211.2" cy="56.7" r="1.0"/><circle cx="69.6" cy="61.9" r="0.8"/><circle cx="63.4" cy="67.0" r="1.0"/><circle cx="214.0" cy="56.2" r="1.5"/><circle cx="35.6" cy="55.8" r="1.2"/><circle cx="166.8" cy="62.6" r="0.8"/><circle cx="133.2" cy="67.1" r="0.8"/><circle cx="222.1" cy="60.1" r="0.8"/><circle cx="53.0" cy="52.0" r="0.8"/><circle cx="221.2" cy="56.4" r="1.5"/><circle cx="97.1" cy="58.5" r="1.2"/><circle cx="113.2" cy="60.7" r="1.2"/><circle cx="107.5" cy="56.8" r="1.2"/><circle cx="123.1" cy="56.7" r="0.8"/><circle cx="189.3" cy="60.1" r="0.8"/><circle cx="154.8" cy="56.9" r="1.5"/><circle cx="13.5" cy="67.5" r="1.4"/><circle cx="13.5" cy="52.5" r="1.4"/></g></svg><div class="wrap">
-<div class="top"><button class="back" id="back" aria-label="Retour aux outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Outils</button><p class="kick" id="kick">Boîte à outils de plongée</p></div>
-<h1 id="title">Scylio</h1>
-<p class="sub" id="hsub">Planifier, calculer, préparer.</p>
-<div id="hd-check" hidden>
+<header class="bar"><div class="bar-in"><button class="back" id="back" aria-label="Retour aux outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Outils</button><span id="btitle" aria-hidden="true"></span>
+<nav class="nav" id="nav" aria-label="Outils"><a href="#">Scylio</a><a href="#planificateur">Planificateur</a><a href="#dalton">Dalton</a><a href="#sac">SAC</a><a href="#carnet">Carnet</a><a href="#sortie">Organisation</a><a href="#checklist">Check lists</a></nav></div></header>
+<div class="hero"><svg class="rays" viewBox="0 0 400 420" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff3fb" stop-opacity=".17"/><stop offset="1" stop-color="#bff3fb" stop-opacity="0"/></linearGradient></defs><g fill="url(#ray)"><path d="M250 0H318L176 420H60z"/><path d="M340 0H362L262 420H214z"/><path d="M150 0H176L70 420H12z" opacity=".6"/><path d="M382 0H420L400 420H318z" opacity=".5"/></g></svg>
+<svg class="shark" viewBox="-6 20 330 82" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f0e0c4"/><stop offset=".5" stop-color="#d9c29c"/><stop offset="1" stop-color="#b3946a"/></linearGradient></defs>
+<g class="swim"><path class="sd" transform="translate(-6 -17)" d="M0.0 60.5 L2.5 64.4 L5.0 66.0 L7.5 67.2 L10.0 68.3 L12.5 69.2 L15.0 70.0 L17.4 70.8 L19.9 71.6 L22.4 71.7 L24.9 71.8 L27.3 71.9 L29.8 72.0 L32.3 72.1 L34.8 72.3 L37.2 72.4 L39.7 72.5 L42.2 72.7 L44.7 72.8 L47.2 72.9 L49.6 73.1 L52.1 73.2 L54.6 73.3 L57.1 73.5 L59.6 73.6 L62.1 73.7 L64.6 73.9 L67.1 74.0 L69.5 74.1 L72.0 74.2 L74.5 74.3 L77.0 74.5 L79.5 74.6 L82.0 74.7 L84.5 74.8 L87.0 74.9 L89.6 75.0 L92.1 74.8 L94.6 74.7 L97.1 74.6 L99.6 74.5 L102.2 74.3 L104.7 74.2 L107.2 74.1 L109.7 73.9 L112.2 73.8 L114.8 73.6 L117.3 73.5 L119.8 73.3 L122.4 73.2 L124.9 73.0 L127.4 72.8 L129.9 72.7 L132.5 72.5 L135.0 72.3 L137.5 72.1 L140.0 71.9 L142.6 71.7 L145.1 71.5 L147.6 71.3 L150.1 71.1 L152.7 70.8 L155.2 70.6 L157.7 70.3 L160.2 70.1 L162.7 69.8 L165.3 69.6 L167.8 69.3 L170.3 69.0 L172.8 68.7 L175.3 68.4 L177.8 68.1 L180.3 67.8 L182.8 67.5 L185.3 67.2 L187.9 66.9 L190.4 66.6 L192.9 66.2 L195.4 65.9 L197.9 65.5 L200.4 65.2 L202.9 64.8 L205.4 64.5 L207.9 64.1 L210.3 63.8 L212.8 63.4 L215.3 63.0 L217.8 62.6 L220.3 62.3 L222.8 61.9 L225.3 61.5 L227.8 61.2 L230.3 60.8 L232.8 60.4 L235.2 60.0 L237.7 59.7 L240.2 59.3 L242.7 59.0 L245.2 58.6 L247.7 58.2 L250.2 57.9 L252.6 57.6 L255.1 57.2 L257.6 56.9 L260.1 56.6 L262.6 56.3 L265.1 56.0 L267.6 55.7 L270.1 55.4 L272.6 55.3 L275.1 55.1 L277.6 54.9 L280.1 54.8 L282.6 54.7 L285.0 54.5 L287.5 54.4 L290.0 54.3 L292.5 54.2 L295.0 54.1 L297.5 54.1 L300.0 54.0 L300.0 52.0 L297.5 52.1 L295.0 52.1 L292.5 52.2 L290.0 52.3 L287.5 52.4 L285.0 52.5 L282.4 52.7 L279.9 52.8 L277.4 52.9 L274.9 53.1 L272.4 53.3 L269.9 53.4 L267.4 53.6 L264.9 53.6 L262.4 53.7 L259.9 53.8 L257.4 53.9 L254.9 54.0 L252.4 54.1 L249.8 54.2 L247.3 54.3 L244.8 54.4 L242.3 54.5 L239.8 54.5 L237.3 54.6 L234.8 54.7 L232.2 54.8 L229.7 54.9 L227.2 55.0 L224.7 55.1 L222.2 55.2 L219.7 55.2 L217.2 55.3 L214.7 55.4 L212.2 55.4 L209.7 55.5 L207.1 55.5 L204.6 55.6 L202.1 55.6 L199.6 55.7 L197.1 55.7 L194.6 55.7 L192.1 55.7 L189.6 55.7 L187.1 55.7 L184.7 55.7 L182.2 55.7 L179.7 55.6 L177.2 55.6 L174.7 55.5 L172.2 55.5 L169.7 55.4 L167.2 55.3 L164.7 55.3 L162.3 55.2 L159.8 55.1 L157.3 54.9 L154.8 54.8 L152.3 54.7 L149.9 54.5 L147.4 54.4 L144.9 54.2 L142.4 54.1 L140.0 53.9 L137.5 53.7 L135.0 53.5 L132.5 53.3 L130.1 53.1 L127.6 52.9 L125.1 52.7 L122.6 52.5 L120.2 52.2 L117.7 52.0 L115.2 51.7 L112.8 51.5 L110.3 51.2 L107.8 50.9 L105.3 50.7 L102.8 50.4 L100.4 50.1 L97.9 49.8 L95.4 49.6 L92.9 49.3 L90.4 49.0 L88.0 48.9 L85.5 48.8 L83.0 48.7 L80.5 48.7 L78.0 48.6 L75.5 48.5 L73.0 48.5 L70.5 48.4 L67.9 48.3 L65.4 48.3 L62.9 48.3 L60.4 48.2 L57.9 48.2 L55.4 48.2 L52.9 48.2 L50.4 48.1 L47.8 48.1 L45.3 48.1 L42.8 48.1 L40.3 48.1 L37.8 48.2 L35.2 48.2 L32.7 48.2 L30.2 48.3 L27.7 48.3 L25.1 48.3 L22.6 48.4 L20.1 48.5 L17.6 49.2 L15.0 49.9 L12.5 50.8 L10.0 51.7 L7.5 52.7 L5.0 54.0 L2.5 55.6 L-0.0 59.5 Z M44.7 72.2 C41.3 87.7 54.8 94.1 83.6 90.6 S87.4 83.8 71.6 73.6 M45.3 48.7 C42.7 33.1 56.8 27.5 85.6 32.9 S89.0 40.0 72.4 49.1 M125.9 72.4 C122.8 79.7 133.1 82.4 152.7 78.7 S155.1 75.5 144.1 71.1 M126.1 53.3 C123.2 46.0 133.3 43.4 152.1 46.9 S154.5 50.0 143.9 54.6 M258.1 56.8 Q304.0 62.0 314.0 56.0 Q306.0 50.0 257.9 53.9"/>
+<g class="o"><path class="f" d="M44.7 72.2 C41.3 87.7 54.8 94.1 83.6 90.6 S87.4 83.8 71.6 73.6"/><path class="f" d="M45.3 48.7 C42.7 33.1 56.8 27.5 85.6 32.9 S89.0 40.0 72.4 49.1"/><path class="f" d="M125.9 72.4 C122.8 79.7 133.1 82.4 152.7 78.7 S155.1 75.5 144.1 71.1"/><path class="f" d="M126.1 53.3 C123.2 46.0 133.3 43.4 152.1 46.9 S154.5 50.0 143.9 54.6"/>
+<path class="b" d="M0.0 60.5 L2.5 64.4 L5.0 66.0 L7.5 67.2 L10.0 68.3 L12.5 69.2 L15.0 70.0 L17.4 70.8 L19.9 71.6 L22.4 71.7 L24.9 71.8 L27.3 71.9 L29.8 72.0 L32.3 72.1 L34.8 72.3 L37.2 72.4 L39.7 72.5 L42.2 72.7 L44.7 72.8 L47.2 72.9 L49.6 73.1 L52.1 73.2 L54.6 73.3 L57.1 73.5 L59.6 73.6 L62.1 73.7 L64.6 73.9 L67.1 74.0 L69.5 74.1 L72.0 74.2 L74.5 74.3 L77.0 74.5 L79.5 74.6 L82.0 74.7 L84.5 74.8 L87.0 74.9 L89.6 75.0 L92.1 74.8 L94.6 74.7 L97.1 74.6 L99.6 74.5 L102.2 74.3 L104.7 74.2 L107.2 74.1 L109.7 73.9 L112.2 73.8 L114.8 73.6 L117.3 73.5 L119.8 73.3 L122.4 73.2 L124.9 73.0 L127.4 72.8 L129.9 72.7 L132.5 72.5 L135.0 72.3 L137.5 72.1 L140.0 71.9 L142.6 71.7 L145.1 71.5 L147.6 71.3 L150.1 71.1 L152.7 70.8 L155.2 70.6 L157.7 70.3 L160.2 70.1 L162.7 69.8 L165.3 69.6 L167.8 69.3 L170.3 69.0 L172.8 68.7 L175.3 68.4 L177.8 68.1 L180.3 67.8 L182.8 67.5 L185.3 67.2 L187.9 66.9 L190.4 66.6 L192.9 66.2 L195.4 65.9 L197.9 65.5 L200.4 65.2 L202.9 64.8 L205.4 64.5 L207.9 64.1 L210.3 63.8 L212.8 63.4 L215.3 63.0 L217.8 62.6 L220.3 62.3 L222.8 61.9 L225.3 61.5 L227.8 61.2 L230.3 60.8 L232.8 60.4 L235.2 60.0 L237.7 59.7 L240.2 59.3 L242.7 59.0 L245.2 58.6 L247.7 58.2 L250.2 57.9 L252.6 57.6 L255.1 57.2 L257.6 56.9 L260.1 56.6 L262.6 56.3 L265.1 56.0 L267.6 55.7 L270.1 55.4 L272.6 55.3 L275.1 55.1 L277.6 54.9 L280.1 54.8 L282.6 54.7 L285.0 54.5 L287.5 54.4 L290.0 54.3 L292.5 54.2 L295.0 54.1 L297.5 54.1 L300.0 54.0 L300.0 52.0 L297.5 52.1 L295.0 52.1 L292.5 52.2 L290.0 52.3 L287.5 52.4 L285.0 52.5 L282.4 52.7 L279.9 52.8 L277.4 52.9 L274.9 53.1 L272.4 53.3 L269.9 53.4 L267.4 53.6 L264.9 53.6 L262.4 53.7 L259.9 53.8 L257.4 53.9 L254.9 54.0 L252.4 54.1 L249.8 54.2 L247.3 54.3 L244.8 54.4 L242.3 54.5 L239.8 54.5 L237.3 54.6 L234.8 54.7 L232.2 54.8 L229.7 54.9 L227.2 55.0 L224.7 55.1 L222.2 55.2 L219.7 55.2 L217.2 55.3 L214.7 55.4 L212.2 55.4 L209.7 55.5 L207.1 55.5 L204.6 55.6 L202.1 55.6 L199.6 55.7 L197.1 55.7 L194.6 55.7 L192.1 55.7 L189.6 55.7 L187.1 55.7 L184.7 55.7 L182.2 55.7 L179.7 55.6 L177.2 55.6 L174.7 55.5 L172.2 55.5 L169.7 55.4 L167.2 55.3 L164.7 55.3 L162.3 55.2 L159.8 55.1 L157.3 54.9 L154.8 54.8 L152.3 54.7 L149.9 54.5 L147.4 54.4 L144.9 54.2 L142.4 54.1 L140.0 53.9 L137.5 53.7 L135.0 53.5 L132.5 53.3 L130.1 53.1 L127.6 52.9 L125.1 52.7 L122.6 52.5 L120.2 52.2 L117.7 52.0 L115.2 51.7 L112.8 51.5 L110.3 51.2 L107.8 50.9 L105.3 50.7 L102.8 50.4 L100.4 50.1 L97.9 49.8 L95.4 49.6 L92.9 49.3 L90.4 49.0 L88.0 48.9 L85.5 48.8 L83.0 48.7 L80.5 48.7 L78.0 48.6 L75.5 48.5 L73.0 48.5 L70.5 48.4 L67.9 48.3 L65.4 48.3 L62.9 48.3 L60.4 48.2 L57.9 48.2 L55.4 48.2 L52.9 48.2 L50.4 48.1 L47.8 48.1 L45.3 48.1 L42.8 48.1 L40.3 48.1 L37.8 48.2 L35.2 48.2 L32.7 48.2 L30.2 48.3 L27.7 48.3 L25.1 48.3 L22.6 48.4 L20.1 48.5 L17.6 49.2 L15.0 49.9 L12.5 50.8 L10.0 51.7 L7.5 52.7 L5.0 54.0 L2.5 55.6 L-0.0 59.5 Z"/>
+<path class="f" d="M258.1 56.8 Q304.0 62.0 314.0 56.0 Q306.0 50.0 257.9 53.9"/>
+<path class="k" d="M156.0 62.7 L157.5 63.0 L159.0 63.3 L160.5 63.6 L162.0 63.8 L163.6 64.0 L165.1 64.2 L166.6 64.3 L168.1 64.4 L169.6 64.4 L171.1 64.4 L172.6 64.3 L174.1 64.1 L175.6 63.9 L177.1 63.7 L178.6 63.4 L180.1 63.0 L181.6 62.6 L183.0 62.2 L184.5 61.8 L186.0 61.4 L186.0 61.4 L184.5 61.3 L183.0 61.2 L181.5 61.1 L180.0 61.0 L178.5 60.9 L176.9 60.8 L175.4 60.8 L173.9 60.8 L172.4 60.8 L170.9 60.9 L169.4 60.9 L168.0 61.0 L166.5 61.2 L165.0 61.3 L163.5 61.5 L162.0 61.7 L160.5 62.0 L159.0 62.2 L157.5 62.4 L156.0 62.7 Z"/><path class="k" d="M198.0 60.6 L199.1 60.7 L200.1 60.9 L201.2 61.1 L202.3 61.2 L203.3 61.3 L204.4 61.4 L205.5 61.4 L206.5 61.4 L207.6 61.4 L208.6 61.3 L209.7 61.2 L210.7 61.1 L211.8 60.9 L212.8 60.7 L213.8 60.4 L214.9 60.2 L215.9 59.8 L216.9 59.5 L218.0 59.2 L219.0 58.8 L219.0 58.8 L217.9 58.8 L216.9 58.7 L215.8 58.7 L214.8 58.7 L213.7 58.6 L212.6 58.6 L211.6 58.6 L210.5 58.7 L209.5 58.7 L208.4 58.8 L207.4 58.9 L206.3 59.0 L205.3 59.2 L204.2 59.3 L203.2 59.5 L202.2 59.7 L201.1 59.9 L200.1 60.1 L199.0 60.3 L198.0 60.6 Z"/></g>
+<g class="p"><circle cx="78.9" cy="62.5" r="1.2"/><circle cx="235.6" cy="57.2" r="0.8"/><circle cx="164.1" cy="67.2" r="1.5"/><circle cx="84.1" cy="56.2" r="1.5"/><circle cx="149.0" cy="63.5" r="1.5"/><circle cx="171.5" cy="58.4" r="1.0"/><circle cx="224.5" cy="58.5" r="0.8"/><circle cx="178.9" cy="57.5" r="0.8"/><circle cx="93.9" cy="52.6" r="1.2"/><circle cx="133.2" cy="66.2" r="1.5"/><circle cx="189.2" cy="64.9" r="1.5"/><circle cx="192.2" cy="61.6" r="1.0"/><circle cx="226.8" cy="56.1" r="1.0"/><circle cx="138.3" cy="59.4" r="1.5"/><circle cx="204.1" cy="62.7" r="1.5"/><circle cx="141.2" cy="61.3" r="1.2"/><circle cx="147.4" cy="61.6" r="1.0"/><circle cx="232.9" cy="58.4" r="0.8"/><circle cx="222.1" cy="61.3" r="1.0"/><circle cx="185.3" cy="59.8" r="0.8"/><circle cx="188.7" cy="58.7" r="1.2"/><circle cx="90.1" cy="52.9" r="1.5"/><circle cx="44.3" cy="66.4" r="1.5"/><circle cx="231.0" cy="55.5" r="1.5"/><circle cx="201.8" cy="63.1" r="0.8"/><circle cx="163.9" cy="65.5" r="1.5"/><circle cx="189.9" cy="59.7" r="1.2"/><circle cx="140.8" cy="70.0" r="1.2"/><circle cx="25.8" cy="52.7" r="0.8"/><circle cx="243.3" cy="58.3" r="1.2"/><circle cx="164.9" cy="58.5" r="0.8"/><circle cx="250.3" cy="55.5" r="1.2"/><circle cx="245.6" cy="57.8" r="1.5"/><circle cx="110.9" cy="69.3" r="1.5"/><circle cx="172.8" cy="63.1" r="0.8"/><circle cx="167.4" cy="67.3" r="1.2"/><circle cx="123.6" cy="66.4" r="1.0"/><circle cx="240.3" cy="56.7" r="1.2"/><circle cx="144.4" cy="63.5" r="0.8"/><circle cx="206.4" cy="63.4" r="1.2"/><circle cx="28.6" cy="62.3" r="1.0"/><circle cx="37.8" cy="62.8" r="1.5"/><circle cx="105.3" cy="70.3" r="1.2"/><circle cx="194.2" cy="56.9" r="0.8"/><circle cx="244.4" cy="54.9" r="1.2"/><circle cx="82.0" cy="60.8" r="1.2"/><circle cx="65.2" cy="54.6" r="1.2"/><circle cx="218.8" cy="57.5" r="1.5"/><circle cx="48.1" cy="66.8" r="1.0"/><circle cx="95.8" cy="56.6" r="1.2"/><circle cx="79.4" cy="55.1" r="1.5"/><circle cx="173.8" cy="57.8" r="1.2"/><circle cx="243.3" cy="57.3" r="1.0"/><circle cx="125.2" cy="68.6" r="1.0"/><circle cx="42.4" cy="65.1" r="1.0"/><circle cx="228.4" cy="57.8" r="1.0"/><circle cx="205.5" cy="56.7" r="1.0"/><circle cx="96.6" cy="68.9" r="1.0"/><circle cx="223.4" cy="57.6" r="0.8"/><circle cx="210.2" cy="58.6" r="1.0"/><circle cx="121.3" cy="63.1" r="1.2"/><circle cx="131.3" cy="65.0" r="1.2"/><circle cx="121.0" cy="61.3" r="1.5"/><circle cx="60.4" cy="50.9" r="1.5"/><circle cx="153.2" cy="69.0" r="1.0"/><circle cx="31.5" cy="59.3" r="1.2"/><circle cx="149.7" cy="68.0" r="0.8"/><circle cx="222.4" cy="61.1" r="0.8"/><circle cx="210.9" cy="56.6" r="1.0"/><circle cx="231.3" cy="59.6" r="0.8"/><circle cx="27.0" cy="64.7" r="1.0"/><circle cx="140.2" cy="59.2" r="0.8"/><circle cx="145.3" cy="61.7" r="0.8"/><circle cx="103.0" cy="57.6" r="1.5"/><circle cx="211.2" cy="56.7" r="1.0"/><circle cx="69.6" cy="61.9" r="0.8"/><circle cx="63.4" cy="67.0" r="1.0"/><circle cx="214.0" cy="56.2" r="1.5"/><circle cx="35.6" cy="55.8" r="1.2"/><circle cx="166.8" cy="62.6" r="0.8"/><circle cx="133.2" cy="67.1" r="0.8"/><circle cx="222.1" cy="60.1" r="0.8"/><circle cx="53.0" cy="52.0" r="0.8"/><circle cx="221.2" cy="56.4" r="1.5"/><circle cx="97.1" cy="58.5" r="1.2"/><circle cx="113.2" cy="60.7" r="1.2"/><circle cx="107.5" cy="56.8" r="1.2"/><circle cx="123.1" cy="56.7" r="0.8"/><circle cx="189.3" cy="60.1" r="0.8"/><circle cx="154.8" cy="56.9" r="1.5"/><circle cx="13.5" cy="67.5" r="1.4"/><circle cx="13.5" cy="52.5" r="1.4"/></g></g></svg>
+<div class="wrap"><h1 id="title">Scylio</h1><p id="kick"></p></div></div>
+<div id="hd-check" hidden><div class="wrap">
 <div class="lists" id="lists" role="tablist" aria-label="Mes check lists"></div>
-<p id="count">0 sur 0 pris</p>
-<div class="bar"><i id="fill"></i></div>
-</div>
-<div id="hd-dalton" hidden>
+<div class="prog"><div class="pb"><i id="fill"></i></div><p id="count">0 sur 0 pris</p></div>
+</div></div>
+<div id="hd-dalton" hidden><div class="wrap">
 <div class="seg" role="group" aria-label="Je cherche">
 <button data-q="mod" aria-pressed="true">MOD</button>
 <button data-q="mix" aria-pressed="false">Best mix</button>
 <button data-q="ppo2" aria-pressed="false">PPO2</button>
 </div>
-</div>
-</div></header>
+</div></div>
 <main><div class="wrap">
 
 <section id="v-home">
-<nav class="tiles">
-<a class="tile" href="#planificateur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l3 12h3v-3h3v-3h3v-3h5"/><path d="M2 20h20" opacity=".5"/></svg><div><b>Planificateur déco</b><span>Paliers Bühlmann ZH-L16C avec GF, nitrox, trimix, gaz de déco</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
-<a class="tile" href="#dalton"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><div><b>Triangle de Dalton</b><span>MOD, best mix et PPO2 d'un mélange</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
-<a class="tile" href="#sac"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="16" rx="4"/><path d="M10 6V3h4v3M12 11v4l2 2"/></svg><div><b>Calculateur de SAC</b><span>Ta consommation en surface à partir d'une plongée réelle</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
-<a class="tile" href="#carnet"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6" opacity=".6"/></svg><div><b>Carnet de plongée</b><span>Ton carnet du cloud Subsurface, en lecture seule</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
-<a class="tile" href="#sortie"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" opacity=".6"/><circle cx="16" cy="6" r="3"/></svg><div><b>Organisation de plongée</b><span>Météo, vagues et marées d'un port, du large ou d'un site</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
-<a class="tile" href="#checklist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check list</b><span>Tes listes de matériel, à créer et organiser</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<nav class="tiles" aria-label="Outils">
+<a class="tile t-plan" href="#planificateur"><b>Planificateur déco</b><span class="ds">Paliers ZH-L16C avec GF, nitrox, trimix, gaz de déco</span><span class="mini"><span id="hm-plan"></span><span class="sm" id="hm-sum"></span></span></a>
+<a class="tile" href="#dalton"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><b>Triangle de Dalton</b><span class="ds">MOD, best mix, PPO2</span></a>
+<a class="tile" href="#sac"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="16" rx="4"/><path d="M10 6V3h4v3M12 11v4l2 2"/></svg><b>Calculateur de SAC</b><span class="ds">Conso en surface</span></a>
+<a class="tile" href="#carnet"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6" opacity=".6"/></svg><b>Carnet de plongée</b><span class="ds" id="hm-carnet"></span></a>
+<a class="tile" href="#sortie"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" opacity=".6"/><circle cx="16" cy="6" r="3"/></svg><b>Organisation de plongée</b><span class="ds" id="hm-sortie"></span></a>
+<a class="tile t-check" href="#checklist"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check lists</b><span class="ds" id="hm-check"></span><div class="pb"><i id="hm-fill"></i></div></div></a>
 </nav>
-<p class="note">Tout reste enregistré sur ce téléphone, même hors ligne une fois la page chargée.</p>
+<p class="note">Tout reste enregistré sur cet appareil, même hors ligne une fois la page chargée.</p>
 <details class="card fold" id="sv" style="margin-top:14px"><summary><b>Sauvegarde</b><span class="sum">exporter, importer</span></summary><div class="fb">
 <p class="hint">Un fichier avec tes check lists, les réglages des outils et tes lieux. Il contient aussi l'e-mail du carnet, mais ni le mot de passe ni les plongées : après un import, relie ton carnet et il se recharge.</p>
 <button class="btn ok" id="sv-out">Exporter mes données</button>
@@ -373,7 +498,9 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <section id="v-planificateur" hidden>
 <div class="warnbox"><b>Outil d'aide à la planification uniquement.</b> Il ne remplace ni un ordinateur de plongée, ni une formation à la plongée en décompression, ni une table validée. Vérifiez chaque plan avec un autre outil et plongez dans les limites de votre formation.</div>
 
+<div class="cols"><div>
 <h2>Paramètres</h2>
+<div class="folds">
 <details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><label class="sw"><span>Multi niveaux</span><input type="checkbox" id="p-multi"></label>
 <div id="p-simple"><div class="grid">
 <div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
@@ -399,7 +526,7 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <details class="card fold" data-k="gf"><summary><b>Gradient factors</b><span class="sum" id="s-gf"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-gfl">GF bas</label><div class="unit"><input id="p-gfl" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="p-gfh">GF haut</label><div class="unit"><input id="p-gfh" inputmode="numeric" autocomplete="off"><em>%</em></div></div>
-</div><p class="hint" style="margin:10px 0 0">Saisis n'importe quel couple (10 à 100 %, bas ≤ haut) ou choisis un couple courant :</p><div class="chips pick" data-for="gf" id="gf-chips"><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button><button data-g="perso">Autre…</button></div></div></details>
+</div><p class="hint" style="margin:10px 0 0">Saisis n'importe quel couple (10 à 100 %, bas ≤ haut) ou choisis un couple courant :</p><div class="chips pick even" data-for="gf" id="gf-chips" ><button data-g="70/80">70/80</button><button data-g="70/85">70/85</button><button data-g="80/80">80/80</button><button data-g="85/85">85/85</button><button data-g="perso">Autre…</button></div></div></details>
 
 <details class="card fold" data-k="conso"><summary><b>Consommation</b><span class="sum" id="s-conso"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-sacb">SAC fond</label><div class="unit"><input id="p-sacb" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
@@ -407,8 +534,8 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <div class="f"><label for="p-sacd">SAC déco</label><div class="unit"><input id="p-sacd" inputmode="decimal" autocomplete="off"><em>L/min</em></div></div>
 <div class="f"><label for="p-wfd">Effort déco</label><select id="p-wfd"><option value="1">× 1</option><option value="1.2">× 1,2</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
 </div>
-<div class="grid" style="margin-top:12px"><div class="f"><label for="p-mgf">Facteur minimum gas</label><select id="p-mgf"><option value="1">× 1</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
-<div class="f"><label for="p-strat">Turn pressure</label><select id="p-strat"><option value="tout">Tout le gaz utilisable</option><option value="moitie">Moitié du gaz utilisable</option><option value="tiers">Tiers du gaz utilisable</option></select></div></div><p class="hint">Consommation en surface (SAC). Les facteurs d'effort multiplient la conso du fond (descente comprise) et celle de la remontée et des paliers : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice. Le minimum gas n'utilise pas ces facteurs mais le sien.</p></div></details>
+<div class="grid" style="margin-top:12px"><div class="f fw"><label for="p-mgf">Facteur minimum gas</label><select id="p-mgf"><option value="1">× 1</option><option value="1.5">× 1,5</option><option value="2">× 2</option></select></div>
+<div class="f fw"><label for="p-strat">Turn pressure</label><select id="p-strat"><option value="tout">Tout le gaz utilisable</option><option value="moitie">Moitié du gaz utilisable</option><option value="tiers">Tiers du gaz utilisable</option></select></div></div><p class="hint">Consommation en surface (SAC). Les facteurs d'effort multiplient la conso du fond (descente comprise) et celle de la remontée et des paliers : × 1 à 1,2 en eau calme, × 1,5 à 2 avec du courant, du froid, du stress ou un exercice. Le minimum gas n'utilise pas ces facteurs mais le sien.</p></div></details>
 
 <details class="card fold" data-k="reglages" id="p-adv"><summary><b>Réglages</b><span class="sum" id="s-reglages"></span></summary><div class="fb">
 <div class="grid">
@@ -423,28 +550,30 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 </div>
 <p class="hint">Pression surface : 1,013 bar au niveau de la mer, environ 0,9 bar à 1 000 m d'altitude.</p>
 </div></details>
-
+</div></div>
+<div>
 <h2>Paliers obligatoires</h2>
 <div id="p-out"></div>
 <details class="card fold" data-k="hyp" style="margin-top:26px"><summary><b>Hypothèses et formules</b><span class="sum">modèle, gaz, minimum gas</span></summary><div class="fb">
 <div id="p-mgf-d" class="mgf"></div>
 <ul class="hyp" id="p-hyp"></ul></div></details>
+</div></div>
 </section>
 
 <section id="v-dalton" hidden>
-<svg class="tri" viewBox="0 0 300 200" aria-hidden="true">
-<path d="M150 22L272 178H28z" fill="#0d1c23" stroke="#1d5363" stroke-width="2"/>
-<path d="M66 128H234M150 128V178" stroke="#1d5363" stroke-width="2"/>
-<g id="t-ppo2"><circle cx="150" cy="86" r="24" fill="#10232c"/><text class="k" x="150" y="94" text-anchor="middle" font-size="22">PPO2</text></g>
-<g id="t-pabs"><circle cx="100" cy="153" r="22" fill="#10232c"/><text class="k" x="100" y="161" text-anchor="middle" font-size="22">Pabs</text></g>
-<g id="t-fo2"><circle cx="200" cy="153" r="22" fill="#10232c"/><text class="k" x="200" y="161" text-anchor="middle" font-size="22">FO2</text></g>
-<text class="lab" x="150" y="197" text-anchor="middle" font-size="13">PPO2 = Pabs × FO2</text>
+<div class="cols half"><div>
+<svg class="tri" id="tri" viewBox="0 0 300 232" aria-hidden="true">
+<g id="t-ppo2" data-q="ppo2"><path d="M150 14L215 116H85z"/><text x="150" y="97">PPO2</text></g>
+<g id="t-pabs" data-q="mod"><path d="M77 129H143V222H18z"/><text x="93" y="188">Pabs</text></g>
+<g id="t-fo2" data-q="mix"><path d="M157 129H223L282 222H157z"/><text x="207" y="188">FO2</text></g>
 </svg>
+<p class="formula" id="d-formula"></p>
+</div><div>
 
 <div id="ds-mod">
 <h2>MOD d'un mélange</h2>
 <div class="card"><div class="f"><label for="d-fo2">Oxygène du mélange</label><div class="unit"><input id="d-fo2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
-<div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2"><div class="chips pick" data-set="d-ppo2"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div></div>
+<div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2"><div class="chips pick even" data-set="d-ppo2"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div></div>
 <div class="big" id="d-mod-out"></div>
 </div>
 
@@ -454,7 +583,7 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <div class="f"><label for="d-depth">Profondeur</label><div class="unit"><input id="d-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 <div class="f"><label for="d-end">END max</label><div class="unit"><input id="d-end" inputmode="decimal" autocomplete="off" placeholder="—"><em>m</em></div></div>
 </div>
-<div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2b"><div class="chips pick" data-set="d-ppo2b"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div>
+<div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2b"><div class="chips pick even" data-set="d-ppo2b"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div>
 <p class="hint">END max (profondeur équivalente narcotique, O2 compté narcotique) : laisser vide pour un nitrox, la remplir pour obtenir le trimix.</p></div>
 <div class="big" id="d-mix-out"></div>
 </div>
@@ -468,24 +597,28 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <div class="big" id="d-ppo2-out"></div>
 </div>
 <p class="note">Calcul classique : Pabs = 1 bar + profondeur / 10, eau de mer. MOD arrondie au mètre inférieur, FO2 du best mix arrondie au pour cent inférieur, hélium au pour cent supérieur.</p>
+</div></div>
 </section>
 
 <section id="v-sac" hidden>
+<div class="cols half"><div>
 <h2>Ta plongée</h2>
 <div class="card"><div class="grid">
 <div class="f"><label for="sa-tank">Bloc</label><select id="sa-tank"><option value="7">7 L</option><option value="11">11 L (S80)</option><option value="12">12 L</option><option value="15">15 L</option><option value="17">2 x 8,5 L</option><option value="24">2 x 12 L</option></select></div>
 <div class="f"><label for="sa-time">Temps de plongée</label><div class="unit"><input id="sa-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
 <div class="f"><label for="sa-p0">Pression de départ</label><div class="unit"><input id="sa-p0" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
 <div class="f"><label for="sa-p1">Pression de fin</label><div class="unit"><input id="sa-p1" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
-<div class="f"><label for="sa-depth">Profondeur moyenne</label><div class="unit"><input id="sa-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
+<div class="f fw"><label for="sa-depth">Profondeur moyenne</label><div class="unit"><input id="sa-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 </div><p class="hint">La profondeur moyenne est affichée par la plupart des ordinateurs dans le carnet de plongée.</p></div>
+</div><div>
 <div class="big" id="sa-out"></div>
-<div class="foot"><button class="btn" id="sa-use">Utiliser comme conso fond du planificateur</button></div>
+<div class="foot" style="margin-top:12px"><button class="btn" id="sa-use">Utiliser comme conso fond du planificateur</button></div>
 <p class="note" id="sa-note">SAC = (pression de départ − pression de fin) × volume ÷ (temps × pression absolue moyenne), avec Pabs = 1 bar + profondeur moyenne / 10. Gaz parfait.</p>
+</div></div>
 </section>
 <section id="v-carnet" hidden>
 <div id="cn-lock" hidden>
-<div class="card" style="margin-top:16px">
+<div class="card">
 <form id="cn-form" autocomplete="on">
 <div class="f"><label for="cn-email">E-mail du cloud Subsurface</label><input id="cn-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
 <div class="f" style="margin-top:12px"><label for="cn-pw">Mot de passe du cloud Subsurface</label><input id="cn-pw" type="password" autocomplete="current-password" enterkeyhint="go"></div>
@@ -497,9 +630,9 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 </div>
 </div>
 <div id="cn-list" hidden>
-<div class="seg cn-tabs" id="cn-tabs" role="group" aria-label="Affichage du carnet"><button data-t="liste" aria-pressed="true">Liste</button><button data-t="carte" aria-pressed="false">Carte</button><button data-t="stats" aria-pressed="false">Stats</button></div>
-<div class="chips pick" id="cn-years" role="group" aria-label="Année"></div>
-<details class="card fold" id="cn-filt" style="margin-top:12px"><summary><b>Filtres</b><span class="sum" id="cn-fsum">Aucun</span></summary>
+<div class="ctl"><div class="seg" id="cn-tabs" role="group" aria-label="Affichage du carnet"><button data-t="liste" aria-pressed="true">Liste</button><button data-t="carte" aria-pressed="false">Carte</button><button data-t="stats" aria-pressed="false">Stats</button></div>
+<div class="chips pick" id="cn-years" role="group" aria-label="Année"></div></div>
+<details class="card fold" id="cn-filt"><summary><b>Filtres</b><span class="sum" id="cn-fsum">Aucun</span></summary>
 <div class="fb"><div class="f"><label for="cn-site">Lieu</label><select id="cn-site"></select></div>
 <div class="grid" style="margin-top:10px"><div class="f"><label for="cn-dmin">Prof. max, de</label><div class="unit"><input id="cn-dmin" inputmode="decimal" autocomplete="off" placeholder="0"><em>m</em></div></div><div class="f"><label for="cn-dmax">à</label><div class="unit"><input id="cn-dmax" inputmode="decimal" autocomplete="off" placeholder="∞"><em>m</em></div></div>
 <div class="f"><label for="cn-tmin">Durée, de</label><div class="unit"><input id="cn-tmin" inputmode="decimal" autocomplete="off" placeholder="0"><em>min</em></div></div><div class="f"><label for="cn-tmax">à</label><div class="unit"><input id="cn-tmax" inputmode="decimal" autocomplete="off" placeholder="∞"><em>min</em></div></div></div>
@@ -508,23 +641,23 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <input class="cn-search" id="cn-q" type="search" placeholder="Chercher un site, un binôme, un voyage…" autocomplete="off">
 <div id="cn-rows"></div>
 </div>
-<div id="cn-t-carte" hidden><div id="cn-map"></div><p class="hint" id="cn-maphint"></p></div>
+<div id="cn-t-carte" hidden><div id="cn-map" style="margin-top:12px"></div><p class="hint" id="cn-maphint"></p></div>
 <div id="cn-t-stats" hidden></div>
 </div>
 <div id="cn-detail" hidden></div>
 <div class="foot" id="cn-foot" hidden>
 <button class="btn" id="cn-refresh">Mettre à jour</button>
-<button class="btn" id="cn-forget">Déconnecter ce carnet</button>
+<button class="btn quiet" id="cn-forget">Déconnecter ce carnet</button>
 </div>
 <p class="note" id="cn-note">Carnet lu sur ton cloud Subsurface. Lecture seule : les modifications se font dans Subsurface.</p>
 </section>
 <section id="v-sortie" hidden>
-<div class="card so-place" style="margin-top:16px">
+<div class="card so-place">
 <div><b id="so-name"></b><span class="hint" id="so-coord"></span></div>
 <button class="btn" id="so-change" type="button"></button>
 </div>
 <div id="so-pick" hidden>
-<div class="seg cn-tabs" id="so-ptabs" role="group" aria-label="Type de lieu"><button data-t="port">Port</button><button data-t="large">Large</button><button data-t="carnet">Carnet</button><button data-t="rec">Récents</button></div>
+<div class="seg" id="so-ptabs" role="group" aria-label="Type de lieu"><button data-t="port">Port</button><button data-t="large">Large</button><button data-t="carnet">Carnet</button><button data-t="rec">Récents</button></div>
 <div id="so-p-port"><input class="cn-search" id="so-q" type="search" placeholder="Chercher un port, une ville côtière…" autocomplete="off"><ul class="so-list" id="so-res"></ul></div>
 <div id="so-p-large" hidden><div id="so-map" class="dmap"></div><p class="hint" id="so-maphint">Touche la carte pour placer le point.</p><button class="btn ok" id="so-use" type="button" disabled>Utiliser ce point</button></div>
 <div id="so-p-carnet" hidden><ul class="so-list" id="so-sites"></ul></div>
@@ -537,11 +670,11 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <p class="hint">Touche un modèle pour l'ajouter ou le retirer des courbes.</p></div></details>
 <div class="chips pick so-days" id="so-days" role="group" aria-label="Jour"></div>
 <p class="hint" id="so-status" hidden></p>
-<h2>Hauteur des vagues</h2><div class="so-ch" id="so-cw"></div>
-<h2>Vent moyen</h2><div class="so-ch" id="so-cv"></div>
-<div id="so-tide" hidden><h2>Marée</h2><div class="so-tides" id="so-tides"></div><div class="so-ch" id="so-ct"></div>
+<div class="so-2"><div><h2>Hauteur des vagues <small>en mètres</small></h2><div class="ch" id="so-cw"></div></div>
+<div><h2>Vent moyen <small>en nœuds</small></h2><div class="ch" id="so-cv"></div></div>
+<div id="so-tide" hidden><h2>Marée <small>en mètres</small></h2><div class="so-tides" id="so-tides"></div><div class="ch" id="so-ct"></div>
 <p class="hint">Hauteur d'eau prévue par rapport au niveau moyen, modèle global : horaires approchés (à quelques dizaines de minutes près), peu fiables dans les ports abrités et les estuaires. Horaires officiels sur <a href="https://maree.shom.fr" target="_blank" rel="noopener">maree.shom.fr</a>.</p></div>
-<h2>Détail toutes les 3 heures</h2><div class="so-tw" id="so-table"></div>
+<div><h2>Détail toutes les 3 heures</h2><div class="so-tw" id="so-table"></div></div></div>
 </div>
 <p class="note">Prévisions <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), modèles ECMWF, NOAA, Météo-France et DWD. À croiser avec le bulletin météo marine officiel avant de partir.</p>
 </section>
@@ -554,7 +687,7 @@ table.so-t{font-size:14px}table.so-t th,table.so-t td{padding:8px 4px}table.so-t
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.4.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.5.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
@@ -564,7 +697,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- navigation ---------- */
 const VIEWS={
- '':{kick:'Boîte à outils de plongée',title:'Scylio',sub:'Planifier, calculer, préparer.'},
+ '':{kick:'Boîte à outils de plongée : planifier, calculer, préparer.',title:'Scylio'},
  checklist:{kick:'Préparation du matériel',title:'Check lists'},
  planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
  dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'},
@@ -575,17 +708,32 @@ const VIEWS={
 function route(){
  let v=location.hash.slice(1);if(!(v in VIEWS))v='';
  const c=VIEWS[v];
- document.body.classList.toggle('home',!v);
- $('kick').textContent=c.kick;$('title').textContent=c.title;
- $('hsub').textContent=c.sub||'';$('hsub').hidden=!c.sub;
+ document.body.classList.toggle('home',!v);document.body.classList.toggle('pg-ck',v==='checklist');
+ $('kick').textContent=c.kick;$('title').textContent=$('btitle').textContent=c.title;
+ for(const a of $('nav').children)a.hash.slice(1)===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  $('hd-check').hidden=v!=='checklist';$('hd-dalton').hidden=v!=='dalton';
  for(const k in VIEWS)$('v-'+(k||'home')).hidden=k!==v;
  document.title=v?`${c.title} · Scylio`:'Scylio';
- scrollTo(0,0);
+ scrollTo(0,0);barre();
+ if(!v)homeDraw();
+ if(v==='planificateur')plDraw();
  if(v==='carnet'&&typeof carnetOpen==='function')carnetOpen();
  if(v==='sortie'&&typeof soOpen==='function')soOpen();
 }
 addEventListener('hashchange',route);
+// barre du haut : elle prend un fond et reprend le titre dès que le grand titre passe dessous
+const barre=()=>document.body.classList.toggle('sc',$('title').getBoundingClientRect().bottom<document.querySelector('.bar').offsetHeight+(document.body.classList.contains('home')?60:0));
+addEventListener('scroll',barre,{passive:true});
+// accueil : dernier plan, nombre de plongées, lieu et check list en cours
+function homeDraw(){
+ const p=lastPlan,b=$('hm-plan');
+ b.innerHTML='';$('hm-sum').innerHTML='';
+ if(p){b.innerHTML=planSvg(p,b.clientWidth||200,b.clientHeight||92,true);$('hm-sum').innerHTML=`<i>${p.r.ndl?'Sans palier':`DTR ${Math.round(p.r.tts)} min`}</i>${frD(p.v.depth)} m · ${Math.round(p.r.bt)} min`}
+ const n=cn&&cn.data&&cn.data.dives?cn.data.dives.length:0;
+ $('hm-carnet').textContent=n?`${n} plongée${n>1?'s':''}`:'Relié à Subsurface';
+ $('hm-sortie').textContent=so.place?so.place.name:'Météo, vagues, marées';
+ const k=ckCount();$('hm-check').textContent=`${curList().name||'Sans nom'} : ${k.ok} sur ${k.tot} pris`;$('hm-fill').style.width=(k.tot?k.ok/k.tot*100:0)+'%';
+}
 $('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
 
 /* ---------- check lists ---------- */
@@ -623,9 +771,15 @@ function renderTabs(){
  $('lists').innerHTML=ls.lists.map(l=>`<button role="tab" data-l="${l.id}" aria-selected="${l.id===ls.cur}">${esc(l.name||'Sans nom')}</button>`).join('')+`<button class="add" data-new aria-label="Nouvelle liste">+</button>`;
  const on=$('lists').querySelector('[aria-selected=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
 }
+// cases cochées de la liste en cours : total et par groupe
+function ckCount(){
+ const l=curList(),c=ls.checked[l.id]||{},by={};let tot=0,ok=0;
+ for(const g of l.groups){const n=g.items.filter(it=>c[it.id]).length;by[g.id]=[n,g.items.length];ok+=n;tot+=g.items.length}
+ return {tot,ok,by};
+}
 function renderCount(){
- const l=curList(),c=ls.checked[l.id]||{};let tot=0,ok=0;
- for(const g of l.groups)for(const it of g.items){tot++;if(c[it.id])ok++}
+ const {tot,ok,by}=ckCount();
+ for(const e of list.querySelectorAll('.gc')){const [o,t]=by[e.dataset.g];e.textContent=o===t?'Complet':`${o}/${t}`;e.classList.toggle('on',o===t)}
  $('count').textContent=`${ok} sur ${tot} pris`;
  $('fill').style.width=(tot?ok/tot*100:0)+'%';
  $('ready').classList.toggle('on',!editing&&tot>0&&ok===tot);
@@ -633,7 +787,7 @@ function renderCount(){
 function renderList(){
  const l=curList(),c=ls.checked[l.id]||{};
  const gs=l.groups.filter(g=>g.items.length);
- list.innerHTML=gs.length?gs.map(g=>`<section><h2>${esc(g.name||'Sans nom')}${g.note?` <small>(${esc(g.note)})</small>`:''}</h2><ul>${g.items.map(it=>`<li><label class="ck"><input type="checkbox" data-id="${it.id}"${c[it.id]?' checked':''}><span>${esc(it.label||'Sans nom')}</span></label></li>`).join('')}</ul></section>`).join('')
+ list.innerHTML=gs.length?gs.map(g=>`<section><h2>${esc(g.name||'Sans nom')}${g.note?` <small>${esc(g.note)}</small>`:''}<span class="gc" data-g="${g.id}"></span></h2><ul>${g.items.map(it=>`<li><label class="ck"><input type="checkbox" data-id="${it.id}"${c[it.id]?' checked':''}><span>${esc(it.label||'Sans nom')}</span></label></li>`).join('')}</ul></section>`).join('')
   :`<p class="empty">Cette liste est vide. Touche « Modifier la liste » pour ajouter des groupes et des éléments.</p>`;
 }
 const ib=(a,lab,path,extra='')=>`<button class="ib" data-a="${a}" aria-label="${lab}" title="${lab}"${extra}>${path}</button>`;
@@ -900,7 +1054,9 @@ ps.dg.forEach((g,i)=>{$(`g${i}-on`).checked=g.on;$(`g${i}-o2`).value=g.o2;$(`g${
 // profondeur de changement auto : MOD classique à la PPO2 max déco, arrondie au multiple de 3 m inférieur
 const autoSw=(fo2,ppo2)=>Math.max(0,Math.floor(((ppo2/fo2)-1)*10/3+1e-9)*3);
 const gasName=g=>{const o=Math.round(g.o2*100),h=Math.round(g.he*100);return o===100?'O2':h?`Tx ${o}/${h}`:o===21?'Air':`EAN${o}`};
-const gasTag=g=>`<span class="gas${g.o2>=.999?' o2':''}">${gasName(g)}</span>`;
+// couleur fixe par gaz : fond, déco 1, déco 2 (palette vérifiée pour les daltoniens sur fond sombre)
+const GCOL=['#1fa9bb','#d28e05','#9b7bea'],gasCol=g=>GCOL[g.i==null?0:g.i+1];
+const gasTag=g=>`<span class="gas" style="--g:${gasCol(g)}"><i></i>${gasName(g)}</span>`;
 const fmtT=m=>{m=Math.round(m);return m<60?`${m}<i>min</i>`:`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`};
 
 const TL={12:'12 L',15:'15 L',17:'2 x 8,5 L',24:'2 x 12 L',7:'7 L',11:'11 L'};
@@ -916,12 +1072,13 @@ function sums(v,deco){
  t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} / ×${fr(v.wfd||1,(v.wfd||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout'}`);
  t('reglages',`${v.safe?`sécu ${v.safe} min · `:''}palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
 }
+let lastPlan=null; // dernier plan calculé, pour le profil et la tuile de l'accueil
 // cut (multi-niveaux) : niveau refusé {i, msg} ; le plan est alors calculé sur les seuls niveaux qui le précèdent
 function plan(ev,cut){
  for(const k of PF)ps[k]=$('p-'+k).value;
  ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;g.tank=$(`g${i}-tank`).value;g.pres=$(`g${i}-pres`).value;$(`g${i}-f`).hidden=!g.on});
  if(ps.multi)ps.lv.forEach((l,i)=>{l.d=$(`lv-${i}-d`).value;l.t=$(`lv-${i}-t`).value;$(`lv-${i}-h`).textContent=''});
- store(PKEY,ps);
+ store(PKEY,ps);lastPlan=null;
  const v={};for(const k of PF)v[k]=num(ps[k]);v.strat=ps.strat;
  // multi-niveaux : v.depth = niveau le plus profond (PPO2, END, densité, minimum gas prudent) ; un niveau vide ou incomplet est ignoré
  v.multi=ps.multi;
@@ -1032,7 +1189,9 @@ function plan(ev,cut){
    if(!x.error&&!x.ndl)warns.push(`Remontée directe depuis la fin du niveau ${lvN(k)} (${frD(v.levels[k].depth)} m) : ${x.stops.reduce((a,s)=>a+s.time,0)} min de paliers obligatoires. Les niveaux suivants servent de décompression, ne les écourte pas.`);
   }
  }
+ lastPlan={r,v,gases:[bottom,...deco]};
  const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`;
+ const PL='<div class="pl ch" id="pl"></div>';
  const head=v.crit.splice(0);
  let h=head.length?`<ul class="msgs" style="margin:0 0 10px">${head.map(w=>`<li class="e">${w}</li>`).join('')}</ul>`:'';
  infos.push(`PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m, densité ${fr(dens,1)} g/L.`);
@@ -1042,26 +1201,73 @@ function plan(ev,cut){
   if(v.multi){ndl=v.lastT;for(let t=Math.floor(ndl)+1;t<=300&&planDive(withLast(opts,t)).ndl;t++)ndl=t}
   else for(let t=Math.floor(td)+1;t<=300;t++){const x=planDive({...opts,time:t});if(x.ndl)ndl=t;else break}
   h+=`<div class="ok"><b>Pas de palier obligatoire</b>${v.multi?`Limite sans palier en prolongeant le dernier niveau (${frD(v.lastD)} m) : ${ndl>=300?'plus de 300':frD(ndl)} min à ce niveau (encore ${frD(ndl-v.lastT)} min).`:`Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min).`} ${r.stops.length?`Palier de sécurité de ${r.stops[0].time} min à 5 m (sortie du palier à ${Math.round(r.stops[0].rt)}'), compté dans la remontée et la durée totale.`:'Pas de palier de sécurité prévu (à activer dans les réglages).'}</div>`;
-  h+=`<div class="kpis" style="margin-top:8px">${kp('Remontée',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}${kp('GF',`${v.gfl}/${v.gfh}`)}</div>`;
+  h+=`<div class="kpis">${kp('Remontée',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}${kp('GF',`${v.gfl}/${v.gfh}`)}</div>${PL}`;
  }else{
   const stopT=r.stops.reduce((a,s)=>a+s.time,0);
-  h+=`<div class="kpis">${kp('1er palier',`${r.firstStop}<i>m</i>`)}${kp('DTR',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}</div>`;
+  h+=`<div class="kpis">${kp('1er palier',`${r.firstStop}<i>m</i>`)}${kp('DTR',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}</div>${PL}`;
   const pre=(r.switches||[]).filter(x=>x.depth>r.firstStop);
   let rows='',cur=pre.length?pre[pre.length-1].gas:bottom;
   for(const s of r.stops){
-   if(s.gas!==cur){rows+=`<tr><td colspan="4" class="sw-row">Passage sur ${gasName(s.gas)} à ${s.depth} m</td></tr>`;cur=s.gas}
+   if(s.gas!==cur){rows+=`<tr><td colspan="4" class="sw-row">Passage sur ${gasTag(s.gas)} à ${s.depth} m</td></tr>`;cur=s.gas}
    rows+=`<tr><td class="d">${s.depth} m</td><td class="t">${s.time} min</td><td>${Math.round(s.rt)}'</td><td>${gasTag(s.gas)}</td></tr>`;
   }
   // changements de gaz faits pendant la remontée libre, avant le premier palier
-  const preRows=pre.map(x=>`<tr><td colspan="4" class="sw-row">Passage sur ${gasName(x.gas)} à ${x.depth} m (pendant la remontée)</td></tr>`).join('');
+  const preRows=pre.map(x=>`<tr><td colspan="4" class="sw-row">Passage sur ${gasTag(x.gas)} à ${x.depth} m (pendant la remontée)</td></tr>`).join('');
   h+=`<table><thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th><th>Gaz</th></tr></thead><tbody>${preRows}${rows}</tbody></table>`;
   infos.push(`${r.stops.length} paliers, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
  }
  h+=toxKpis(r,v,warns);
  h+=gasTable(r,v,bottom,deco,warns,opts);
  h+=`<ul class="msgs">${v.crit.map(w=>`<li class="e">${w}</li>`).join('')}${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
- out.innerHTML=h;
+ out.innerHTML=h;plDraw();
 }
+/* Profil du plan : une ligne par gaz respiré, l'eau au-dessus teintée de la même couleur.
+   Dessiné à partir des segments du plan (r.segs), sans aucun calcul de déco. */
+function planSvg({r,gases},W,H,mini){
+ const S=r.segs,tmax=S.reduce((a,s)=>a+s.t,0)||1,dmax=Math.max(...S.map(s=>Math.max(s.d0,s.d1)))||1;
+ const L=mini?0:38,R=mini?4:16,T=mini?3:12,B=mini?0:26,low=mini?10:24; // low : place sous le fond pour son étiquette
+ const X=t=>L+(W-L-R)*t/tmax,Y=d=>T+(H-T-B-low)*d/dmax,f=x=>x.toFixed(1);
+ let g='',t=0;
+ if(!mini){
+  const st=dmax<=20?5:dmax<=50?10:20;
+  for(let d=0;d<=dmax;d+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${f(Y(d))}" y2="${f(Y(d))}" class="gl"/><text x="${L-7}" y="${f(Y(d)+4)}" text-anchor="end">${d}</text>`;
+  const ts=[5,10,15,20,30,60].find(x=>tmax/x*46<=W-L-R)||60;
+  for(let m=0;m<=tmax;m+=ts)g+=`<text x="${f(X(m))}" y="${H-7}" text-anchor="middle">${m}'</text>`;
+ }
+ // suites de segments au même gaz
+ const runs=[];for(const s of S){let u=runs[runs.length-1];if(!u||u.g!==s.g)runs.push(u={g:s.g,t0:t,p:[[t,s.d0]]});t+=s.t;u.p.push([t,s.d1])}
+ let lines='',marks='';
+ runs.forEach((u,k)=>{
+  const c=gasCol(u.g),d=u.p.map(([a,b],i)=>(i?'L':'M')+f(X(a))+' '+f(Y(b))).join('');
+  g+=`<path d="${d}V${f(Y(0))}H${f(X(u.t0))}Z" fill="${c}" fill-opacity="${mini?.22:.16}"/>`;
+  lines+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${mini?2:2.5}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(k&&!mini){const x=X(u.t0),y=Y(u.p[0][1]),end=x>W-70;
+   marks+=`<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="${c}" stroke="#0e2a34" stroke-width="2"/><text x="${f(x+(end?-8:9))}" y="${f(y+17)}" text-anchor="${end?'end':'start'}" class="v">${gasName(u.g)}</text>`}
+ });
+ if(!mini){let a=0,b=0;t=0;for(const s of S){if(s.d0===dmax&&s.d1===dmax&&s.t>b-a){a=t;b=t+s.t}t+=s.t}
+  marks+=`<text x="${f(Math.max(L+20,X((a+b)/2)))}" y="${f(Y(dmax)+18)}" text-anchor="middle" class="v">${frD(dmax)} m</text>`}
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"${mini?' aria-hidden="true"':` role="img" aria-label="Profil de la plongée : ${frD(dmax)} m, durée totale ${Math.round(tmax)} min"`}>${g}${lines}${marks}<g class="x"></g></svg>`;
+}
+function plDraw(){
+ const box=$('pl'),p=lastPlan;if(!box||!p||!box.clientWidth)return;
+ const W=box.clientWidth,H=W>480?300:220,S=p.r.segs,used=p.gases.filter(g=>S.some(s=>s.g===g));
+ box.innerHTML=planSvg(p,W,H)+`<div class="tip" hidden></div>`+(used.length>1?`<div class="leg">${used.map(gasTag).join('')}</div>`:'');
+ const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),xg=box.querySelector('.x');
+ const tmax=S.reduce((a,s)=>a+s.t,0),dmax=Math.max(...S.map(s=>Math.max(s.d0,s.d1))),X=t=>38+(W-54)*t/tmax,Y=d=>12+(H-62)*d/dmax;
+ const pick=e=>{
+  const t=Math.max(0,Math.min(tmax,(e.clientX-svg.getBoundingClientRect().left-38)/(W-54)*tmax));
+  let a=0,k=0;while(k<S.length-1&&a+S[k].t<t)a+=S[k++].t;
+  const s=S[k],d=s.d0+(s.d1-s.d0)*Math.min(1,(t-a)/(s.t||1));
+  const ph=s.d0<s.d1?'Descente':s.d0>s.d1?'Remontée':s.ph==='deco'?'Palier':'Fond',right=X(t)>W/2;
+  xg.innerHTML=`<line x1="${X(t)}" x2="${X(t)}" y1="12" y2="${H-26}" class="cx"/><circle cx="${X(t)}" cy="${Y(d)}" r="5" fill="${gasCol(s.g)}" stroke="#061218" stroke-width="2"/>`;
+  tip.innerHTML=`<p>${ph}, ${Math.floor(t)}'</p><div><span>Profondeur</span><b>${fr(d,s.d0===s.d1&&!(d%1)?0:1)} m</b></div><div><span>Gaz</span><b>${gasName(s.g)}</b></div>`;
+  tip.hidden=false;tip.style.left=right?'':(X(t)+12)+'px';tip.style.right=right?(W-X(t)+12)+'px':'';
+ };
+ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pick(e)});
+ svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)});
+ svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){tip.hidden=true;xg.innerHTML=''}});
+}
+
 // Toxicité de l'oxygène : CNS (limites NOAA d'exposition unique) et OTU (Lambertsen), intégrées pas à pas
 const NOAA=[[0.6,720],[0.7,570],[0.8,450],[0.9,360],[1.0,300],[1.1,240],[1.2,210],[1.3,180],[1.4,150],[1.5,120],[1.6,45]];
 function cnsLimit(p){
@@ -1088,7 +1294,7 @@ function toxKpis(r,v,warns){
  else if(x.cns>=80)warns.push(`CNS de ${Math.round(x.cns)} % : au-delà de 80 %, marge faible.`);
  if(x.otu>300)warns.push(`${Math.round(x.otu)} OTU : au-delà de 300 OTU par jour, à surveiller sur plusieurs jours de plongée (limite REPEX de 850 OTU pour une seule journée).`);
  if(x.over)warns.push('Une partie du profil dépasse 1,6 bar de PPO2 : la table NOAA ne couvre pas cette zone, le CNS est extrapolé de façon prudente.');
- return `<div class="kpis" style="margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
+ return `<div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
 }
 // consommation par gaz sur tout le profil + part du gaz fond consommée avant de quitter le fond
 function gasUse(r,v,bottom){
@@ -1202,13 +1408,13 @@ ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = 
    if(acc+rate*s.t>=need){tTurn=t+(need-acc)/rate;break}acc+=rate*s.t;t+=s.t}
   if(tTurn===null)tTurn=t+(need-acc)/(v.sacb*v.wf*P(v.lastD));
   tTurn=Math.floor(tTurn);
-  k.push(`<div class="kpi"><small>Turn pressure</small><b class="tp">${turn}<i>bar</i><i class="tt">/ ${tTurn}'</i></b></div>`);}
+  k.push(`<div class="kpi"><small>Turn pressure</small><b class="tp">${turn}<i>bar</i><i class="tt">vers ${tTurn} min</i></b></div>`);}
  k.push(`<div class="kpi"><small>${v.multi?'Fin du dernier niveau':'En quittant le fond'}</small><b class="${atTurn<mgL?'bad':atTurn<mgBar?'warn':''}">${Math.max(0,Math.round(atTurn))}<i>bar</i></b></div>`);
  const hint=frac<1?`<p class="hint">Turn pressure (règle : ${stratL}) : pression de demi-tour, faire demi-tour au plus tard à ${turn} bar, atteinte vers ${tTurn} min après le début de la plongée avec ta conso fond (descente comprise, arrondi à la minute inférieure). Ce n'est pas un seuil de fin de plongée : la pression en quittant le fond n'est comparée qu'au minimum gas. Gaz utilisable = ${fr(bottom.pres)} − ${mgBar} bar de minimum gas = ${fr(bottom.pres-mgBar)} bar, dont ${frac===.5?'la moitié':'le tiers'} pour l'aller.</p>`:'';
  const sg=x=>(x<0?'−':'+')+Math.abs(x);
  const mgT=v.multi?`<h2>Minimum gas</h2><table class="gt mgt"><thead><tr><th>En quittant</th><th>Reste</th><th>MG du niveau</th><th>Marge</th></tr></thead><tbody>${lvG.map(x=>{const l=Math.round(x.left),c=x.ok?'':' bad';return `<tr><td class="d">${frD(x.d)} m</td><td class="t${c}">${l<=0?'vide':l+' bar'}</td><td>${x.m.bar} bar</td><td class="${c}">${sg(x.ok?l-x.m.bar:Math.min(-1,l-x.m.bar))} bar</td></tr>`}).join('')}</tbody></table>`:'';
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>${mgT}
-<div class="kpis" style="margin-top:8px;grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
+<div class="kpis" style="grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
 }
 function renderHyp(v){
  const H=[
@@ -1253,6 +1459,7 @@ function dalton(){
  $('ds-mod').hidden=ds.q!=='mod';$('ds-mix').hidden=ds.q!=='mix';$('ds-ppo2').hidden=ds.q!=='ppo2';
  const on={mod:'t-pabs',mix:'t-fo2',ppo2:'t-ppo2'}[ds.q];
  for(const id of ['t-ppo2','t-pabs','t-fo2'])$(id).classList.toggle('on',id===on);
+ $('d-formula').textContent={mod:'Pabs = PPO2 ÷ FO2',mix:'FO2 = PPO2 ÷ Pabs',ppo2:'PPO2 = Pabs × FO2'}[ds.q];
  // MOD
  {const f=num(ds['d-fo2'])/100,p=num(ds['d-ppo2']),el=$('d-mod-out');
   if(!(f>0&&f<=1&&p>0))big(el,'MOD','—','Saisir le pourcentage d\'O2 et la PPO2 max');
@@ -1279,6 +1486,7 @@ const dv=$('v-dalton');
 dv.addEventListener('input',dalton);
 dv.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;$(b.parentElement.dataset.set).value=b.textContent;dalton()});
 document.querySelectorAll('#hd-dalton button').forEach(b=>b.onclick=()=>{ds.q=b.dataset.q;dalton()});
+$('tri').onclick=e=>{const g=e.target.closest('[data-q]');if(g){ds.q=g.dataset.q;dalton()}};
 dalton();
 
 /* ---------- SAC ---------- */
@@ -1316,7 +1524,7 @@ let cnDives=[],cnCur=null,cnBusy=false;
 const cnMsg=t=>{$('cn-err').textContent=t;$('cn-err').hidden=!t};
 function cnShow(which){
  $('cn-lock').hidden=which!=='lock';$('cn-list').hidden=which!=='list';$('cn-detail').hidden=which!=='detail';
- $('cn-foot').hidden=which==='lock';
+ $('cn-foot').hidden=which!=='list';
 }
 function carnetOpen(){
  if(cn&&cn.data){cnLoad(cn.data);cnShow(cnCur?'detail':'list');if(Date.now()-new Date(cn.sync)>6*3600e3||(cn.data.v||0)<CNV)cnSync(false)}
@@ -1617,7 +1825,7 @@ async function cnMap(){
  const pts=[];
  for(const k in sites){
   const g=sites[k].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)),d0=g[0],ll=[d0.gps[0],d0.gps[1]];pts.push(ll);
-  const m=L.circleMarker(ll,{radius:Math.min(16,7+Math.sqrt(g.length)*2),color:'#071116',weight:2,fillColor:'#2ec4d6',fillOpacity:.85});
+  const m=L.circleMarker(ll,{radius:Math.min(16,7+Math.sqrt(g.length)*2),color:'#061218',weight:2,fillColor:'#2ec4d6',fillOpacity:.85});
   m.bindPopup(`<div class="cn-pop"><b>${esc(d0.site||'Site sans nom')}</b><small>${g.length} plongée${g.length>1?'s':''}</small>${g.slice(0,8).map(d=>`<button data-i="${d.i}">${d.n?'#'+d.n+' · ':''}${fshort(d.date)} · ${d.max!=null?fr(d.max,1)+' m':''}</button>`).join('')}${g.length>8?`<small>et ${g.length-8} autres</small>`:''}</div>`);
   m.addTo(cnLayer);
  }
@@ -1628,11 +1836,13 @@ $('cn-map').addEventListener('click',e=>{const b=e.target.closest('.cn-pop butto
 /* stats */
 const MOIS3=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
 function cnBars(bars,month,label){
- const W=600,H=240,T=34,B=36,n=bars.length,bw=(W-8)/n,top=Math.max(1,...bars.map(b=>b[1]));
- const lblEvery=month?1:n>8?Math.ceil(n/8):1;
- return `<svg class="prof bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre de plongées par ${label}"><line x1="4" x2="${W-4}" y1="${H-B}" y2="${H-B}" stroke="#2a4550"/>${bars.map(([l,v],i)=>{const h=(H-T-B)*v/top,x=4+i*bw+Math.max(2,bw*.18),w=Math.max(2,bw-2*Math.max(2,bw*.18)),y=H-B-h;
-  return `<g><title>${l} : ${v} plongée${v>1?'s':''}</title><rect x="${x-2}" y="${T-4}" width="${w+4}" height="${H-T-B+4}" fill="transparent"/>${v?`<path d="M${x} ${H-B}V${y+Math.min(4,h)}q0 -4 4 -4h${w-8}q4 0 4 4V${H-B}Z" fill="#2ec4d6"/><text x="${x+w/2}" y="${y-6}" text-anchor="middle" class="v">${v}</text>`:''}${i%lblEvery===0?`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${month?l:(n>8?"'"+l.slice(2):l)}</text>`:''}</g>`}).join('')}</svg>`;
+ const W=cnW(),H=W>480?230:180,T=30,B=30,n=bars.length,sl=(W-24)/n,w=Math.min(26,sl*.64),top=Math.max(1,...bars.map(b=>b[1]));
+ const every=month?1:Math.ceil(n/Math.floor((W-24)/38)),two=n>8;
+ return `<svg class="prof" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre de plongées par ${label}"><line x1="12" x2="${W-12}" y1="${H-B}" y2="${H-B}" class="gl"/>${bars.map(([l,v],i)=>{const h=(H-T-B)*v/top,cx=12+(i+.5)*sl,x=cx-w/2,y=H-B-h,q=Math.min(4,h);
+  return `<g><title>${l} : ${v} plongée${v>1?'s':''}</title><rect x="${cx-sl/2}" y="0" width="${sl}" height="${H}" fill="transparent"/>${v?`<path d="M${x} ${H-B}V${y+q}q0 ${-q} 4 ${-q}h${w-8}q4 0 4 ${q}V${H-B}Z" fill="#2ec4d6"/><text x="${cx}" y="${y-7}" text-anchor="middle" class="v">${v}</text>`:''}${i%every===0?`<text x="${cx}" y="${H-10}" text-anchor="middle">${month?l:(two?"'"+l.slice(2):l)}</text>`:''}</g>`}).join('')}</svg>`;
 }
+// largeur d'un graphique du carnet : toute la colonne, ou la moitié quand les stats passent sur deux colonnes
+const cnW=()=>{const w=$('cn-list').clientWidth||340;return innerWidth>=900?Math.floor((w-24)/2):w};
 function cnStats(){
  const ds=cnYearDives(),el=$('cn-t-stats');
  if(!ds.length){el.innerHTML='<p class="empty">Aucune plongée.</p>';return}
@@ -1648,49 +1858,51 @@ function cnStats(){
  const wts=ds.map(d=>d.wt).filter(v=>v!=null),dk=ds.filter(d=>d.deco===1).length,nd=ds.filter(d=>d.deco===0).length,du0=ds.length-dk-nd;
  const bySite={};for(const d of ds)if(d.site)bySite[d.site]=(bySite[d.site]||0)+1;
  const top5=cnUi.site?[]:Object.entries(bySite).sort((a,b)=>b[1]-a[1]).slice(0,10);
- const rec=(lab,d,v)=>d?`<tr data-i="${d.i}"><td>${lab}</td><td class="l">${esc(d.site||'—')} · ${fshort(d.date)}</td><td class="r">${v}</td></tr>`:'';
+ const rec=(lab,d,v)=>d?`<tr data-i="${d.i}"><td>${lab}</td><td class="l">${esc(d.site||'—')}<small>${fdate(d.date)}</small></td><td class="r">${v}</td></tr>`:'';
  const deep=dm.length?ds.reduce((a,d)=>(d.max||0)>(a.max||0)?d:a):null,long=du.length?ds.reduce((a,d)=>(d.dur||0)>(a.dur||0)?d:a):null,sacMax=sa.length?ds.reduce((a,d)=>(d.sac||0)>(a.sac||0)?d:a):null;
- el.innerHTML=`<div class="kpis" style="margin-top:14px"><div class="kpi"><small>Plongées</small><b>${ds.length}</b></div><div class="kpi"><small>Temps cumulé</small><b class="tp">${Math.floor(tot/3600)}<i style="margin:0 4px 0 2px">h</i>${String(Math.round(tot%3600/60)).padStart(2,'0')}</b></div><div class="kpi"><small>Sites</small><b>${nsites}</b></div></div>
-${perYear?`<h2>Plongées par an</h2>${cnBars(perYear,false,'an')}`:''}
-<h2>Plongées par mois</h2>${cnBars(perMonth,true,'mois')}${perYear?'<p class="hint">Toutes années confondues : tes saisons de plongée.</p>':''}
-<h2>Moyennes et max</h2><table class="cnt st"><thead><tr><th></th><th class="r">Moyenne</th><th class="r">Max</th></tr></thead><tbody>${line('Profondeur max',dm,'m')}${line('Durée',du,'min',x=>fr(x))}${line('SAC',sa,'L/min')}</tbody></table>
+ const bl=x=>`<section class="bl">${x}</section>`,hb=(k,m)=>`<td class="hb"><i style="width:${m?100*k/m:0}%"></i></td>`;
+ const bands=[[0,20],[20,30],[30,40],[40,60],[60,1e9]].map(([lo,hi])=>[lo,hi,ds.filter(d=>d.max!=null&&d.max>lo-(lo?0:1)&&d.max<=hi).length]),bm=Math.max(...bands.map(b=>b[2])),pm=Math.max(nd,dk,du0);
+ el.innerHTML=`<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Plongées</small><b>${ds.length}</b></div><div class="kpi"><small>Temps cumulé</small><b class="tp">${Math.floor(tot/3600)}<i style="margin:0 4px 0 2px">h</i>${String(Math.round(tot%3600/60)).padStart(2,'0')}</b></div><div class="kpi"><small>Sites</small><b>${nsites}</b></div></div>
+<div class="stats">${perYear?bl(`<h2>Plongées par an</h2>${cnBars(perYear,false,'an')}`):''}
+${bl(`<h2>Plongées par mois</h2>${cnBars(perMonth,true,'mois')}${perYear?'<p class="hint">Toutes années confondues : tes saisons de plongée.</p>':''}`)}
+<section class="bl"><h2>Moyennes et max</h2><table class="cnt st"><thead><tr><th></th><th class="r">Moyenne</th><th class="r">Max</th></tr></thead><tbody>${line('Profondeur max',dm,'m')}${line('Durée',du,'min',x=>fr(x))}${line('SAC',sa,'L/min')}</tbody></table>
 <p class="hint">Profondeur : moyenne des profondeurs max de chaque plongée. SAC calculée sur ${sa.length} plongée${sa.length>1?'s':''} sur ${ds.length}.</p>
-<h2>Par profondeur max</h2><table class="cnt st"><tbody>${[[0,20],[20,30],[30,40],[40,60],[60,1e9]].map(([lo,hi])=>{const k=ds.filter(d=>d.max!=null&&d.max>lo-(lo?0:1)&&d.max<=hi).length;if(hi>1e8&&!k)return '';return `<tr><td>${hi>1e8?'Plus de 60 m':lo+' – '+hi+' m'}</td><td class="r">${k} plongée${k>1?'s':''}</td><td class="r">${fr(100*k/ds.length)} %</td></tr>`}).join('')}</tbody></table>
+</section><section class="bl"><h2>Par profondeur max</h2><table class="cnt st"><tbody>${bands.map(([lo,hi,k])=>hi>1e8&&!k?'':`<tr><td>${hi>1e8?'Plus de 60 m':lo+' – '+hi+' m'}</td>${hb(k,bm)}<td class="r">${k}</td><td class="r">${fr(100*k/ds.length)} %</td></tr>`).join('')}</tbody></table>
 <p class="hint">Tranches selon la profondeur max de chaque plongée (20 m pile compte dans 0 – 20 m).</p>
-<h2>Paliers</h2><table class="cnt st"><tbody><tr><td>Sans paliers obligatoires</td><td class="r">${nd}</td><td class="r">${fr(100*nd/ds.length)} %</td></tr><tr><td>Avec paliers obligatoires</td><td class="r">${dk}</td><td class="r">${fr(100*dk/ds.length)} %</td></tr>${du0?`<tr><td>Inconnu</td><td class="r">${du0}</td><td class="r">${fr(100*du0/ds.length)} %</td></tr>`:''}</tbody></table>
-<p class="hint">D'après l'ordinateur de plongée (passage en déco enregistré dans Subsurface). Les paliers de sécurité ne comptent pas.</p>
-${wts.length?`<h2>Température de l'eau</h2><div class="kpis"><div class="kpi"><small>Min</small><b>${fr(Math.min(...wts),0)}<i>°C</i></b></div><div class="kpi"><small>Moyenne</small><b>${fr(wts.reduce((a,b)=>a+b,0)/wts.length,1)}<i>°C</i></b></div><div class="kpi"><small>Max</small><b>${fr(Math.max(...wts),0)}<i>°C</i></b></div></div>`:''}
-<h2>Records</h2><table class="cnt rec"><tbody>${rec('Plus profonde',deep,deep&&fr(deep.max,1)+' m')}${rec('Plus longue',long,long&&Math.round(long.dur/60)+' min')}${rec('SAC la plus forte',sacMax,sacMax&&fr(sacMax.sac,1)+' L/min')}</tbody></table>
-${top5.length?`<h2>Sites les plus plongés</h2><p class="hint" style="margin-top:0">Touche un site pour filtrer.</p><table class="cnt"><tbody>${top5.map(([s,n])=>`<tr class="ns" data-site="${esc(s)}"><td class="l">${esc(s)}</td><td class="r">${n} plongée${n>1?'s':''}</td></tr>`).join('')}</tbody></table>`:''}`;
+</section><section class="bl"><h2>Paliers</h2><table class="cnt st"><tbody><tr><td>Sans paliers</td>${hb(nd,pm)}<td class="r">${nd}</td><td class="r">${fr(100*nd/ds.length)} %</td></tr><tr><td>Avec paliers</td>${hb(dk,pm)}<td class="r">${dk}</td><td class="r">${fr(100*dk/ds.length)} %</td></tr>${du0?`<tr><td>Inconnu</td>${hb(du0,pm)}<td class="r">${du0}</td><td class="r">${fr(100*du0/ds.length)} %</td></tr>`:''}</tbody></table>
+<p class="hint">Paliers obligatoires, d'après l'ordinateur de plongée (passage en déco enregistré dans Subsurface). Les paliers de sécurité ne comptent pas.</p>
+</section>${wts.length?`<section class="bl"><h2>Température de l'eau</h2><div class="kpis"><div class="kpi"><small>Min</small><b>${fr(Math.min(...wts),0)}<i>°C</i></b></div><div class="kpi"><small>Moyenne</small><b>${fr(wts.reduce((a,b)=>a+b,0)/wts.length,1)}<i>°C</i></b></div><div class="kpi"><small>Max</small><b>${fr(Math.max(...wts),0)}<i>°C</i></b></div></div></section>`:''}
+<section class="bl"><h2>Records</h2><table class="cnt rec"><tbody>${rec('Plus profonde',deep,deep&&fr(deep.max,1)+' m')}${rec('Plus longue',long,long&&Math.round(long.dur/60)+' min')}${rec('SAC la plus forte',sacMax,sacMax&&fr(sacMax.sac,1)+' L/min')}</tbody></table>
+</section>${top5.length?`<section class="bl"><h2>Sites les plus plongés</h2><p class="hint" style="margin-top:0">Touche un site pour filtrer.</p><table class="cnt st sites"><tbody>${top5.map(([s,n])=>`<tr class="ns" data-site="${esc(s)}"><td class="l">${esc(s)}</td>${hb(n,top5[0][1])}<td class="r">${n}</td></tr>`).join('')}</tbody></table></section>`:''}</div>`;
 }
 $('cn-t-stats').onclick=e=>{const st=e.target.closest('tr[data-site]');if(st){cnUi.site=st.dataset.site;cnFiltUi();cnTab('liste');scrollTo(0,0);return}
  const r=e.target.closest('tr[data-i]');if(r){cnDetail(cnDives[+r.dataset.i]);scrollTo(0,0)}};
-function cnProfile(p,max){
+function cnProfile(p,max,W=340){
  if(!p||p.length<2)return '';
- const W=600,H=230,L=34,R=10,T=16,B=26,tmax=p[p.length-1][0]||1;
+ const H=W>480?280:210,L=38,R=16,T=14,B=28,tmax=p[p.length-1][0]||1;
  const dm=Math.max(5,Math.ceil((max||Math.max(...p.map(x=>x[1])))/5)*5);
  const X=t=>L+(W-L-R)*t/tmax,Y=d=>T+(H-T-B)*d/dm;
  const line=p.map(([t,d],k)=>(k?'L':'M')+X(t).toFixed(1)+' '+Y(d).toFixed(1)).join('');
  const step=dm<=20?5:dm<=50?10:20;let grid='';
- for(let d=0;d<=dm;d+=step)grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(d)}" y2="${Y(d)}" stroke="#1b333d"/><text x="${L-6}" y="${Y(d)+4}" text-anchor="end">${d}</text>`;
+ for(let d=0;d<=dm;d+=step)grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(d)}" y2="${Y(d)}" class="gl"/><text x="${L-7}" y="${Y(d)+4}" text-anchor="end">${d}</text>`;
  const ts=tmax>5400?1800:tmax>2400?600:300;
- for(let t=ts;t<tmax;t+=ts)grid+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${t/60}'</text>`;
- return `<svg class="prof" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de la plongée"><defs><linearGradient id="cn-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4d6" stop-opacity=".45"/><stop offset="1" stop-color="#2ec4d6" stop-opacity=".05"/></linearGradient></defs>${grid}<path d="${line}L${X(p[p.length-1][0])} ${Y(0)}L${X(p[0][0])} ${Y(0)}Z" fill="url(#cn-g)"/><path d="${line}" fill="none" stroke="#2ec4d6" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+ for(let t=ts;t<tmax;t+=ts)grid+=`<text x="${X(t)}" y="${H-9}" text-anchor="middle">${t/60}'</text>`;
+ return `<svg class="prof" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de la plongée"><defs><linearGradient id="cn-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4d6" stop-opacity=".12"/><stop offset="1" stop-color="#2ec4d6" stop-opacity=".34"/></linearGradient></defs>${grid}<path d="${line}L${X(p[p.length-1][0])} ${Y(0)}L${X(p[0][0])} ${Y(0)}Z" fill="url(#cn-g)"/><path d="${line}" fill="none" stroke="#2ec4d6" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 }
 const cnGas=c=>c.he?`Tx ${fr(c.o2||21)}/${fr(c.he)}`:c.o2&&c.o2!==21?(c.o2===100?'O2':`EAN${fr(c.o2)}`):'Air';
 function cnDetail(d){
  cnCur={date:d.date,time:d.time};
  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
- const cyl=(d.cyl||[]).map(c=>`${esc(c.desc||(c.vol?fr(c.vol,c.vol%1?1:0)+' L':'Bloc'))} · <span class="gas${c.o2===100?' o2':''}">${cnGas(c)}</span>${c.start?` · ${fr(c.start)} → ${c.end!=null?fr(c.end):'?'} bar`:''}`).join('<br>');
+ const cyl=(d.cyl||[]).map(c=>`${esc(c.desc||(c.vol?fr(c.vol,c.vol%1?1:0)+' L':'Bloc'))} · ${cnGas(c)}${c.start?` · ${fr(c.start)} → ${c.end!=null?fr(c.end):'?'} bar`:''}`).join('<br>');
  const gps=d.gps?`<a href="https://maps.apple.com/?ll=${d.gps[0]},${d.gps[1]}&q=${encodeURIComponent(d.site||'Plongée')}" target="_blank" rel="noopener">${d.gps[0].toFixed(4)}, ${d.gps[1].toFixed(4)}</a>`:'';
  const c0=(d.cyl||[])[0],canSac=c0&&c0.vol&&c0.start&&c0.end!=null&&c0.end<c0.start&&d.dur&&d.avg;
  $('cn-detail').innerHTML=`<button class="cn-back" id="cn-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour au carnet</button>
-<h2>${d.n?'Plongée '+d.n+' · ':''}${esc(d.site||'Site inconnu')}</h2>
-<div class="kpis"><div class="kpi"><small>Prof. max</small><b>${d.max!=null?fr(d.max,1):'—'}<i>m</i></b></div><div class="kpi"><small>Durée</small><b>${d.dur?Math.round(d.dur/60):'—'}<i>min</i></b></div><div class="kpi"><small>Prof. moy.</small><b>${d.avg!=null?fr(d.avg,1):'—'}<i>m</i></b></div></div>
-${d.prof&&d.prof.length>1?`<button class="pf-open" id="cn-pf" aria-label="Ouvrir le graphique en plein écran">${cnProfile(d.prof,d.max)}<span>Plein écran : touche le graphique</span></button>`:''}
+<div class="dhd"><h2>${esc(d.site||'Site inconnu')}</h2><p>${d.n?`Plongée ${d.n}, `:''}${fdate(d.date)} à ${d.time}</p></div>
+<div class="cols half"><div><div class="kpis"><div class="kpi"><small>Prof. max</small><b>${d.max!=null?fr(d.max,1):'—'}<i>m</i></b></div><div class="kpi"><small>Durée</small><b>${d.dur?Math.round(d.dur/60):'—'}<i>min</i></b></div><div class="kpi"><small>Prof. moy.</small><b>${d.avg!=null?fr(d.avg,1):'—'}<i>m</i></b></div></div>
+${d.prof&&d.prof.length>1?`<button class="pf-open" id="cn-pf" aria-label="Ouvrir le graphique en plein écran">${cnProfile(d.prof,d.max,$('v-carnet').clientWidth>880?Math.floor(($('v-carnet').clientWidth-36)/2):$('v-carnet').clientWidth)}<span>Voir en plein écran</span></button>`:''}
 ${d.gps?'<div id="cn-dmap" class="dmap"></div>':''}
-<dl class="dv">${row('Date',fdate(d.date)+' à '+d.time)}${row('Voyage',esc(d.trip||''))}${row('Lieu',esc([d.site,d.pays].filter(Boolean).join(', ')))}${row('GPS',gps)}${row('Eau',d.wt!=null?fr(d.wt,1)+' °C':'')}${row('Air',d.at!=null?fr(d.at,1)+' °C':'')}${row('Blocs',cyl)}${row('SAC',d.sac!=null?fr(d.sac,1)+' L/min':'')}${row('Lest',d.lest?fr(d.lest,1)+' kg':'')}${row('Combinaison',esc(d.suit||''))}${row('Binôme',esc(d.buddy||''))}${row('Guide',esc(d.guide||''))}${row('Ordinateur',esc(d.ordi||''))}${row('Note',d.rating?'★'.repeat(d.rating)+'<span style="color:var(--mute)">'+'★'.repeat(Math.max(0,5-d.rating))+'</span>':'')}${row('Tags',esc((d.tags||[]).join(', ')))}${row('Notes',esc(d.notes||''))}</dl>
-${canSac?'<div class="foot"><button class="btn" id="cn-sac">Calculer la SAC de cette plongée</button></div>':''}`;
+</div><div><dl class="dv">${row('Voyage',esc(d.trip||''))}${row('Lieu',esc([d.site,d.pays].filter(Boolean).join(', ')))}${row('GPS',gps)}${row('Eau',d.wt!=null?fr(d.wt,1)+' °C':'')}${row('Air',d.at!=null?fr(d.at,1)+' °C':'')}${row('Blocs',cyl)}${row('SAC',d.sac!=null?fr(d.sac,1)+' L/min':'')}${row('Lest',d.lest?fr(d.lest,1)+' kg':'')}${row('Combinaison',esc(d.suit||''))}${row('Binôme',esc(d.buddy||''))}${row('Guide',esc(d.guide||''))}${row('Ordinateur',esc(d.ordi||''))}${row('Note',d.rating?`<span class="stars" role="img" aria-label="${d.rating} sur 5">${'★'.repeat(d.rating)}<s>${'★'.repeat(Math.max(0,5-d.rating))}</s></span>`:'')}${row('Tags',esc((d.tags||[]).join(', ')))}${row('Notes',esc(d.notes||''))}</dl>
+${canSac?'<div class="foot"><button class="btn" id="cn-sac">Calculer la SAC de cette plongée</button></div>':''}</div></div>`;
  cnShow('detail');
  cnDiveMap(d);if($('cn-pf'))$('cn-pf').onclick=()=>pfOpen(d);
  $('cn-back').onclick=()=>{if(cnDMap){cnDMap.remove();cnDMap=null}cnCur=null;cnShow('list');if(cnUi.tab==='carte'&&cnMapObj)setTimeout(()=>cnMapObj.invalidateSize(),0);scrollTo(0,0)};
@@ -1711,7 +1923,7 @@ async function cnDiveMap(d){
  if(!document.body.contains(el))return;
  cnDMap=L.map(el,{dragging:!L.Browser.mobile,scrollWheelZoom:false,tap:false,attributionControl:true}).setView(d.gps,11);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(cnDMap);
- L.circleMarker(d.gps,{radius:9,color:'#071116',weight:2,fillColor:'#2ec4d6',fillOpacity:.9}).addTo(cnDMap);
+ L.circleMarker(d.gps,{radius:9,color:'#061218',weight:2,fillColor:'#2ec4d6',fillOpacity:.9}).addTo(cnDMap);
 }
 
 /* ---------- fiche : mesures complètes de l'ordinateur ----------
@@ -1931,7 +2143,7 @@ async function soMapInit(){
  if(!soMap){
   soMap=L.map('so-map',{scrollWheelZoom:false}).setView(c,so.place?10:7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(soMap);
-  soMap.on('click',e=>{soPt=e.latlng;if(soMk)soMk.setLatLng(soPt);else soMk=L.circleMarker(soPt,{radius:9,color:'#071116',weight:2,fillColor:'#2ec4d6',fillOpacity:.9}).addTo(soMap);
+  soMap.on('click',e=>{soPt=e.latlng;if(soMk)soMk.setLatLng(soPt);else soMk=L.circleMarker(soPt,{radius:9,color:'#061218',weight:2,fillColor:'#2ec4d6',fillOpacity:.9}).addTo(soMap);
    $('so-use').disabled=false;$('so-maphint').textContent=`Point choisi : ${soPt.lat.toFixed(3)}, ${soPt.lng.toFixed(3)}`});
  }
  setTimeout(()=>soMap.invalidateSize(),0);
@@ -1989,7 +2201,8 @@ function soRender(){
    if((b>a&&b>=c)||(b<a&&b<=c)){const den=a-2*b+c,off=den?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0;const ts=new Date(T[i]).getTime()+off*3600e3;ex.push({hi:b>a,t:ts,h:b-(a-c)*off/4})}}
   const day=ex.filter(e=>{const d=new Date(e.t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`===soDay});
   const hm=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-  $('so-tides').innerHTML=day.length?day.map(e=>`<span class="tide ${e.hi?'pm':'bm'}"><b>${e.hi?'PM':'BM'}</b> ${hm(e.t)} · ${fr(e.h,2)} m</span>`).join(''):'<span class="hint">Pas de pleine ou basse mer nette ce jour (marnage faible).</span>';
+  $('so-tides').style.gridTemplateColumns=day.length?`repeat(${day.length},minmax(0,1fr))`:'';
+  $('so-tides').innerHTML=day.length?day.map(e=>`<span class="tide">${e.hi?'Pleine mer':'Basse mer'}<b>${hm(e.t)}</b>${fr(e.h,2)} m</span>`).join(''):'<span class="hint">Pas de pleine ou basse mer nette ce jour (marnage faible).</span>';
   $('so-tide').hidden=false;
  }else $('so-tide').hidden=true;
  // tableau détaillé : premier modèle de vagues et premier modèle météo choisis
@@ -2009,7 +2222,7 @@ function soRender(){
 $('so-days').onclick=e=>{const b=e.target.closest('button');if(!b)return;soDay=b.dataset.d;soRender()};
 // courbe : un seul axe, une ligne par modèle, infobulle au toucher
 function soChart(id,labels,ser,unit,dec,signed){
- const box=$(id),W=box.clientWidth||340,H=170,L=34,R=8,T=10,B=22,n=labels.length;if(!n){box.innerHTML='<p class="hint">Pas de données.</p>';return}
+ const box=$(id),W=box.clientWidth||340,H=W>480?210:176,L=38,R=16,T=10,B=24,n=labels.length;if(!n){box.innerHTML='<p class="hint">Pas de données.</p>';return}
  const all=ser.flatMap(s=>s.v).filter(v=>v!=null);
  if(!all.length){box.innerHTML='<p class="hint">Pas de données pour ce lieu (point trop près de la terre ?).</p>';return}
  let lo=signed?Math.min(...all):0,hi=Math.max(...all);if(hi-lo<(signed?.2:1))hi=lo+(signed?.2:1);
@@ -2020,16 +2233,22 @@ function soChart(id,labels,ser,unit,dec,signed){
  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${fr(v,sd)}</text>`}
  labels.forEach((l,i)=>{if(i%3===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${l.slice(0,2)}h</text>`});
  for(const s of ser){let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+  if(ser.length===1&&s.v.every(v=>v!=null))g+=`<path d="${d}V${H-B}H${L}Z" fill="${s.c}" fill-opacity=".12"/>`;
   g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
- box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}<g class="x"></g></svg><div class="so-tip" hidden></div>${ser.length>1?`<div class="so-leg">${ser.map(s=>`<span><i class="mdot" style="background:${s.c}"></i>${s.name}</span>`).join('')}</div>`:''}`;
- const svg=box.querySelector('svg'),tip=box.querySelector('.so-tip'),xg=box.querySelector('.x');
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}<g class="x"></g></svg><div class="tip" hidden></div>${ser.length>1?`<div class="leg">${ser.map(s=>`<span><i class="mdot" style="background:${s.c}"></i>${s.name}</span>`).join('')}</div>`:''}`;
+ const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),xg=box.querySelector('.x');
  const pick=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left,i=Math.max(0,Math.min(n-1,Math.round((x-L)/(W-L-R)*(n-1))));
-  xg.innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" class="cx"/>`+ser.map(s=>s.v[i]!=null?`<circle cx="${X(i)}" cy="${Y(s.v[i])}" r="4" fill="${s.c}" stroke="#071116" stroke-width="2"/>`:'').join('');
+  xg.innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" class="cx"/>`+ser.map(s=>s.v[i]!=null?`<circle cx="${X(i)}" cy="${Y(s.v[i])}" r="4" fill="${s.c}" stroke="#061218" stroke-width="2"/>`:'').join('');
   tip.innerHTML=`<p>${labels[i]}</p>`+ser.map(s=>`<div><span><i class="mdot" style="background:${s.c}"></i>${s.name}</span><b>${s.v[i]!=null?fr(s.v[i],dec)+' '+unit:'—'}${s.g&&s.g[i]!=null?` <small>raf. ${fr(s.g[i])}</small>`:''}</b></div>`).join('');
   tip.hidden=false;const right=X(i)>W/2;tip.style.left=right?'':(X(i)+10)+'px';tip.style.right=right?(W-X(i)+10)+'px':''};
  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pick(e)});svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)});
 }
-addEventListener('resize',()=>{if(!$('v-sortie').hidden&&soData)soRender()});
+addEventListener('resize',()=>{
+ if(!$('v-sortie').hidden&&soData)soRender();
+ if(!$('v-home').hidden)homeDraw();
+ if(!$('v-planificateur').hidden)plDraw();
+ if(!$('v-carnet').hidden&&cn&&cn.data){if(!$('cn-detail').hidden){const d=cnCur&&cnDives.find(x=>x.date===cnCur.date&&x.time===cnCur.time),b=$('cn-pf');if(d&&b)b.firstElementChild.outerHTML=cnProfile(d.prof,d.max,b.clientWidth)}else if(cnUi.tab==='stats')cnStats()}
+});
 
 /* ---------- sauvegarde : export et import des listes et réglages ---------- */
 // Jamais dans le fichier : le mot de passe Subsurface, les plongées (relues dans le cloud) et l'adresse du relais

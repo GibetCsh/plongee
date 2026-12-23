@@ -1,14 +1,23 @@
 # Scylio
 
-Boîte à outils de plongée, en français, pensée pour l'iPhone. Appli web : ouvrir https://gibetcsh.github.io/scylio/
+Boîte à outils de plongée, en français, pour iPhone, Android et ordinateur. Appli web : ouvrir https://gibetcsh.github.io/scylio/
 dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome, menu ⋮ > « Ajouter à l'écran d'accueil »). Version affichée en bas de l'appli, historique dans
 [CHANGELOG.md](CHANGELOG.md).
+
+## Affichage
+
+- Téléphone : une colonne, barre du haut fine qui reprend le titre au défilement ; zones de l'encoche et de la Dynamic
+  Island respectées. À partir de 900 px de large : menu des outils en haut et contenu sur plusieurs colonnes ; tablette
+  (600 à 899 px) : check lists sur deux colonnes.
+- Tuiles de l'accueil : profil du dernier plan, nombre de plongées du carnet, dernier lieu, avancement de la check list.
+- Couleurs et tailles : variables CSS en tête d'`index.html` (`:root`). Graphiques dessinés en SVG à la largeur réelle.
+- Une couleur fixe par gaz du planificateur (fond, déco 1, déco 2 : constante `GCOL`), lisible par les daltoniens.
 
 ## Outils du menu d'accueil
 
 - **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
-  de déco, plongée simple ou multi-niveaux, gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
+  de déco, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
   - **Multi niveaux** (interrupteur dans la section Plongée) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
