@@ -55,11 +55,12 @@ h1{font:700 42px/1 var(--cond);margin:0;text-wrap:balance}
 .shark .p{fill:currentColor;fill-opacity:.55}
 .shark .r{stroke-opacity:.5;stroke-width:.8}
 .shark .sd{display:none}
-.home .hero{height:calc(264px - var(--top)*.35);display:flex;align-items:flex-end;padding-bottom:22px}
+.home .hero{height:188px;display:flex;align-items:flex-end;padding-bottom:20px}
 .home .hero .wrap{width:100%}
 .home h1{font-size:68px;line-height:.9;letter-spacing:-.5px}
 .home #kick{max-width:230px;font-size:17px;line-height:1.3;margin-top:10px}
-.home .shark{width:min(82vw,360px);right:-4px;top:calc(27px - var(--top)*.35);opacity:1;transform:rotate(160deg)}
+/* la roussette nage à droite du titre, toujours sous l'heure et les icônes du téléphone */
+.home .shark{width:min(100vw - 146px,310px);right:-1px;top:32px;opacity:1;transform:rotate(161deg)}
 .home .shark .o{stroke:#3d2f22;stroke-opacity:.35;stroke-width:.8}
 .home .shark .b{fill:url(#sk)}.home .shark .f{fill:url(#sf);fill-opacity:1}.home .shark .k{fill:#a5875c;stroke-width:.5}.home .shark .r{stroke-opacity:.18;stroke-width:.6}
 .home .shark .p{fill:#4a3727;fill-opacity:.8}
@@ -435,7 +436,7 @@ table.cnt{font-size:16px}
 .so-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start}
 table.so-t{font-size:15px}
 }
-@media(min-width:600px) and (max-width:899px){#list{columns:2;column-gap:16px}#list section{break-inside:avoid;padding-bottom:20px}#list h2,#list section:first-child h2{margin-top:0;padding-top:6px}#ck-foot:not(:has(.on)){grid-template-columns:1fr 1fr}.home .shark{right:4vw;width:460px}.home #kick{max-width:none}.home .hero{height:290px}}
+@media(min-width:600px) and (max-width:899px){#list{columns:2;column-gap:16px}#list section{break-inside:avoid;padding-bottom:20px}#list h2,#list section:first-child h2{margin-top:0;padding-top:6px}#ck-foot:not(:has(.on)){grid-template-columns:1fr 1fr}.home .shark{right:4vw;width:min(100vw - 260px,440px);top:44px}.home #kick{max-width:none}.home .hero{height:236px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -687,7 +688,7 @@ table.so-t{font-size:15px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.5.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.5.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
